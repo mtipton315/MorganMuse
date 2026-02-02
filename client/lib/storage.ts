@@ -45,13 +45,24 @@ export interface FoodLog {
   createdAt: string;
 }
 
+export interface WorkoutExercise {
+  id: string;
+  name: string;
+  sets: number;
+  reps: number;
+  weight: number;
+  weightUnit: "lb" | "kg";
+}
+
 export interface Workout {
   id: string;
+  name?: string;
   type: "walking" | "running" | "strength" | "yoga" | "cycling" | "other";
   duration: number;
   intensity: "light" | "moderate" | "hard";
   caloriesBurned: number;
   date: string;
+  exercises?: WorkoutExercise[];
   createdAt: string;
 }
 
