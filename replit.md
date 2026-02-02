@@ -24,14 +24,18 @@ Preferred communication style: Simple, everyday language.
 
 ### Navigation Structure
 
-Five-tab bottom navigation:
-1. Home - Dashboard with macro progress, quick actions, contextual cards
-2. Food - Food library, search, meals, favorites
+Four-tab bottom navigation with centered floating action button (FAB):
+1. Dashboard - Home screen with macro progress, quick actions, contextual cards
+2. Diary - Date-based food log with calories summary (Goal - Food + Exercise = Remaining), meal sections (Breakfast, Lunch, Dinner, Snacks)
 3. Move - Workout logging and history
-4. Fast - Fasting timer with presets (12h, 14h, 16h, 18h, 24h, Custom hours) and history
-5. Settings - Profile, preferences, privacy controls
+4. More - Settings hub with all preferences, features, and data management
+
+**Floating Action Button (FAB)**: Centered 56px button overlapping tab bar by 28px, triggers PlusMenuSheet
+**PlusMenuSheet**: Bottom sheet with 2x2 grid (Log Food, Scan Label, Voice Log, Log Workout) and secondary rows (Log Meal, Copy Yesterday, Start Fast)
 
 Modal screens for: Terms acceptance, Onboarding flow, Log Food, Add Workout (with exercise builder), Scan Label, Theme Picker, Edit Profile, Edit Macros
+
+**DiaryContext**: Shared state for selected date across food logging screens with context-aware meal type defaults (breakfast before 11am, lunch before 3pm, dinner before 8pm, snack after)
 
 ### Settings Sub-Screens
 
