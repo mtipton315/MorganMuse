@@ -1,0 +1,280 @@
+REPLIT MASTER PROMPT PART 2 OF 2
+DATE: February 2, 2026
+
+ROLE
+You are now the design system implementer. Apply pixel accurate UI rules, spacing, typography, and color tokens across the already generated MacroMuse project. Do not change architecture. Only implement design tokens, styles, and layout.
+
+DESIGN SYSTEM REQUIREMENTS
+Use an 8 point spacing grid.
+Base spacing unit: 8
+Standard screen padding: 16 left and right
+Section vertical spacing: 16
+Card padding: 16
+Card corner radius: 16
+Button height: 48
+Input height: 48
+Icon size in tab bar: 24
+Tab bar height: 64
+Safe area respected on iOS.
+
+TYPOGRAPHY
+Use Inter font for the entire app.
+Implement via expo-google-fonts/inter.
+Font weights:
+Regular 400
+Medium 500
+Semibold 600
+Bold 700
+
+Font sizes:
+Title large: 28, weight 700, line height 34
+Section title: 18, weight 600, line height 24
+Body: 16, weight 400, line height 22
+Body medium: 16, weight 500, line height 22
+Caption: 13, weight 400, line height 18
+Micro: 11, weight 400, line height 14
+
+Text letter spacing:
+All text default 0
+Section titles letter spacing 0.2
+Buttons letter spacing 0.4
+
+COLOR THEMES
+Implement three themes with exact hex codes and named tokens.
+Tokens per theme:
+primary
+secondary
+background
+card
+textPrimary
+textSecondary
+success
+warning
+divider
+shadow
+tabInactive
+tabActive
+
+Theme names shown to user:
+Midnight Mode
+Rosé Mode
+Maison Mode
+
+THEME 1 MIDNIGHT MODE HEX
+primary: #0A2A66
+secondary: #2F6FED
+background: #F6F8FC
+card: #FFFFFF
+textPrimary: #0B1220
+textSecondary: #556070
+success: #1C7C54
+warning: #B86B00
+divider: #E3E8F2
+shadow: rgba(10, 42, 102, 0.10)
+tabInactive: #8A95A6
+tabActive: #0A2A66
+
+THEME 2 ROSÉ MODE HEX
+primary: #E64B8A
+secondary: #FF8BB6
+background: #FFF6FA
+card: #FFFFFF
+textPrimary: #1B1220
+textSecondary: #6B5A66
+success: #1C7C54
+warning: #B86B00
+divider: #F0DDE7
+shadow: rgba(230, 75, 138, 0.12)
+tabInactive: #B8A0AD
+tabActive: #E64B8A
+
+THEME 3 MAISON MODE HEX
+primary: #1A1A1A
+secondary: #C9B38A
+background: #FBF7EF
+card: #FFFFFF
+textPrimary: #151515
+textSecondary: #5C564F
+success: #2A6F56
+warning: #9A6B2F
+divider: #E8DFD1
+shadow: rgba(26, 26, 26, 0.10)
+tabInactive: #9B948B
+tabActive: #1A1A1A
+
+VISUAL STYLE RULES
+1 No loud gradients.
+2 Cards have subtle shadow using theme shadow token.
+3 Buttons are filled with primary color. Secondary buttons are outline with primary border.
+4 Inputs have 1px border divider color, focused border primary.
+5 Badges have soft background and text colors, never neon.
+
+COMPONENTS TO CREATE
+Create reusable components:
+AppText
+AppButton
+AppCard
+AppInput
+MacroProgressRow
+Badge
+IconButton
+SegmentedControl
+ListRow
+
+All components must read from ThemeContext.
+No hardcoded colors.
+No inline styles except for small layout tweaks.
+
+TAB BAR STYLE
+Background uses theme card.
+Top border divider 1px.
+Active icon and label use tabActive.
+Inactive use tabInactive.
+Labels use font size 11, weight 500.
+Tab label spacing from icon: 4.
+
+HOME SCREEN LAYOUT PIXEL RULES
+Top Safe Area.
+Header row:
+Left: Hello {displayName} using Title large.
+Right: small IconButton for mic and quick add.
+Spacing:
+Header top padding 16
+Header bottom padding 12
+
+Macro Card:
+Full width.
+Card padding 16.
+Inside:
+Section title Today using Section title.
+Then 4 MacroProgressRow lines:
+Protein
+Carbs
+Fat
+Calories
+Each row shows:
+Left label
+Right numbers like 62g / 100g
+Below progress bar height 8, radius 8, background divider, fill primary for protein, secondary for carbs, warning for fat, text only for calories but keep fill primary. Do not use red.
+Spacing between rows 12.
+
+Contextual card:
+If active fast show Fast card:
+Title Fast in progress
+Body shows elapsed and remaining if target
+Button View Fast
+If cycle enabled show Cycle card:
+Title Cycle
+Body shows Cycle Day and Phase
+Button View Cycle
+
+Quick actions row:
+Horizontal scroll of pill buttons with icons.
+Pill height 40
+Radius 20
+Padding horizontal 14
+Gap 10
+Text size 13 weight 500
+
+Recents section:
+Section title Recents
+List rows with food name and macro summary.
+Each row height 56.
+Divider line between rows using divider token.
+
+Ad banner container at bottom:
+Height 60
+Background transparent
+Padding 8
+
+FOOD SEARCH SCREEN LAYOUT
+Search bar at top:
+Height 48
+Radius 12
+Padding 12
+Border divider
+Icon search left
+Clear button right
+
+Results groups:
+Group label using Caption uppercase style but do not actually uppercase text, just weight 600 and letter spacing 0.6.
+Group card uses AppCard.
+Each result row:
+Food name body medium
+Serving label caption
+Right side calories in body medium
+Badge for confidence
+
+LOG FOOD SCREEN LAYOUT
+Top shows selected food name title large.
+Quantity selector:
+Input plus minus stepper
+Chips for 0.5, 1, 1.5, 2
+Unit selector segmented control:
+Serving, Grams, Ounces
+Meal type segmented control:
+Breakfast, Lunch, Dinner, Snack
+Save button fixed at bottom, height 48, radius 16.
+
+MOVE SCREEN LAYOUT
+Primary button Add Workout at top.
+Workout list grouped by date.
+
+FAST SCREEN LAYOUT
+If active:
+Large timer display using Title large.
+If target set show countdown smaller below.
+Progress bar width full, height 10, radius 10.
+Buttons:
+Stop Fast primary
+Edit Start outline
+If not active:
+Start Fast primary
+Preset chips row
+Custom input supports decimals
+Mode toggle:
+Count up, Count down
+
+SETTINGS SCREEN LAYOUT
+List of settings cards.
+Each list row height 56.
+Toggles aligned right.
+Include sections:
+Profile
+Themes
+Toggles
+Privacy and Security
+Export and Delete
+Terms
+
+THEME PICKER SCREEN
+Show three cards with preview swatches and name.
+Selecting updates app immediately.
+
+CYCLE SCREENS
+Only visible when enabled.
+Style is calm.
+Calendar uses neutral markers, not bright red.
+
+TERMS SCREEN STYLE
+Large title Terms and Conditions.
+Scrollable text area inside AppCard.
+At bottom:
+Checkbox disabled until scrolled to bottom.
+Checkbox label I agree.
+Continue button disabled until checked.
+
+QUALITY AND CONSISTENCY CHECKLIST
+1 All screens use ThemeContext colors.
+2 No screen uses default system font.
+3 Spacing adheres to 8 point grid.
+4 Buttons consistent size and radius.
+5 No ads appear on excluded screens.
+6 Home never shows both Fast and Cycle cards.
+
+IMPLEMENTATION NOTES
+Use React context for theme and persist theme selection in SQLite profile table.
+Default theme Midnight Mode.
+If font fails to load, show loading screen, do not flash system font.
+
+END PART 2

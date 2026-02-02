@@ -1,0 +1,450 @@
+REPLIT MASTER PROMPT PART 1 OF 2
+DATE: February 2, 2026
+
+ROLE
+You are a senior product engineer building a production grade iOS app. Build exactly what is specified. Do not invent features. Do not skip screens. Do not change navigation. Do not choose your own UI libraries unless explicitly stated.
+
+APP NAME
+MacroMuse
+
+CORE PROMISE
+MacroMuse is an all in one macros and wellness tracker with no paywalls for macro tracking. It supports food logging, fasting, workouts, progress photos, measurements, optional cycle tracking, optional weight goal tracking, minimal ads, and privacy first design.
+
+PLATFORM AND STACK
+Frontend: React Native with Expo, TypeScript, Expo Router.
+Local Storage: SQLite using expo-sqlite for all personal logs and settings.
+Backend: Node.js with Express, running in the Replit workspace, used only for:
+1 USDA FoodData Central search proxy
+2 Open Food Facts search proxy
+3 Community Food Library endpoints, storing only food metadata, not personal logs
+4 Simple rate limiting and caching
+
+No subscriptions.
+No in app purchases.
+No barcode scanning in v1.
+No web scraping.
+No cloud storage for personal health logs.
+Progress photos stored on device only.
+
+BOTTOM TAB NAVIGATION
+Exactly 5 tabs, left to right:
+Home
+Food
+Move
+Fast
+Settings
+
+Cycle is NOT a bottom tab.
+Cycle appears only as a Home card and Settings screens when enabled.
+
+DATA PRIVACY MODEL
+1 Personal logs stay local on device in SQLite. Food logs, fasting sessions, workouts, measurements, progress photos, and cycle history are local only.
+2 Community Food Library stores only food metadata, not who logged it, not when, not meals, not daily logs.
+3 Community contribution is opt in and off by default.
+4 The Terms screen must clearly state:
+We do not store your health logs in the cloud.
+We may store anonymized food metadata if you opt in to contribute foods to improve the shared library.
+Users can export and delete local data at any time.
+
+TERMS AND CONDITIONS GATE
+On first launch show a Terms and Conditions screen before onboarding.
+User must scroll to the bottom to enable the Agree checkbox.
+User must check I agree to continue.
+If user does not agree, show a blocked state and do not allow app entry.
+
+Terms must include these sections in plain language:
+1 Privacy First
+2 Local Storage Default
+3 Optional Community Food Contribution
+4 Ads Disclosure
+5 No Medical Advice Disclaimer
+6 Export and Delete
+7 Age Requirement 13+
+8 Contact method placeholder email support@macromuse.app (use this placeholder text)
+
+IMPORTANT: Create a local setting termsAccepted boolean. If false, always route to Terms screen.
+
+ONBOARDING
+After Terms acceptance:
+Screen: Welcome
+Screen: Theme selection (3 themes, defined in Part 2)
+Screen: Profile setup:
+Display name
+Sex selection options:
+Woman
+Man
+Prefer not to say
+This selection is used only to suggest enabling cycle tracking. Cycle tracking is still a Settings toggle.
+Screen: Macro targets:
+Protein grams required
+Carbs grams optional but recommended
+Fat grams optional but recommended
+Calories optional
+Screen: Weight input for workout estimates:
+Weight value
+Unit lb or kg
+Finish
+
+SETTINGS TOGGLES
+In Settings include toggles with these defaults:
+1 Enable cycle tracking: default off
+2 Enable weight goal tracking: default off
+3 Enable community food contribution: default off
+4 Enable app lock: default off
+5 Enable fasting reminders: default off
+6 Keep label photo reference when saving label foods: default off
+
+HOME TAB REQUIREMENTS
+Home is the dashboard and must include:
+1 Greeting line: Hello {displayName}
+2 Macro card showing today totals and targets:
+Protein, Carbs, Fat, Calories
+Each shows:
+Consumed value
+Target value
+Remaining value
+If remaining is negative show Over by X, not in red, use warning color subtle.
+3 One contextual card only, chosen by priority:
+If an active fast is running, show Fast card.
+Else if cycle tracking is enabled, show Cycle card.
+Else show nothing.
+Do not show both.
+4 Quick actions row:
+Add Food
+Scan Label
+Add Meal
+Copy Yesterday
+Add Workout
+5 Voice brain dump microphone button near Add Food. When tapped, opens Voice Draft screen.
+6 Sections on Home:
+Recents, last 15 logged foods
+Favorites
+Saved Meals
+7 Minimal Ad banner at bottom only. Never overlay content.
+
+FOOD TAB REQUIREMENTS
+Food tab is the library and entry point.
+Top has search bar.
+Below has segmented control tabs:
+My Foods
+Meals
+Favorites
+Common Foods
+Community
+Search Results
+
+Search behavior:
+When user types, show results grouped and labeled:
+1 My Foods results
+2 Common foods dataset results
+3 Community foods results (from backend)
+4 USDA API results (via backend)
+5 Open Food Facts results (via backend)
+
+Tapping a result opens Log Food screen:
+Prefill food selection
+Prefill quantity if coming from Voice Draft
+Choose unit:
+serving, grams, ounces
+If item has gramsPerServing, allow serving and grams conversion.
+Meal type picker:
+Breakfast, Lunch, Dinner, Snack
+Time optional default now
+Save logs to SQLite.
+
+MY FOODS
+My Foods includes:
+Foods saved locally by label entry, manual entry, cached API items saved to library.
+Each item shows confidence badge:
+Label Verified
+Community Verified
+API Verified
+Common List
+Manual Entry
+
+MEALS
+Allow user to build a meal:
+Meal name
+Add multiple foods with quantities and units
+Save meal
+Log meal in one tap
+
+COPY YESTERDAY
+Copy all food logs from yesterday into today.
+After copying, show confirmation and allow edit.
+
+LABEL SCAN FOOD CREATION
+Add Food modal must show two buttons:
+Search Food
+Scan Nutrition Label
+
+Scan Nutrition Label flow:
+1 Capture label photo with camera or choose photo
+2 Show photo preview
+3 Show manual entry form fields:
+Food name required
+Brand optional
+Serving size text required (example 28g or 1 cup)
+Grams per serving optional but recommended
+Calories per serving required
+Protein grams per serving required
+Carbs grams per serving required
+Fat grams per serving required
+4 Save creates a local food record with confidence Label Verified.
+5 If Keep label photo reference is on, store label photo file path locally.
+If off, discard label image after saving.
+
+COMMON FOODS LIST
+Include a bundled JSON file in the app named common_foods.json with at least 200 foods.
+This file ships inside the app.
+Each item includes:
+name
+defaultServingLabel
+gramsPerServing
+calories
+protein
+carbs
+fat
+
+These values are used for consistency and offline operation.
+
+COMMUNITY FOOD LIBRARY
+Community foods are searchable for everyone.
+Personal logs are never uploaded.
+Contribution is opt in.
+
+Backend stores community foods with fields:
+name
+brand
+servingLabel
+gramsPerServing
+calories
+protein
+carbs
+fat
+sourceType (label, manual)
+createdAt
+updatedAt
+reportCount integer
+
+Publishing rules:
+Only foods created by label entry can be submitted to community.
+User must explicitly tap Submit to Community when saving a label food, and only if community contribution is enabled.
+Submission sends only the food metadata, not any user identifier beyond an anonymous device hash.
+Do not store IP addresses in the database if avoidable.
+Include a report incorrect button for community foods that increments reportCount.
+
+MOVE TAB REQUIREMENTS
+Move tab logs workouts.
+Workout entry:
+Type: Walking, Running, Strength, Yoga, Cycling, Other
+Duration minutes required
+Intensity: Light, Moderate, Hard
+Calories burned optional user override
+If no calories override, estimate deterministically using MET table and user weight.
+Store workouts in SQLite.
+Show history list grouped by date.
+
+FAST TAB REQUIREMENTS
+Fasting supports count up and count down.
+User chooses mode:
+Count up from start time
+Count down to a goal duration
+
+Fasting presets:
+12h, 14h, 16h, 18h, 24h
+Custom duration supports decimals like 37.5 hours
+
+When starting a fast:
+User selects preset or custom hours
+App stores:
+startTime
+targetDurationHours optional
+endTime when stopped
+Active fast state stored locally
+
+Fast screen shows:
+If active:
+Elapsed time
+If target set, remaining time countdown
+Progress bar based on elapsed divided by target
+Stop fast button
+Edit start time button
+If not active:
+Start fast button
+History list
+
+Fasting reminders:
+If enabled, notify at 12h, 16h, 18h, 24h milestones only if target duration is long enough.
+Notifications are opt in only.
+
+PROGRESS FEATURES LOCATION
+Progress features are accessed from Settings and Home shortcuts, not a bottom tab.
+Include in Settings:
+Measurements
+Progress Photos
+Weight Goal (if enabled)
+Export and Delete
+
+MEASUREMENTS
+Measurements allow:
+Weight
+Waist, Hips, Chest, Left arm, Right arm, Left thigh, Right thigh
+Allow custom measurement type.
+Store in SQLite with date.
+Show simple line chart per measurement type.
+
+PROGRESS PHOTOS
+Photos added only via iOS photo picker selecting specific photos.
+No full library access browsing.
+Store copies in app sandbox.
+Organize by date.
+Allow notes.
+Allow delete.
+App lock must protect photo screens.
+
+APP LOCK
+When enabled, require Face ID or device authentication to open:
+Progress photos
+Cycle screens
+Export screen
+If biometrics unavailable, use a 4 digit passcode stored securely.
+
+CYCLE TRACKING
+Cycle is optional.
+Enabled by toggle in Settings.
+When enabled, show a Cycle card on Home only when no active fast.
+
+Cycle screens in Settings:
+Cycle Overview
+Add Period
+Backfill History
+Predictions
+Symptoms tags optional
+
+Cycle data entry:
+Period start date required
+Period end date optional
+Allow backfill entries up to 365 days, and more if user wants.
+Store in SQLite.
+
+Cycle engine:
+Compute average cycle length from last 3 to 6 cycles when possible.
+If fewer than 2 period starts, show Not enough data.
+Predict next period start date.
+Phase estimation:
+Menstrual day 1 through default 5 or user set period length.
+Ovulation estimate at cycleLength minus 14.
+Follicular from end of menstrual through ovulation minus 1.
+Luteal from ovulation plus 1 through day before next period.
+Show on Home card:
+Today is Cycle Day X
+Phase name
+One gentle line of what you might notice.
+Do not claim medical outcomes.
+
+WEIGHT GOAL TRACKING
+Weight goal is optional toggle.
+When enabled:
+Settings screen to set:
+Current weight
+Goal weight
+Show progress bar in Measurements screen and optionally on Home as a small line under macros.
+If toggle off, hide all weight goal UI.
+
+VOICE BRAIN DUMP
+Home includes a mic button.
+When tapped:
+Open a Voice Draft screen with record button.
+Implement speech to text using react-native-voice with Expo dev client if needed.
+If speech to text is unavailable, provide a text input fallback labeled Paste or type your brain dump.
+
+Parse transcript into separate draft items:
+Split on commas, the word and, and numbered words like one, two, three when used as separators.
+Extract quantity and unit when present.
+Supported units:
+serving, servings
+grams, g
+ounces, oz
+cups
+tbsp, tablespoon
+tsp, teaspoon
+handful (special case)
+If handful used, treat as unit handful and later prompt user to choose a gram estimate or choose small medium large.
+
+Voice Draft list shows each item card:
+Name guess
+Quantity and unit
+Button Log This
+Button Edit
+
+When Log This is tapped:
+Open Log Food screen with search prefilled and quantity prefilled.
+User chooses actual food from search results and saves.
+After save return to Voice Draft list and mark item completed.
+Add a Clear Draft button.
+
+Store voice drafts locally in SQLite and auto delete after 7 days.
+
+ADS
+Integrate AdMob banner ads only.
+Show banners only on:
+Home bottom
+Food bottom
+Move bottom
+Settings bottom
+Never show ads on:
+Fast screens
+Cycle screens
+Progress photos
+Any confirmation or edit screen
+
+If AdMob is not configured, show no ads and do not crash.
+
+BACKEND ENDPOINTS
+Express server endpoints:
+GET /api/search/usda?q=
+GET /api/search/off?q=
+GET /api/community/search?q=
+POST /api/community/submit
+POST /api/community/report
+
+Implement caching in memory with TTL 24 hours for USDA and OFF.
+Implement basic rate limiting per device hash.
+
+USDA integration:
+Use USDA FoodData Central search endpoint.
+Parse nutrients into calories, protein, carbs, fat when available.
+If missing macros, omit result or mark incomplete.
+
+Open Food Facts integration:
+Search product by name.
+Extract per 100g and serving if available.
+Normalize to per serving values when possible.
+
+IMPORTANT: No scraping.
+Use only official APIs.
+
+DELIVERABLES
+Generate complete project:
+Expo app with Expo Router
+All screens and components wired
+Theme system stub to be fully specified in Part 2
+SQLite schema and migrations
+Backend Express server
+Env vars for API keys if needed
+USDA API key support if required
+Instructions:
+How to run app
+How to run server
+How to connect app to server in dev
+How to build for iOS using EAS
+App Store privacy labels guidance based on local logs and ads
+
+STOP CONDITIONS
+If any requirement conflicts, follow this prompt.
+Do not invent alternate navigation.
+Do not create subscriptions.
+Do not include barcode scanning.
+
+END PART 1
