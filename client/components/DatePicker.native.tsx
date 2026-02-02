@@ -13,7 +13,10 @@ interface DatePickerProps {
   minimumDate?: Date;
   maximumDate?: Date;
   label?: string;
+  containerStyle?: object;
 }
+
+export type { DatePickerProps };
 
 function formatDateForDisplay(date: Date): string {
   return date.toLocaleDateString("en-US", {
@@ -30,12 +33,13 @@ export function DatePicker({
   minimumDate,
   maximumDate,
   label,
+  containerStyle,
 }: DatePickerProps) {
   const { theme } = useTheme();
   const [showPicker, setShowPicker] = React.useState(false);
 
   return (
-    <View>
+    <View style={containerStyle}>
       {label ? (
         <AppText type="caption" color="secondary" style={styles.label}>
           {label}

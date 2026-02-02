@@ -204,6 +204,12 @@ export default function SettingsScreen() {
         </AppText>
         <AppCard noPadding>
           <ListRow
+            icon="target"
+            label="Weight Goal"
+            onPress={() => navigation.navigate("WeightGoal")}
+            showChevron
+          />
+          <ListRow
             icon="minus"
             label="Measurements"
             onPress={() => navigation.navigate("Measurements")}

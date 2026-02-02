@@ -11,6 +11,8 @@ const STORAGE_KEYS = {
   CYCLE_DATA: "@macromuse_cycle",
   VOICE_DRAFTS: "@macromuse_voice_drafts",
   PROGRESS_PHOTOS: "@macromuse_progress_photos",
+  WEIGHT_GOAL: "@macromuse_weight_goal",
+  TRACKING_START_DATE: "@macromuse_start_date",
 };
 
 export interface FoodItem {
@@ -107,6 +109,14 @@ export interface ProgressPhoto {
   date: string;
   notes?: string;
   createdAt: string;
+}
+
+export interface WeightGoal {
+  goalWeight: number;
+  targetDate: string;
+  startWeight?: number;
+  startDate: string;
+  unit: "lb" | "kg";
 }
 
 function generateId(): string {
@@ -506,6 +516,39 @@ export const CycleStorage = {
     }
 
     return { day: diffDays, phase, insight };
+  },
+};
+
+export const WeightGoalStorage = {
+  async get(): Promise<WeightGoal | null> {
+    try {
+      const data = await AsyncStorage.getItem(STORAGE_KEYS.WEIGHT_GOAL);
+      return data ? JSON.parse(data) : null;
+    } catch {
+      return null;
+    }
+  },
+
+  async save(goal: WeightGoal): Promise<void> {
+    await AsyncStorage.setItem(STORAGE_KEYS.WEIGHT_GOAL, JSON.stringify(goal));
+  },
+
+  async delete(): Promise<void> {
+    await AsyncStorage.removeItem(STORAGE_KEYS.WEIGHT_GOAL);
+  },
+};
+
+export const TrackingStartDateStorage = {
+  async get(): Promise<string | null> {
+    try {
+      return await AsyncStorage.getItem(STORAGE_KEYS.TRACKING_START_DATE);
+    } catch {
+      return null;
+    }
+  },
+
+  async save(date: string): Promise<void> {
+    await AsyncStorage.setItem(STORAGE_KEYS.TRACKING_START_DATE, date);
   },
 };
 

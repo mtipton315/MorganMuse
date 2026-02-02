@@ -18,6 +18,7 @@ import { AppCard } from "@/components/AppCard";
 import { AppButton } from "@/components/AppButton";
 import { AppInput } from "@/components/AppInput";
 import { KeyboardAwareScrollViewCompat } from "@/components/KeyboardAwareScrollViewCompat";
+import { DatePicker } from "@/components/DatePicker";
 import { useTheme } from "@/hooks/useTheme";
 import { MeasurementStorage, Measurement } from "@/lib/storage";
 import { Spacing, BorderRadius } from "@/constants/theme";
@@ -50,6 +51,7 @@ export default function MeasurementsScreen() {
   const [showAddModal, setShowAddModal] = useState(false);
   const [selectedType, setSelectedType] = useState<string | null>(null);
   const [value, setValue] = useState("");
+  const [measurementDate, setMeasurementDate] = useState(new Date());
   const [saving, setSaving] = useState(false);
 
   const loadData = useCallback(async () => {
@@ -102,6 +104,7 @@ export default function MeasurementsScreen() {
   const handleAddMeasurement = (type: string) => {
     setSelectedType(type);
     setValue("");
+    setMeasurementDate(new Date());
     setShowAddModal(true);
   };
 
@@ -115,7 +118,7 @@ export default function MeasurementsScreen() {
         type: selectedType as Measurement["type"],
         value: parseFloat(value),
         unit: typeConfig?.unit || "in",
-        date: new Date().toISOString().split("T")[0],
+        date: measurementDate.toISOString().split("T")[0],
       });
 
       if (Platform.OS !== "web") {
@@ -309,6 +312,14 @@ export default function MeasurementsScreen() {
                 value={value}
                 onChangeText={setValue}
                 keyboardType="decimal-pad"
+                containerStyle={styles.modalInput}
+              />
+
+              <DatePicker
+                label="Date"
+                value={measurementDate}
+                onChange={setMeasurementDate}
+                maximumDate={new Date()}
                 containerStyle={styles.modalInput}
               />
 
