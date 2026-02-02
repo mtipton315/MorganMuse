@@ -33,7 +33,9 @@ Four-tab bottom navigation with centered floating action button (FAB):
 **Floating Action Button (FAB)**: Centered 56px button overlapping tab bar by 28px, triggers PlusMenuSheet
 **PlusMenuSheet**: Bottom sheet with 2x2 grid (Log Food, Scan Label, Voice Log, Log Workout) and secondary rows (Log Meal, Copy Yesterday, Start Fast)
 
-Modal screens for: Terms acceptance, Onboarding flow, Log Food, Add Workout (with exercise builder), Scan Label, Theme Picker, Edit Profile, Edit Macros
+Modal screens for: Terms acceptance, Onboarding flow, Food Search, Log Food, Add Workout (with exercise builder), Scan Label, Theme Picker, Edit Profile, Edit Macros
+
+**Food Logging Flow**: All "Add Food" entry points (Plus menu, Dashboard quick action, Diary meal sections) navigate to FoodSearchScreen first. User searches or selects from recent/core foods, then proceeds to LogFoodScreen with the selected food. After saving, navigation resets to Diary tab.
 
 **DiaryContext**: Shared state for selected date across food logging screens with context-aware meal type defaults (breakfast before 11am, lunch before 3pm, dinner before 8pm, snack after)
 
