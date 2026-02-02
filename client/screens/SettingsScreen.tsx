@@ -140,15 +140,6 @@ export default function SettingsScreen() {
             }}
           />
           <ListRow
-            icon="trending-up"
-            label="Weight Goal"
-            toggle={{
-              value: settings.weightGoalEnabled,
-              onValueChange: (value) =>
-                updateSettings({ weightGoalEnabled: value }),
-            }}
-          />
-          <ListRow
             icon="bell"
             label="Fasting Reminders"
             toggle={{
