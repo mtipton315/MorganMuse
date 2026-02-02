@@ -137,24 +137,30 @@ export default function CycleOverviewScreen() {
           </View>
           <View style={styles.phaseInfo}>
             <AppText type="caption" color="secondary">
-              Current Phase
+              Cycle Day {prediction.cycleDay}
             </AppText>
             <AppText type="h3" style={{ color: phaseColor }}>
-              {prediction.currentPhase.name}
+              {prediction.currentSubState.character}
             </AppText>
-          </View>
-          <View style={styles.cycleDayBadge}>
-            <AppText type="h2" style={{ color: theme.primary }}>
-              {prediction.cycleDay}
-            </AppText>
-            <AppText type="micro" color="secondary">
-              Cycle Day
+            <AppText type="bodyMedium" color="secondary">
+              {prediction.currentPhase.name} Phase
             </AppText>
           </View>
         </View>
         <AppText type="body" color="secondary" style={styles.phaseDescription}>
-          {prediction.currentPhase.description}
+          {prediction.currentSubState.synopsis}
         </AppText>
+        <View style={[styles.helpTip, { backgroundColor: phaseColor + "12" }]}>
+          <Feather name="zap" size={16} color={phaseColor} />
+          <AppText type="body" style={[styles.helpTipText, { color: phaseColor }]}>
+            {prediction.currentSubState.helpLine}
+          </AppText>
+        </View>
+        {prediction.isEstimated ? (
+          <AppText type="micro" color="secondary" style={styles.estimatedNote}>
+            Based on limited data - predictions will improve with more cycles logged
+          </AppText>
+        ) : null}
       </AppCard>
 
       <AppCard style={styles.predictionsCard}>
@@ -206,7 +212,7 @@ export default function CycleOverviewScreen() {
 
       <AppCard style={styles.tipsCard}>
         <AppText type="sectionTitle" style={styles.sectionTitle}>
-          Tips for {prediction.currentPhase.name} Phase
+          Tips for Your {prediction.currentSubState.character} Phase
         </AppText>
         {prediction.currentPhase.tips.map((tip, index) => (
           <View key={index} style={styles.tipRow}>
@@ -356,12 +362,25 @@ const styles = StyleSheet.create({
   phaseInfo: {
     flex: 1,
   },
-  cycleDayBadge: {
-    alignItems: "center",
-    paddingHorizontal: Spacing.md,
-  },
   phaseDescription: {
     lineHeight: 22,
+    marginBottom: Spacing.md,
+  },
+  helpTip: {
+    flexDirection: "row",
+    alignItems: "center",
+    padding: Spacing.md,
+    borderRadius: BorderRadius.sm,
+    marginBottom: Spacing.sm,
+  },
+  helpTipText: {
+    flex: 1,
+    marginLeft: Spacing.sm,
+    fontStyle: "italic",
+  },
+  estimatedNote: {
+    textAlign: "center",
+    marginTop: Spacing.xs,
   },
   predictionsCard: {
     marginBottom: Spacing.md,
