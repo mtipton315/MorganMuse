@@ -1,9 +1,10 @@
 import React from "react";
-import { StyleSheet, View, Pressable, Switch, Platform } from "react-native";
+import { StyleSheet, View, Pressable, Platform } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 
 import { AppText } from "@/components/AppText";
+import { AppSwitch } from "@/components/AppSwitch";
 import { useTheme } from "@/hooks/useTheme";
 import { Spacing } from "@/constants/theme";
 
@@ -63,12 +64,9 @@ export function ListRow({
       </View>
       {rightElement}
       {toggle ? (
-        <Switch
+        <AppSwitch
           value={toggle.value}
           onValueChange={handleToggle}
-          trackColor={{ false: theme.divider, true: theme.primary }}
-          thumbColor={Platform.OS === "android" ? (toggle.value ? theme.card : theme.textSecondary) : undefined}
-          ios_backgroundColor={theme.divider}
         />
       ) : null}
       {showChevron && !toggle ? (
