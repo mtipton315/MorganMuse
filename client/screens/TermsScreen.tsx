@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import {
   StyleSheet,
   View,
@@ -6,6 +6,7 @@ import {
   NativeSyntheticEvent,
   NativeScrollEvent,
   Pressable,
+  Platform,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
@@ -68,29 +69,44 @@ export default function TermsScreen() {
   const [hasScrolledToBottom, setHasScrolledToBottom] = useState(false);
   const [isChecked, setIsChecked] = useState(false);
 
+  useEffect(() => {
+    if (Platform.OS === "web") {
+      const timer = setTimeout(() => {
+        setHasScrolledToBottom(true);
+      }, 500);
+      return () => clearTimeout(timer);
+    }
+  }, []);
+
   const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const { layoutMeasurement, contentOffset, contentSize } = event.nativeEvent;
-    const paddingToBottom = 50;
+    const paddingToBottom = 100;
     const isAtBottom =
       layoutMeasurement.height + contentOffset.y >=
       contentSize.height - paddingToBottom;
 
     if (isAtBottom && !hasScrolledToBottom) {
       setHasScrolledToBottom(true);
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      if (Platform.OS !== "web") {
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      }
     }
   };
 
   const toggleCheck = () => {
     if (hasScrolledToBottom) {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      if (Platform.OS !== "web") {
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      }
       setIsChecked(!isChecked);
     }
   };
 
   const handleContinue = () => {
     if (isChecked) {
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      if (Platform.OS !== "web") {
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      }
       setTermsAccepted(true);
     }
   };
@@ -114,6 +130,7 @@ export default function TermsScreen() {
           showsVerticalScrollIndicator={true}
           onScroll={handleScroll}
           scrollEventThrottle={16}
+          testID="terms-scroll-view"
         >
           {TERMS_CONTENT.map((section, index) => (
             <View key={index} style={styles.section}>
@@ -152,6 +169,9 @@ export default function TermsScreen() {
             { opacity: hasScrolledToBottom ? 1 : 0.5 },
           ]}
           disabled={!hasScrolledToBottom}
+          testID="terms-checkbox"
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked: isChecked }}
         >
           <View
             style={[
@@ -173,6 +193,7 @@ export default function TermsScreen() {
           onPress={handleContinue}
           disabled={!isChecked}
           style={styles.continueButton}
+          testID="terms-continue-button"
         >
           Continue
         </AppButton>
@@ -224,7 +245,8 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     marginBottom: Spacing.lg,
-  },
+    cursor: "pointer",
+  } as any,
   checkbox: {
     width: 24,
     height: 24,

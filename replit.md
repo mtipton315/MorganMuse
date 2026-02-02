@@ -1,0 +1,82 @@
+# MacroMuse
+
+## Overview
+
+MacroMuse is a privacy-first iOS macro and wellness tracking app built with React Native and Expo. It enables users to track food, fasting, workouts, progress photos, measurements, and optional cycle tracking — all without paywalls for core macro tracking features.
+
+The app follows a local-first data model where personal health logs stay on the device using SQLite, while a lightweight Express backend handles food database API proxies and an optional community food library.
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+## System Architecture
+
+### Frontend Architecture
+
+- **Framework**: React Native with Expo SDK 54, TypeScript
+- **Navigation**: React Navigation v7 with native stack and bottom tabs
+- **State Management**: React Context for app state, TanStack React Query for server data
+- **Local Storage**: AsyncStorage for settings/preferences, SQLite (expo-sqlite) for structured health logs
+- **UI Components**: Custom component library following an 8pt spacing grid with Inter font
+- **Animations**: React Native Reanimated for smooth micro-interactions
+- **Theming**: Three color themes (Midnight, Rosé, Maison) with runtime switching
+
+### Navigation Structure
+
+Five-tab bottom navigation:
+1. Home - Dashboard with macro progress, quick actions, contextual cards
+2. Food - Food library, search, meals, favorites
+3. Move - Workout logging and history
+4. Fast - Fasting timer with presets and history
+5. Settings - Profile, preferences, privacy controls
+
+Modal screens for: Terms acceptance, Onboarding flow, Log Food, Add Workout, Scan Label, Theme Picker
+
+### Backend Architecture
+
+- **Runtime**: Node.js with Express
+- **Purpose**: Lightweight API proxy layer only
+- **Endpoints**: USDA FoodData Central proxy, Open Food Facts proxy, Community Food Library (food metadata only)
+- **Database**: PostgreSQL with Drizzle ORM for community food data
+- **CORS**: Configured for Replit domains and localhost development
+
+### Data Privacy Model
+
+- Personal health logs (food logs, fasting, workouts, measurements, photos, cycle) stored locally only
+- Community Food Library stores only anonymized food metadata, not user associations
+- Community contribution is opt-in and disabled by default
+- Users can export and delete all local data
+
+### Design System
+
+- 8pt spacing grid with base unit of 8
+- Screen padding: 16px horizontal, section spacing: 16px vertical
+- Card padding/radius: 16px, button/input height: 48px
+- Typography: Inter font with weights 400-700, sizes from 11-28pt
+- Tab bar height: 64px with safe area respect
+
+## External Dependencies
+
+### Mobile Platform
+
+- **Expo SDK 54**: Core mobile framework with new architecture enabled
+- **expo-sqlite**: Local SQLite database for health logs
+- **expo-secure-store**: Secure credential storage
+- **expo-camera**: Photo capture for progress photos and label scanning
+- **expo-haptics**: Tactile feedback
+- **expo-local-authentication**: Biometric app lock
+
+### Backend Services
+
+- **PostgreSQL**: Database for community food library (requires DATABASE_URL)
+- **Drizzle ORM**: Type-safe database queries and migrations
+- **USDA FoodData Central API**: Food nutrition data (proxied through backend)
+- **Open Food Facts API**: Additional food database (proxied through backend)
+
+### UI/UX Libraries
+
+- **@expo-google-fonts/inter**: Typography
+- **react-native-reanimated**: Animations
+- **expo-blur/expo-glass-effect**: Visual effects
+- **@react-navigation**: Navigation stack

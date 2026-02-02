@@ -23,6 +23,7 @@ interface AppButtonProps {
   style?: StyleProp<ViewStyle>;
   disabled?: boolean;
   haptic?: boolean;
+  testID?: string;
 }
 
 const springConfig: WithSpringConfig = {
@@ -44,6 +45,7 @@ export function AppButton({
   style,
   disabled = false,
   haptic = true,
+  testID,
 }: AppButtonProps) {
   const { theme } = useTheme();
   const scale = useSharedValue(1);
@@ -109,6 +111,7 @@ export function AppButton({
       onPressIn={handlePressIn}
       onPressOut={handlePressOut}
       disabled={disabled}
+      testID={testID}
       style={[
         styles.button,
         {
