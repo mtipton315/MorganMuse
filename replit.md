@@ -39,7 +39,7 @@ Modal screens for: Terms acceptance, Onboarding flow, Log Food, Add Workout (wit
 - **Edit Macros**: Adjust daily macro targets (protein, carbs, fat) with real-time calorie calculation (4 cal/g for protein/carbs, 9 cal/g for fat). Supports two modes: Track Macros and Calorie Goal with auto-adjustment
 - **Measurements**: Track 9 body measurements (weight, waist, hips, chest, neck, left/right arms, left/right thighs) with history and loss calculations per body part. Tap individual history entries to edit or delete them.
 - **Progress Photos**: Camera/gallery integration with date tagging, side-by-side comparison mode, and long-press to delete
-- **Cycle Overview**: Cycle tracking with phase insights (for users who enable cycle tracking). Tap period history entries to delete them.
+- **Cycle Overview**: Percentage-based cycle tracking with 7 character-themed phases (Cozy Hermit, Curious Fawn, Capable Main Character, Social Sunbeam, Productive Goblin, Hungry Little Gremlin, Sleepy Little Potato). Shows phase insights and optional "What helps today" tips. Tap period history entries to delete them.
 
 ### Data Edit/Delete Capabilities
 
