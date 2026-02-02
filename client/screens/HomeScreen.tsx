@@ -109,9 +109,20 @@ export default function HomeScreen() {
   };
 
   const handleQuickAction = (action: string) => {
+    const getDefaultMealType = (): "breakfast" | "lunch" | "dinner" | "snack" => {
+      const hour = new Date().getHours();
+      if (hour < 11) return "breakfast";
+      if (hour < 15) return "lunch";
+      if (hour < 20) return "dinner";
+      return "snack";
+    };
+    
     switch (action) {
       case "addFood":
-        navigation.navigate("LogFood", {});
+        navigation.navigate("FoodSearch", {
+          mealType: getDefaultMealType(),
+          date: new Date().toISOString().split("T")[0],
+        });
         break;
       case "scanLabel":
         navigation.navigate("ScanLabel");

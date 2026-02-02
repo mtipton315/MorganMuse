@@ -5,6 +5,7 @@ import MainTabNavigator, { MainTabParamList } from "@/navigation/MainTabNavigato
 import OnboardingNavigator from "@/navigation/OnboardingNavigator";
 import TermsScreen from "@/screens/TermsScreen";
 import LogFoodScreen from "@/screens/LogFoodScreen";
+import FoodSearchScreen from "@/screens/FoodSearchScreen";
 import AddWorkoutScreen from "@/screens/AddWorkoutScreen";
 import ScanLabelScreen from "@/screens/ScanLabelScreen";
 import ThemePickerScreen from "@/screens/ThemePickerScreen";
@@ -30,11 +31,14 @@ type FoodParams = {
   confidence: "label" | "community" | "api" | "common" | "manual";
 };
 
+type MealType = "breakfast" | "lunch" | "dinner" | "snack";
+
 export type RootStackParamList = {
   Terms: undefined;
   Onboarding: undefined;
   Main: { screen?: keyof MainTabParamList };
-  LogFood: { food?: FoodParams };
+  FoodSearch: { mealType?: MealType; date?: string };
+  LogFood: { food?: FoodParams; mealType?: MealType; date?: string };
   LogMeal: undefined;
   LogMealEntry: { meal: any };
   CreateMeal: undefined;
@@ -85,11 +89,19 @@ export default function RootStackNavigator() {
             options={{ headerShown: false }}
           />
           <Stack.Screen
+            name="FoodSearch"
+            component={FoodSearchScreen}
+            options={{
+              title: "Search Food",
+              presentation: "modal",
+            }}
+          />
+          <Stack.Screen
             name="LogFood"
             component={LogFoodScreen}
             options={{
               title: "Log Food",
-              presentation: "modal",
+              presentation: "card",
             }}
           />
           <Stack.Screen

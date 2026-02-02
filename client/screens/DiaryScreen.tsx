@@ -132,7 +132,7 @@ export default function DiaryScreen() {
     if (Platform.OS !== "web") {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     }
-    navigation.navigate("LogFood", { mealType, date: selectedDate.toISOString().split("T")[0] } as any);
+    navigation.navigate("FoodSearch", { mealType, date: selectedDate.toISOString().split("T")[0] });
   };
 
   const handleFoodPress = (food: FoodLog) => {

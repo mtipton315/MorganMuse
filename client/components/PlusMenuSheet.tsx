@@ -91,10 +91,10 @@ export function PlusMenuSheet({ visible, onClose }: PlusMenuSheetProps) {
 
   const handleLogFood = () => {
     onClose();
-    navigation.navigate("LogFood", {
+    navigation.navigate("FoodSearch", {
       mealType: getDefaultMealType(),
       date: getDateString(),
-    } as any);
+    });
   };
 
   const handleScanLabel = () => {

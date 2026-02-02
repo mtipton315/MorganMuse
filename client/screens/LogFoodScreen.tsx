@@ -1,8 +1,8 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { StyleSheet, View, ScrollView, Pressable } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHeaderHeight } from "@react-navigation/elements";
-import { useNavigation, useRoute, RouteProp } from "@react-navigation/native";
+import { useNavigation, useRoute, RouteProp, CommonActions } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import * as Haptics from "expo-haptics";
 import { Feather } from "@expo/vector-icons";
@@ -35,32 +35,24 @@ export default function LogFoodScreen() {
   const route = useRoute<LogFoodRouteProp>();
   
   const food = route.params?.food;
+  const passedMealType = route.params?.mealType;
+  const passedDate = route.params?.date;
 
   const [quantity, setQuantity] = useState("1");
   const [unit, setUnit] = useState<Unit>("serving");
-  const [mealType, setMealType] = useState<MealType>("lunch");
+  const [mealType, setMealType] = useState<MealType>(passedMealType || "lunch");
+
+  useEffect(() => {
+    if (!food) {
+      navigation.replace("FoodSearch", {
+        mealType: passedMealType,
+        date: passedDate,
+      });
+    }
+  }, [food, navigation, passedMealType, passedDate]);
 
   if (!food) {
-    return (
-      <View style={[styles.container, { backgroundColor: theme.background }]}>
-        <View
-          style={[
-            styles.content,
-            { paddingTop: headerHeight + Spacing.lg },
-          ]}
-        >
-          <AppText type="body" color="secondary">
-            No food selected. Please search for a food first.
-          </AppText>
-          <AppButton
-            onPress={() => navigation.goBack()}
-            style={styles.backButton}
-          >
-            Go Back
-          </AppButton>
-        </View>
-      </View>
-    );
+    return null;
   }
 
   const calculateMacros = () => {
@@ -84,6 +76,7 @@ export default function LogFoodScreen() {
   const handleSave = async () => {
     const macros = calculateMacros();
     const qty = parseFloat(quantity) || 0;
+    const logDate = passedDate || new Date().toISOString().split("T")[0];
 
     await FoodStorage.addFoodLog({
       foodId: Date.now().toString(),
@@ -95,7 +88,7 @@ export default function LogFoodScreen() {
       protein: macros.protein,
       carbs: macros.carbs,
       fat: macros.fat,
-      date: new Date().toISOString().split("T")[0],
+      date: logDate,
       time: new Date().toLocaleTimeString([], {
         hour: "2-digit",
         minute: "2-digit",
@@ -103,7 +96,20 @@ export default function LogFoodScreen() {
     });
 
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    navigation.goBack();
+    
+    navigation.dispatch(
+      CommonActions.reset({
+        index: 0,
+        routes: [
+          {
+            name: "Main",
+            state: {
+              routes: [{ name: "DiaryTab" }],
+            },
+          },
+        ],
+      })
+    );
   };
 
   const macros = calculateMacros();
