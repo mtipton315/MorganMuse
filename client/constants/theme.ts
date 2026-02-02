@@ -24,6 +24,7 @@ export interface ThemeColors {
   backgroundTertiary: string;
   tabIconDefault: string;
   tabIconSelected: string;
+  accent: string;
 }
 
 export const Themes: Record<ThemeName, ThemeColors> = {
@@ -49,6 +50,7 @@ export const Themes: Record<ThemeName, ThemeColors> = {
     backgroundTertiary: "#E3E8F2",
     tabIconDefault: "#8A95A6",
     tabIconSelected: "#0A2A66",
+    accent: "#3D4552",
   },
   rose: {
     primary: "#E64B8A",
@@ -72,6 +74,7 @@ export const Themes: Record<ThemeName, ThemeColors> = {
     backgroundTertiary: "#F0DDE7",
     tabIconDefault: "#B8A0AD",
     tabIconSelected: "#E64B8A",
+    accent: "#B8A0D4",
   },
   maison: {
     primary: "#1A1A1A",
@@ -95,6 +98,7 @@ export const Themes: Record<ThemeName, ThemeColors> = {
     backgroundTertiary: "#E8DFD1",
     tabIconDefault: "#9B948B",
     tabIconSelected: "#1A1A1A",
+    accent: "#A89680",
   },
 };
 

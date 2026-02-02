@@ -108,7 +108,7 @@ export default function ThemeSelectionScreen() {
                   <View
                     style={[
                       styles.swatch,
-                      { backgroundColor: optionTheme.success },
+                      { backgroundColor: optionTheme.accent },
                     ]}
                   />
                 </View>
