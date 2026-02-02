@@ -204,7 +204,7 @@ export default function SettingsScreen() {
         </AppText>
         <AppCard noPadding>
           <ListRow
-            icon="ruler"
+            icon="minus"
             label="Measurements"
             onPress={() => navigation.navigate("Measurements")}
             showChevron

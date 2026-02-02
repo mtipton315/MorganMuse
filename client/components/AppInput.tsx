@@ -17,6 +17,7 @@ interface AppInputProps extends TextInputProps {
   error?: string;
   icon?: keyof typeof Feather.glyphMap;
   containerStyle?: ViewStyle;
+  rightElement?: React.ReactNode;
 }
 
 export function AppInput({
@@ -24,6 +25,7 @@ export function AppInput({
   error,
   icon,
   containerStyle,
+  rightElement,
   style,
   ...props
 }: AppInputProps) {
@@ -71,6 +73,7 @@ export function AppInput({
           onBlur={() => setIsFocused(false)}
           {...props}
         />
+        {rightElement ? rightElement : null}
       </View>
       {error ? (
         <AppText type="caption" color="warning" style={styles.error}>

@@ -10,6 +10,7 @@ const STORAGE_KEYS = {
   MEASUREMENTS: "@macromuse_measurements",
   CYCLE_DATA: "@macromuse_cycle",
   VOICE_DRAFTS: "@macromuse_voice_drafts",
+  PROGRESS_PHOTOS: "@macromuse_progress_photos",
 };
 
 export interface FoodItem {
@@ -97,6 +98,14 @@ export interface CycleEntry {
   startDate: string;
   endDate?: string;
   symptoms?: string[];
+  createdAt: string;
+}
+
+export interface ProgressPhoto {
+  id: string;
+  uri: string;
+  date: string;
+  notes?: string;
   createdAt: string;
 }
 
@@ -368,6 +377,65 @@ export const MeasurementStorage = {
   async getByType(type: string): Promise<Measurement[]> {
     const measurements = await getArray<Measurement>(STORAGE_KEYS.MEASUREMENTS);
     return measurements.filter((m) => m.type === type || m.customType === type);
+  },
+
+  async delete(id: string): Promise<void> {
+    const measurements = await getArray<Measurement>(STORAGE_KEYS.MEASUREMENTS);
+    await setArray(
+      STORAGE_KEYS.MEASUREMENTS,
+      measurements.filter((m) => m.id !== id)
+    );
+  },
+
+  async getHistoryByType(type: string): Promise<{ date: string; value: number; unit: string }[]> {
+    const measurements = await this.getByType(type);
+    return measurements
+      .map((m) => ({ date: m.date, value: m.value, unit: m.unit }))
+      .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+  },
+
+  async calculateLoss(type: string): Promise<{ total: number; unit: string } | null> {
+    const history = await this.getHistoryByType(type);
+    if (history.length < 2) return null;
+    const first = history[0];
+    const last = history[history.length - 1];
+    return { total: first.value - last.value, unit: first.unit };
+  },
+};
+
+export const ProgressPhotoStorage = {
+  async getAll(): Promise<ProgressPhoto[]> {
+    return getArray<ProgressPhoto>(STORAGE_KEYS.PROGRESS_PHOTOS);
+  },
+
+  async add(photo: Omit<ProgressPhoto, "id" | "createdAt">): Promise<ProgressPhoto> {
+    const photos = await getArray<ProgressPhoto>(STORAGE_KEYS.PROGRESS_PHOTOS);
+    const newPhoto: ProgressPhoto = {
+      ...photo,
+      id: generateId(),
+      createdAt: new Date().toISOString(),
+    };
+    photos.push(newPhoto);
+    await setArray(STORAGE_KEYS.PROGRESS_PHOTOS, photos);
+    return newPhoto;
+  },
+
+  async delete(id: string): Promise<void> {
+    const photos = await getArray<ProgressPhoto>(STORAGE_KEYS.PROGRESS_PHOTOS);
+    await setArray(
+      STORAGE_KEYS.PROGRESS_PHOTOS,
+      photos.filter((p) => p.id !== id)
+    );
+  },
+
+  async getByDateRange(startDate: string, endDate: string): Promise<ProgressPhoto[]> {
+    const photos = await getArray<ProgressPhoto>(STORAGE_KEYS.PROGRESS_PHOTOS);
+    const start = new Date(startDate).getTime();
+    const end = new Date(endDate).getTime();
+    return photos.filter((p) => {
+      const photoDate = new Date(p.date).getTime();
+      return photoDate >= start && photoDate <= end;
+    });
   },
 };
 

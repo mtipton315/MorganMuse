@@ -10,6 +10,10 @@ import ScanLabelScreen from "@/screens/ScanLabelScreen";
 import ThemePickerScreen from "@/screens/ThemePickerScreen";
 import CycleOverviewScreen from "@/screens/CycleOverviewScreen";
 import AddPeriodScreen from "@/screens/AddPeriodScreen";
+import EditMacrosScreen from "@/screens/EditMacrosScreen";
+import EditProfileScreen from "@/screens/EditProfileScreen";
+import MeasurementsScreen from "@/screens/MeasurementsScreen";
+import ProgressPhotosScreen from "@/screens/ProgressPhotosScreen";
 import { useScreenOptions } from "@/hooks/useScreenOptions";
 import { useApp } from "@/contexts/AppContext";
 
@@ -143,7 +147,7 @@ export default function RootStackNavigator() {
           />
           <Stack.Screen
             name="EditProfile"
-            component={PlaceholderScreen}
+            component={EditProfileScreen}
             options={{
               title: "Edit Profile",
               presentation: "modal",
@@ -151,15 +155,15 @@ export default function RootStackNavigator() {
           />
           <Stack.Screen
             name="EditMacros"
-            component={PlaceholderScreen}
+            component={EditMacrosScreen}
             options={{
-              title: "Edit Macros",
+              title: "Macro Targets",
               presentation: "modal",
             }}
           />
           <Stack.Screen
             name="Measurements"
-            component={PlaceholderScreen}
+            component={MeasurementsScreen}
             options={{
               title: "Measurements",
               presentation: "card",
@@ -167,7 +171,7 @@ export default function RootStackNavigator() {
           />
           <Stack.Screen
             name="ProgressPhotos"
-            component={PlaceholderScreen}
+            component={ProgressPhotosScreen}
             options={{
               title: "Progress Photos",
               presentation: "card",
