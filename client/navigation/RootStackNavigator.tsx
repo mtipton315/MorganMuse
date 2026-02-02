@@ -8,6 +8,8 @@ import LogFoodScreen from "@/screens/LogFoodScreen";
 import AddWorkoutScreen from "@/screens/AddWorkoutScreen";
 import ScanLabelScreen from "@/screens/ScanLabelScreen";
 import ThemePickerScreen from "@/screens/ThemePickerScreen";
+import CycleOverviewScreen from "@/screens/CycleOverviewScreen";
+import AddPeriodScreen from "@/screens/AddPeriodScreen";
 import { useScreenOptions } from "@/hooks/useScreenOptions";
 import { useApp } from "@/contexts/AppContext";
 
@@ -173,7 +175,7 @@ export default function RootStackNavigator() {
           />
           <Stack.Screen
             name="CycleOverview"
-            component={PlaceholderScreen}
+            component={CycleOverviewScreen}
             options={{
               title: "Cycle",
               presentation: "card",
@@ -181,7 +183,7 @@ export default function RootStackNavigator() {
           />
           <Stack.Screen
             name="AddPeriod"
-            component={PlaceholderScreen}
+            component={AddPeriodScreen}
             options={{
               title: "Add Period",
               presentation: "modal",

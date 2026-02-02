@@ -6,11 +6,11 @@ import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
-import DateTimePicker from "@react-native-community/datetimepicker";
 
 import { AppText } from "@/components/AppText";
 import { AppCard } from "@/components/AppCard";
 import { AppButton } from "@/components/AppButton";
+import { DatePicker } from "@/components/DatePicker";
 import { useTheme } from "@/hooks/useTheme";
 import { CycleStorage } from "@/lib/storage";
 import { Spacing, BorderRadius } from "@/constants/theme";
@@ -27,30 +27,7 @@ export default function AddPeriodScreen() {
   const [startDate, setStartDate] = useState(new Date());
   const [endDate, setEndDate] = useState<Date | null>(null);
   const [hasEnded, setHasEnded] = useState(false);
-  const [showStartPicker, setShowStartPicker] = useState(false);
-  const [showEndPicker, setShowEndPicker] = useState(false);
   const [saving, setSaving] = useState(false);
-
-  const handleStartDateChange = (event: any, selectedDate?: Date) => {
-    if (Platform.OS === "android") {
-      setShowStartPicker(false);
-    }
-    if (selectedDate) {
-      setStartDate(selectedDate);
-      if (endDate && selectedDate > endDate) {
-        setEndDate(null);
-      }
-    }
-  };
-
-  const handleEndDateChange = (event: any, selectedDate?: Date) => {
-    if (Platform.OS === "android") {
-      setShowEndPicker(false);
-    }
-    if (selectedDate) {
-      setEndDate(selectedDate);
-    }
-  };
 
   const toggleHasEnded = () => {
     if (Platform.OS !== "web") {
@@ -77,7 +54,8 @@ export default function AddPeriodScreen() {
 
       await CycleStorage.add({
         startDate: startDate.toISOString().split("T")[0],
-        endDate: hasEnded && endDate ? endDate.toISOString().split("T")[0] : undefined,
+        endDate:
+          hasEnded && endDate ? endDate.toISOString().split("T")[0] : undefined,
         symptoms: [],
       });
 
@@ -87,15 +65,6 @@ export default function AddPeriodScreen() {
     } finally {
       setSaving(false);
     }
-  };
-
-  const formatDisplayDate = (date: Date) => {
-    return date.toLocaleDateString("en-US", {
-      weekday: "long",
-      month: "long",
-      day: "numeric",
-      year: "numeric",
-    });
   };
 
   return (
@@ -118,38 +87,16 @@ export default function AddPeriodScreen() {
           <AppText type="sectionTitle" style={styles.cardTitle}>
             Period Started
           </AppText>
-          <Pressable
-            onPress={() => setShowStartPicker(true)}
-            style={[styles.dateButton, { borderColor: theme.divider }]}
-          >
-            <Feather name="calendar" size={20} color={theme.primary} />
-            <AppText type="bodyMedium" style={styles.dateText}>
-              {formatDisplayDate(startDate)}
-            </AppText>
-            <Feather name="chevron-right" size={20} color={theme.textSecondary} />
-          </Pressable>
-
-          {(showStartPicker || Platform.OS === "web") ? (
-            <View style={styles.pickerContainer}>
-              <DateTimePicker
-                value={startDate}
-                mode="date"
-                display={Platform.OS === "ios" ? "spinner" : "default"}
-                onChange={handleStartDateChange}
-                maximumDate={new Date()}
-                themeVariant="light"
-              />
-              {Platform.OS === "ios" ? (
-                <AppButton
-                  variant="ghost"
-                  size="small"
-                  onPress={() => setShowStartPicker(false)}
-                >
-                  Done
-                </AppButton>
-              ) : null}
-            </View>
-          ) : null}
+          <DatePicker
+            value={startDate}
+            onChange={(date) => {
+              setStartDate(date);
+              if (endDate && date > endDate) {
+                setEndDate(null);
+              }
+            }}
+            maximumDate={new Date()}
+          />
         </AppCard>
 
         <AppCard style={styles.dateCard}>
@@ -177,43 +124,16 @@ export default function AddPeriodScreen() {
 
           {hasEnded ? (
             <>
-              <View style={[styles.separator, { backgroundColor: theme.divider }]} />
-              <AppText type="caption" color="secondary" style={styles.endLabel}>
-                Period Ended
-              </AppText>
-              <Pressable
-                onPress={() => setShowEndPicker(true)}
-                style={[styles.dateButton, { borderColor: theme.divider }]}
-              >
-                <Feather name="calendar" size={20} color={theme.primary} />
-                <AppText type="bodyMedium" style={styles.dateText}>
-                  {endDate ? formatDisplayDate(endDate) : "Select date"}
-                </AppText>
-                <Feather name="chevron-right" size={20} color={theme.textSecondary} />
-              </Pressable>
-
-              {(showEndPicker || Platform.OS === "web") && hasEnded ? (
-                <View style={styles.pickerContainer}>
-                  <DateTimePicker
-                    value={endDate || new Date()}
-                    mode="date"
-                    display={Platform.OS === "ios" ? "spinner" : "default"}
-                    onChange={handleEndDateChange}
-                    minimumDate={startDate}
-                    maximumDate={new Date()}
-                    themeVariant="light"
-                  />
-                  {Platform.OS === "ios" ? (
-                    <AppButton
-                      variant="ghost"
-                      size="small"
-                      onPress={() => setShowEndPicker(false)}
-                    >
-                      Done
-                    </AppButton>
-                  ) : null}
-                </View>
-              ) : null}
+              <View
+                style={[styles.separator, { backgroundColor: theme.divider }]}
+              />
+              <DatePicker
+                label="Period Ended"
+                value={endDate || new Date()}
+                onChange={setEndDate}
+                minimumDate={startDate}
+                maximumDate={new Date()}
+              />
             </>
           ) : null}
         </AppCard>
@@ -222,8 +142,8 @@ export default function AddPeriodScreen() {
           <View style={styles.infoRow}>
             <Feather name="info" size={18} color={theme.primary} />
             <AppText type="body" color="secondary" style={styles.infoText}>
-              The more periods you log, the more accurate your predictions will be.
-              We recommend logging at least 3 cycles.
+              The more periods you log, the more accurate your predictions will
+              be. We recommend logging at least 3 cycles.
             </AppText>
           </View>
         </AppCard>
@@ -274,21 +194,6 @@ const styles = StyleSheet.create({
   cardTitle: {
     marginBottom: Spacing.md,
   },
-  dateButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    padding: Spacing.md,
-    borderRadius: BorderRadius.sm,
-    borderWidth: 1,
-  },
-  dateText: {
-    flex: 1,
-    marginLeft: Spacing.md,
-  },
-  pickerContainer: {
-    marginTop: Spacing.md,
-    alignItems: "center",
-  },
   toggleRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -308,9 +213,6 @@ const styles = StyleSheet.create({
   separator: {
     height: 1,
     marginVertical: Spacing.md,
-  },
-  endLabel: {
-    marginBottom: Spacing.sm,
   },
   infoCard: {
     marginBottom: Spacing.lg,
