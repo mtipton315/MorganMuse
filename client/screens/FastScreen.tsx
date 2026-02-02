@@ -4,11 +4,15 @@ import {
   View,
   ScrollView,
   RefreshControl,
+  Modal,
+  Pressable,
+  Platform,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHeaderHeight } from "@react-navigation/elements";
 import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs";
 import { useFocusEffect } from "@react-navigation/native";
+import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import Animated, {
   useAnimatedStyle,
@@ -46,6 +50,8 @@ export default function FastScreen() {
   const [mode, setMode] = useState<"count_up" | "count_down">("count_down");
   const [selectedPreset, setSelectedPreset] = useState<number | null>(16);
   const [elapsed, setElapsed] = useState(0);
+  const [selectedFast, setSelectedFast] = useState<FastSession | null>(null);
+  const [showActionModal, setShowActionModal] = useState(false);
 
   const loadData = async () => {
     try {
@@ -125,7 +131,9 @@ export default function FastScreen() {
   const handleStartFast = async () => {
     if (!selectedPreset) return;
     
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    if (Platform.OS !== "web") {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    }
     
     await FastStorage.start({
       startTime: new Date().toISOString(),
@@ -139,9 +147,30 @@ export default function FastScreen() {
   const handleStopFast = async () => {
     if (!activeFast) return;
     
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+    if (Platform.OS !== "web") {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+    }
     
     await FastStorage.stop(activeFast.id);
+    await loadData();
+  };
+
+  const handleFastPress = (fast: FastSession) => {
+    setSelectedFast(fast);
+    setShowActionModal(true);
+    if (Platform.OS !== "web") {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!selectedFast) return;
+    if (Platform.OS !== "web") {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+    }
+    await FastStorage.delete(selectedFast.id);
+    setShowActionModal(false);
+    setSelectedFast(null);
     await loadData();
   };
 
@@ -253,11 +282,11 @@ export default function FastScreen() {
             </AppText>
             <SegmentedControl
               options={[
-                { label: "Count Down", value: "count_down" },
-                { label: "Count Up", value: "count_up" },
+                { value: "count_down", label: "Countdown" },
+                { value: "count_up", label: "Open-ended" },
               ]}
               value={mode}
-              onChange={setMode}
+              onChange={(value) => setMode(value as "count_up" | "count_down")}
             />
 
             {mode === "count_down" ? (
@@ -292,9 +321,11 @@ export default function FastScreen() {
                               : theme.textPrimary,
                         }}
                         onPress={() => {
-                          Haptics.impactAsync(
-                            Haptics.ImpactFeedbackStyle.Light
-                          );
+                          if (Platform.OS !== "web") {
+                            Haptics.impactAsync(
+                              Haptics.ImpactFeedbackStyle.Light
+                            );
+                          }
                           setSelectedPreset(preset.hours);
                         }}
                       >
@@ -321,31 +352,40 @@ export default function FastScreen() {
             </AppText>
             {history.length > 0 ? (
               history.slice(0, 10).map((fast) => (
-                <AppCard key={fast.id} style={styles.historyCard}>
+                <AppCard 
+                  key={fast.id} 
+                  style={styles.historyCard}
+                  onPress={() => handleFastPress(fast)}
+                >
                   <View style={styles.historyHeader}>
-                    <AppText type="bodyMedium">
-                      {new Date(fast.startTime).toLocaleDateString("en-US", {
-                        month: "short",
-                        day: "numeric",
-                      })}
-                    </AppText>
-                    {fast.targetDurationHours ? (
-                      <AppText type="caption" color="secondary">
-                        Target: {fast.targetDurationHours}h
+                    <View style={styles.historyInfo}>
+                      <AppText type="bodyMedium">
+                        {new Date(fast.startTime).toLocaleDateString("en-US", {
+                          month: "short",
+                          day: "numeric",
+                        })}
                       </AppText>
-                    ) : null}
+                      {fast.targetDurationHours ? (
+                        <AppText type="caption" color="secondary">
+                          Target: {fast.targetDurationHours}h
+                        </AppText>
+                      ) : null}
+                    </View>
+                    <View style={styles.historyDuration}>
+                      <AppText type="caption" color="secondary">
+                        {fast.endTime
+                          ? `${formatDuration(
+                              Math.floor(
+                                (new Date(fast.endTime).getTime() -
+                                  new Date(fast.startTime).getTime()) /
+                                  1000
+                              )
+                            )}`
+                          : "In progress"}
+                      </AppText>
+                    </View>
+                    <Feather name="chevron-right" size={20} color={theme.textSecondary} />
                   </View>
-                  <AppText type="caption" color="secondary">
-                    {fast.endTime
-                      ? `Duration: ${formatDuration(
-                          Math.floor(
-                            (new Date(fast.endTime).getTime() -
-                              new Date(fast.startTime).getTime()) /
-                              1000
-                          )
-                        )}`
-                      : "In progress"}
-                  </AppText>
                 </AppCard>
               ))
             ) : (
@@ -358,6 +398,64 @@ export default function FastScreen() {
           </View>
         </>
       )}
+
+      <Modal
+        visible={showActionModal}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setShowActionModal(false)}
+      >
+        <Pressable
+          style={styles.modalOverlay}
+          onPress={() => setShowActionModal(false)}
+        >
+          <View style={[styles.actionSheet, { backgroundColor: theme.card }]}>
+            <AppText type="sectionTitle" style={styles.actionTitle}>
+              Fast Session
+            </AppText>
+            {selectedFast ? (
+              <View style={styles.fastDetails}>
+                <AppText type="body" color="secondary">
+                  {new Date(selectedFast.startTime).toLocaleDateString("en-US", {
+                    weekday: "long",
+                    month: "long",
+                    day: "numeric",
+                  })}
+                </AppText>
+                {selectedFast.endTime ? (
+                  <AppText type="body" color="secondary">
+                    Duration: {formatDuration(
+                      Math.floor(
+                        (new Date(selectedFast.endTime).getTime() -
+                          new Date(selectedFast.startTime).getTime()) /
+                          1000
+                      )
+                    )}
+                  </AppText>
+                ) : null}
+              </View>
+            ) : null}
+            <Pressable
+              style={[styles.actionItem, { borderBottomColor: theme.divider }]}
+              onPress={handleDelete}
+            >
+              <Feather name="trash-2" size={20} color="#E53E3E" />
+              <AppText type="body" style={[styles.actionText, { color: "#E53E3E" }]}>
+                Delete
+              </AppText>
+            </Pressable>
+            <Pressable
+              style={styles.actionItem}
+              onPress={() => setShowActionModal(false)}
+            >
+              <Feather name="x" size={20} color={theme.textSecondary} />
+              <AppText type="body" color="secondary" style={styles.actionText}>
+                Cancel
+              </AppText>
+            </Pressable>
+          </View>
+        </Pressable>
+      </Modal>
     </ScrollView>
   );
 }
@@ -443,8 +541,39 @@ const styles = StyleSheet.create({
   },
   historyHeader: {
     flexDirection: "row",
-    justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: Spacing.xs,
+  },
+  historyInfo: {
+    flex: 1,
+  },
+  historyDuration: {
+    marginRight: Spacing.sm,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.5)",
+    justifyContent: "flex-end",
+  },
+  actionSheet: {
+    borderTopLeftRadius: BorderRadius.xl,
+    borderTopRightRadius: BorderRadius.xl,
+    padding: Spacing.xl,
+  },
+  actionTitle: {
+    textAlign: "center",
+    marginBottom: Spacing.md,
+  },
+  fastDetails: {
+    alignItems: "center",
+    marginBottom: Spacing.lg,
+  },
+  actionItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingVertical: Spacing.lg,
+    borderBottomWidth: 1,
+  },
+  actionText: {
+    marginLeft: Spacing.md,
   },
 });

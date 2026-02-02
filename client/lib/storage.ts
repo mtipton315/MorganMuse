@@ -167,6 +167,17 @@ export const FoodStorage = {
     await setArray(STORAGE_KEYS.FOOD_LOGS, filtered);
   },
 
+  async updateFoodLog(id: string, updates: Partial<Omit<FoodLog, "id" | "createdAt">>): Promise<FoodLog | null> {
+    const logs = await getArray<FoodLog>(STORAGE_KEYS.FOOD_LOGS);
+    const index = logs.findIndex((log) => log.id === id);
+    if (index >= 0) {
+      logs[index] = { ...logs[index], ...updates };
+      await setArray(STORAGE_KEYS.FOOD_LOGS, logs);
+      return logs[index];
+    }
+    return null;
+  },
+
   async getTodayTotals(): Promise<{ calories: number; protein: number; carbs: number; fat: number }> {
     const today = getToday();
     const logs = await this.getFoodLogs(today);
@@ -312,6 +323,17 @@ export const WorkoutStorage = {
     );
   },
 
+  async update(id: string, updates: Partial<Omit<Workout, "id" | "createdAt">>): Promise<Workout | null> {
+    const workouts = await getArray<Workout>(STORAGE_KEYS.WORKOUTS);
+    const index = workouts.findIndex((w) => w.id === id);
+    if (index >= 0) {
+      workouts[index] = { ...workouts[index], ...updates };
+      await setArray(STORAGE_KEYS.WORKOUTS, workouts);
+      return workouts[index];
+    }
+    return null;
+  },
+
   async getByDate(date: string): Promise<Workout[]> {
     const workouts = await getArray<Workout>(STORAGE_KEYS.WORKOUTS);
     return workouts.filter((w) => w.date === date);
@@ -365,6 +387,25 @@ export const FastStorage = {
       await setArray(STORAGE_KEYS.FASTS, fasts);
     }
   },
+
+  async delete(id: string): Promise<void> {
+    const fasts = await getArray<FastSession>(STORAGE_KEYS.FASTS);
+    await setArray(
+      STORAGE_KEYS.FASTS,
+      fasts.filter((f) => f.id !== id)
+    );
+  },
+
+  async update(id: string, updates: Partial<Omit<FastSession, "id" | "createdAt">>): Promise<FastSession | null> {
+    const fasts = await getArray<FastSession>(STORAGE_KEYS.FASTS);
+    const index = fasts.findIndex((f) => f.id === id);
+    if (index >= 0) {
+      fasts[index] = { ...fasts[index], ...updates };
+      await setArray(STORAGE_KEYS.FASTS, fasts);
+      return fasts[index];
+    }
+    return null;
+  },
 };
 
 export const MeasurementStorage = {
@@ -395,6 +436,17 @@ export const MeasurementStorage = {
       STORAGE_KEYS.MEASUREMENTS,
       measurements.filter((m) => m.id !== id)
     );
+  },
+
+  async update(id: string, updates: Partial<Omit<Measurement, "id" | "createdAt">>): Promise<Measurement | null> {
+    const measurements = await getArray<Measurement>(STORAGE_KEYS.MEASUREMENTS);
+    const index = measurements.findIndex((m) => m.id === id);
+    if (index >= 0) {
+      measurements[index] = { ...measurements[index], ...updates };
+      await setArray(STORAGE_KEYS.MEASUREMENTS, measurements);
+      return measurements[index];
+    }
+    return null;
   },
 
   async getHistoryByType(type: string): Promise<{ date: string; value: number; unit: string }[]> {
@@ -464,6 +516,25 @@ export const CycleStorage = {
     entries.push(newEntry);
     await setArray(STORAGE_KEYS.CYCLE_DATA, entries);
     return newEntry;
+  },
+
+  async delete(id: string): Promise<void> {
+    const entries = await getArray<CycleEntry>(STORAGE_KEYS.CYCLE_DATA);
+    await setArray(
+      STORAGE_KEYS.CYCLE_DATA,
+      entries.filter((e) => e.id !== id)
+    );
+  },
+
+  async update(id: string, updates: Partial<Omit<CycleEntry, "id" | "createdAt">>): Promise<CycleEntry | null> {
+    const entries = await getArray<CycleEntry>(STORAGE_KEYS.CYCLE_DATA);
+    const index = entries.findIndex((e) => e.id === id);
+    if (index >= 0) {
+      entries[index] = { ...entries[index], ...updates };
+      await setArray(STORAGE_KEYS.CYCLE_DATA, entries);
+      return entries[index];
+    }
+    return null;
   },
 
   async getCurrentCycleDay(): Promise<{ day: number; phase: string; insight: string } | null> {

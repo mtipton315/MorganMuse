@@ -1,5 +1,6 @@
 import React, { useState, useCallback } from "react";
-import { StyleSheet, View, ScrollView, Pressable } from "react-native";
+import { StyleSheet, View, ScrollView, Pressable, Modal, Platform } from "react-native";
+import * as Haptics from "expo-haptics";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHeaderHeight } from "@react-navigation/elements";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
@@ -33,6 +34,8 @@ export default function CycleOverviewScreen() {
   const [periods, setPeriods] = useState<CycleEntry[]>([]);
   const [prediction, setPrediction] = useState<CyclePrediction | null>(null);
   const [loading, setLoading] = useState(true);
+  const [selectedPeriod, setSelectedPeriod] = useState<CycleEntry | null>(null);
+  const [showActionModal, setShowActionModal] = useState(false);
 
   const loadData = async () => {
     try {
@@ -61,6 +64,25 @@ export default function CycleOverviewScreen() {
       loadData();
     }, [])
   );
+
+  const handlePeriodPress = (period: CycleEntry) => {
+    setSelectedPeriod(period);
+    setShowActionModal(true);
+    if (Platform.OS !== "web") {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!selectedPeriod) return;
+    if (Platform.OS !== "web") {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+    }
+    await CycleStorage.delete(selectedPeriod.id);
+    setShowActionModal(false);
+    setSelectedPeriod(null);
+    await loadData();
+  };
 
   if (loading) {
     return (
@@ -101,7 +123,7 @@ export default function CycleOverviewScreen() {
       ]}
     >
       <AppCard
-        style={[styles.phaseCard, { borderLeftColor: phaseColor, borderLeftWidth: 4 }]}
+        style={StyleSheet.flatten([styles.phaseCard, { borderLeftColor: phaseColor, borderLeftWidth: 4 }])}
       >
         <View style={styles.phaseHeader}>
           <View
@@ -236,16 +258,18 @@ export default function CycleOverviewScreen() {
           .sort((a, b) => new Date(b.startDate).getTime() - new Date(a.startDate).getTime())
           .slice(0, 5)
           .map((period) => (
-            <View
+            <Pressable
               key={period.id}
               style={[styles.historyRow, { borderBottomColor: theme.divider }]}
+              onPress={() => handlePeriodPress(period)}
             >
               <Feather name="droplet" size={16} color="#E64B8A" />
               <AppText type="body" style={styles.historyDate}>
                 {formatDateLong(new Date(period.startDate))}
                 {period.endDate ? ` - ${formatDate(new Date(period.endDate))}` : " (ongoing)"}
               </AppText>
-            </View>
+              <Feather name="chevron-right" size={18} color={theme.textSecondary} style={styles.historyChevron} />
+            </Pressable>
           ))}
       </AppCard>
 
@@ -256,6 +280,52 @@ export default function CycleOverviewScreen() {
       >
         Log Period
       </AppButton>
+
+      <Modal
+        visible={showActionModal}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setShowActionModal(false)}
+      >
+        <Pressable
+          style={styles.modalOverlay}
+          onPress={() => setShowActionModal(false)}
+        >
+          <View style={[styles.actionSheet, { backgroundColor: theme.card }]}>
+            <AppText type="sectionTitle" style={styles.actionTitle}>
+              Period Entry
+            </AppText>
+            {selectedPeriod ? (
+              <View style={styles.periodDetails}>
+                <AppText type="body" color="secondary">
+                  {formatDateLong(new Date(selectedPeriod.startDate))}
+                  {selectedPeriod.endDate
+                    ? ` - ${formatDate(new Date(selectedPeriod.endDate))}`
+                    : " (ongoing)"}
+                </AppText>
+              </View>
+            ) : null}
+            <Pressable
+              style={[styles.actionItem, { borderBottomColor: theme.divider }]}
+              onPress={handleDelete}
+            >
+              <Feather name="trash-2" size={20} color="#E53E3E" />
+              <AppText type="body" style={[styles.actionText, { color: "#E53E3E" }]}>
+                Delete
+              </AppText>
+            </Pressable>
+            <Pressable
+              style={styles.actionItem}
+              onPress={() => setShowActionModal(false)}
+            >
+              <Feather name="x" size={20} color={theme.textSecondary} />
+              <AppText type="body" color="secondary" style={styles.actionText}>
+                Cancel
+              </AppText>
+            </Pressable>
+          </View>
+        </Pressable>
+      </Modal>
     </ScrollView>
   );
 }
@@ -368,8 +438,39 @@ const styles = StyleSheet.create({
   },
   historyDate: {
     marginLeft: Spacing.sm,
+    flex: 1,
+  },
+  historyChevron: {
+    marginLeft: Spacing.sm,
   },
   addButton: {
     marginBottom: Spacing.xl,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.5)",
+    justifyContent: "flex-end",
+  },
+  actionSheet: {
+    borderTopLeftRadius: BorderRadius.xl,
+    borderTopRightRadius: BorderRadius.xl,
+    padding: Spacing.xl,
+  },
+  actionTitle: {
+    textAlign: "center",
+    marginBottom: Spacing.md,
+  },
+  periodDetails: {
+    alignItems: "center",
+    marginBottom: Spacing.lg,
+  },
+  actionItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingVertical: Spacing.lg,
+    borderBottomWidth: 1,
+  },
+  actionText: {
+    marginLeft: Spacing.md,
   },
 });

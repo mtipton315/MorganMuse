@@ -2,9 +2,11 @@ import React, { useState, useCallback } from "react";
 import {
   StyleSheet,
   View,
-  FlatList,
   SectionList,
   RefreshControl,
+  Modal,
+  Pressable,
+  Platform,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHeaderHeight } from "@react-navigation/elements";
@@ -12,14 +14,17 @@ import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { Feather } from "@expo/vector-icons";
+import * as Haptics from "expo-haptics";
 
 import { AppText } from "@/components/AppText";
 import { AppButton } from "@/components/AppButton";
 import { AppCard } from "@/components/AppCard";
+import { AppInput } from "@/components/AppInput";
 import { EmptyState } from "@/components/EmptyState";
+import { KeyboardAwareScrollViewCompat } from "@/components/KeyboardAwareScrollViewCompat";
 import { useTheme } from "@/hooks/useTheme";
 import { WorkoutStorage, Workout } from "@/lib/storage";
-import { Spacing } from "@/constants/theme";
+import { Spacing, BorderRadius } from "@/constants/theme";
 import { RootStackParamList } from "@/navigation/RootStackNavigator";
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
@@ -56,6 +61,12 @@ export default function MoveScreen() {
 
   const [workouts, setWorkouts] = useState<Workout[]>([]);
   const [refreshing, setRefreshing] = useState(false);
+  const [selectedWorkout, setSelectedWorkout] = useState<Workout | null>(null);
+  const [showActionModal, setShowActionModal] = useState(false);
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [editDuration, setEditDuration] = useState("");
+  const [editCalories, setEditCalories] = useState("");
+  const [saving, setSaving] = useState(false);
 
   const loadData = async () => {
     try {
@@ -81,6 +92,55 @@ export default function MoveScreen() {
     setRefreshing(true);
     await loadData();
     setRefreshing(false);
+  };
+
+  const handleWorkoutPress = (workout: Workout) => {
+    setSelectedWorkout(workout);
+    setShowActionModal(true);
+    if (Platform.OS !== "web") {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    }
+  };
+
+  const handleEdit = () => {
+    if (!selectedWorkout) return;
+    setEditDuration(selectedWorkout.duration.toString());
+    setEditCalories(selectedWorkout.caloriesBurned.toString());
+    setShowActionModal(false);
+    setShowEditModal(true);
+  };
+
+  const handleDelete = async () => {
+    if (!selectedWorkout) return;
+    if (Platform.OS !== "web") {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+    }
+    await WorkoutStorage.delete(selectedWorkout.id);
+    setShowActionModal(false);
+    setSelectedWorkout(null);
+    await loadData();
+  };
+
+  const handleSaveEdit = async () => {
+    if (!selectedWorkout || saving) return;
+    setSaving(true);
+
+    try {
+      await WorkoutStorage.update(selectedWorkout.id, {
+        duration: parseInt(editDuration) || selectedWorkout.duration,
+        caloriesBurned: parseInt(editCalories) || selectedWorkout.caloriesBurned,
+      });
+      if (Platform.OS !== "web") {
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      }
+      setShowEditModal(false);
+      setSelectedWorkout(null);
+      await loadData();
+    } catch (error) {
+      console.error("Error updating workout:", error);
+    } finally {
+      setSaving(false);
+    }
   };
 
   const groupWorkoutsByDate = (): WorkoutSection[] => {
@@ -126,7 +186,7 @@ export default function MoveScreen() {
   };
 
   const renderWorkout = ({ item }: { item: Workout }) => (
-    <AppCard style={styles.workoutCard}>
+    <AppCard style={styles.workoutCard} onPress={() => handleWorkoutPress(item)}>
       <View style={styles.workoutHeader}>
         <View
           style={[
@@ -154,6 +214,7 @@ export default function MoveScreen() {
             cal
           </AppText>
         </View>
+        <Feather name="chevron-right" size={20} color={theme.textSecondary} style={styles.chevron} />
       </View>
     </AppCard>
   );
@@ -218,6 +279,94 @@ export default function MoveScreen() {
           stickySectionHeadersEnabled={false}
         />
       )}
+
+      <Modal
+        visible={showActionModal}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setShowActionModal(false)}
+      >
+        <Pressable
+          style={styles.modalOverlay}
+          onPress={() => setShowActionModal(false)}
+        >
+          <View style={[styles.actionSheet, { backgroundColor: theme.card }]}>
+            <AppText type="sectionTitle" style={styles.actionTitle}>
+              {selectedWorkout ? workoutLabels[selectedWorkout.type] : "Workout"}
+            </AppText>
+            <Pressable
+              style={[styles.actionItem, { borderBottomColor: theme.divider }]}
+              onPress={handleEdit}
+            >
+              <Feather name="edit-2" size={20} color={theme.primary} />
+              <AppText type="body" style={styles.actionText}>Edit</AppText>
+            </Pressable>
+            <Pressable
+              style={[styles.actionItem, { borderBottomColor: theme.divider }]}
+              onPress={handleDelete}
+            >
+              <Feather name="trash-2" size={20} color="#E53E3E" />
+              <AppText type="body" style={[styles.actionText, { color: "#E53E3E" }]}>
+                Delete
+              </AppText>
+            </Pressable>
+            <Pressable
+              style={styles.actionItem}
+              onPress={() => setShowActionModal(false)}
+            >
+              <Feather name="x" size={20} color={theme.textSecondary} />
+              <AppText type="body" color="secondary" style={styles.actionText}>
+                Cancel
+              </AppText>
+            </Pressable>
+          </View>
+        </Pressable>
+      </Modal>
+
+      <Modal
+        visible={showEditModal}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setShowEditModal(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <KeyboardAwareScrollViewCompat
+            style={[styles.editModal, { backgroundColor: theme.card }]}
+            contentContainerStyle={styles.editContent}
+          >
+            <View style={styles.editHeader}>
+              <AppText type="sectionTitle">Edit Workout</AppText>
+              <Pressable onPress={() => setShowEditModal(false)}>
+                <Feather name="x" size={24} color={theme.text} />
+              </Pressable>
+            </View>
+
+            <AppInput
+              label="Duration (minutes)"
+              value={editDuration}
+              onChangeText={setEditDuration}
+              keyboardType="number-pad"
+              containerStyle={styles.editInput}
+            />
+
+            <AppInput
+              label="Calories Burned"
+              value={editCalories}
+              onChangeText={setEditCalories}
+              keyboardType="number-pad"
+              containerStyle={styles.editInput}
+            />
+
+            <AppButton
+              onPress={handleSaveEdit}
+              disabled={saving}
+              style={styles.saveButton}
+            >
+              {saving ? "Saving..." : "Save Changes"}
+            </AppButton>
+          </KeyboardAwareScrollViewCompat>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -263,5 +412,53 @@ const styles = StyleSheet.create({
   },
   workoutCalories: {
     alignItems: "flex-end",
+    marginRight: Spacing.sm,
+  },
+  chevron: {
+    marginLeft: Spacing.xs,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.5)",
+    justifyContent: "flex-end",
+  },
+  actionSheet: {
+    borderTopLeftRadius: BorderRadius.xl,
+    borderTopRightRadius: BorderRadius.xl,
+    padding: Spacing.xl,
+  },
+  actionTitle: {
+    textAlign: "center",
+    marginBottom: Spacing.lg,
+  },
+  actionItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingVertical: Spacing.lg,
+    borderBottomWidth: 1,
+  },
+  actionText: {
+    marginLeft: Spacing.md,
+  },
+  editModal: {
+    marginTop: "auto",
+    borderTopLeftRadius: BorderRadius.xl,
+    borderTopRightRadius: BorderRadius.xl,
+    maxHeight: "80%",
+  },
+  editContent: {
+    padding: Spacing.xl,
+  },
+  editHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: Spacing.xl,
+  },
+  editInput: {
+    marginBottom: Spacing.lg,
+  },
+  saveButton: {
+    marginTop: Spacing.md,
   },
 });

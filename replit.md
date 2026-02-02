@@ -37,9 +37,20 @@ Modal screens for: Terms acceptance, Onboarding flow, Log Food, Add Workout, Sca
 
 - **Edit Profile**: Change display name
 - **Edit Macros**: Adjust daily macro targets (protein, carbs, fat) with real-time calorie calculation (4 cal/g for protein/carbs, 9 cal/g for fat). Supports two modes: Track Macros and Calorie Goal with auto-adjustment
-- **Measurements**: Track 9 body measurements (weight, waist, hips, chest, neck, left/right arms, left/right thighs) with history and loss calculations per body part
+- **Measurements**: Track 9 body measurements (weight, waist, hips, chest, neck, left/right arms, left/right thighs) with history and loss calculations per body part. Tap individual history entries to edit or delete them.
 - **Progress Photos**: Camera/gallery integration with date tagging, side-by-side comparison mode, and long-press to delete
-- **Cycle Overview**: Cycle tracking with phase insights (for users who enable cycle tracking)
+- **Cycle Overview**: Cycle tracking with phase insights (for users who enable cycle tracking). Tap period history entries to delete them.
+
+### Data Edit/Delete Capabilities
+
+All logged data can be edited or deleted by tapping on the item to open an action modal:
+
+- **Food Logs (Home Screen)**: Tap recent food entries to delete them
+- **Workouts (Move Screen)**: Tap workout cards to edit duration/calories or delete
+- **Fasting History (Fast Screen)**: Tap completed fast sessions to delete them
+- **Measurements (Measurements Screen)**: Tap history entries to edit values or delete
+- **Cycle/Period Entries (Cycle Overview)**: Tap period history to delete entries
+- **Progress Photos**: Long-press on photos to delete them
 
 ### Backend Architecture
 

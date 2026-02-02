@@ -4,12 +4,17 @@ import {
   View,
   ScrollView,
   RefreshControl,
+  Pressable,
+  Modal,
+  Platform,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHeaderHeight } from "@react-navigation/elements";
 import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { Feather } from "@expo/vector-icons";
+import * as Haptics from "expo-haptics";
 
 import { AppText } from "@/components/AppText";
 import { AppCard } from "@/components/AppCard";
@@ -20,7 +25,7 @@ import { EmptyState } from "@/components/EmptyState";
 import { useTheme } from "@/hooks/useTheme";
 import { useApp } from "@/contexts/AppContext";
 import { FoodStorage, FastStorage, CycleStorage, FoodLog } from "@/lib/storage";
-import { Spacing } from "@/constants/theme";
+import { Spacing, BorderRadius } from "@/constants/theme";
 import { RootStackParamList } from "@/navigation/RootStackNavigator";
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
@@ -47,6 +52,8 @@ export default function HomeScreen() {
     phase: string;
     insight: string;
   } | null>(null);
+  const [selectedFood, setSelectedFood] = useState<FoodLog | null>(null);
+  const [showActionModal, setShowActionModal] = useState(false);
 
   const loadData = async () => {
     try {
@@ -77,6 +84,25 @@ export default function HomeScreen() {
     setRefreshing(true);
     await loadData();
     setRefreshing(false);
+  };
+
+  const handleFoodPress = (food: FoodLog) => {
+    setSelectedFood(food);
+    setShowActionModal(true);
+    if (Platform.OS !== "web") {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    }
+  };
+
+  const handleDeleteFood = async () => {
+    if (!selectedFood) return;
+    if (Platform.OS !== "web") {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+    }
+    await FoodStorage.deleteFoodLog(selectedFood.id);
+    setShowActionModal(false);
+    setSelectedFood(null);
+    await loadData();
   };
 
   const handleQuickAction = (action: string) => {
@@ -266,7 +292,7 @@ export default function HomeScreen() {
         {recentFoods.length > 0 ? (
           <AppCard noPadding>
             {recentFoods.slice(0, 5).map((food, index) => (
-              <View
+              <Pressable
                 key={food.id}
                 style={[
                   styles.recentItem,
@@ -276,6 +302,7 @@ export default function HomeScreen() {
                       index < Math.min(recentFoods.length, 5) - 1 ? 1 : 0,
                   },
                 ]}
+                onPress={() => handleFoodPress(food)}
               >
                 <View style={styles.recentItemContent}>
                   <AppText type="bodyMedium">{food.foodName}</AppText>
@@ -283,8 +310,11 @@ export default function HomeScreen() {
                     {food.quantity} {food.unit} - {food.mealType}
                   </AppText>
                 </View>
-                <AppText type="body">{food.calories} cal</AppText>
-              </View>
+                <View style={styles.recentItemRight}>
+                  <AppText type="body">{food.calories} cal</AppText>
+                  <Feather name="chevron-right" size={16} color={theme.textSecondary} />
+                </View>
+              </Pressable>
             ))}
           </AppCard>
         ) : (
@@ -297,6 +327,51 @@ export default function HomeScreen() {
           />
         )}
       </View>
+
+      <Modal
+        visible={showActionModal}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setShowActionModal(false)}
+      >
+        <Pressable
+          style={styles.modalOverlay}
+          onPress={() => setShowActionModal(false)}
+        >
+          <View style={[styles.actionSheet, { backgroundColor: theme.card }]}>
+            <AppText type="sectionTitle" style={styles.actionTitle}>
+              {selectedFood?.foodName || "Food Entry"}
+            </AppText>
+            {selectedFood ? (
+              <AppText
+                type="body"
+                color="secondary"
+                style={styles.actionSubtitle}
+              >
+                {selectedFood.quantity} {selectedFood.unit} - {selectedFood.calories} cal
+              </AppText>
+            ) : null}
+            <Pressable
+              style={[styles.actionItem, { borderBottomColor: theme.divider }]}
+              onPress={handleDeleteFood}
+            >
+              <Feather name="trash-2" size={20} color="#E53E3E" />
+              <AppText type="body" style={[styles.actionText, { color: "#E53E3E" }]}>
+                Delete
+              </AppText>
+            </Pressable>
+            <Pressable
+              style={styles.actionItem}
+              onPress={() => setShowActionModal(false)}
+            >
+              <Feather name="x" size={20} color={theme.textSecondary} />
+              <AppText type="body" color="secondary" style={styles.actionText}>
+                Cancel
+              </AppText>
+            </Pressable>
+          </View>
+        </Pressable>
+      </Modal>
     </ScrollView>
   );
 }
@@ -353,5 +428,37 @@ const styles = StyleSheet.create({
   },
   recentItemContent: {
     flex: 1,
+  },
+  recentItemRight: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: Spacing.sm,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.5)",
+    justifyContent: "flex-end",
+  },
+  actionSheet: {
+    borderTopLeftRadius: BorderRadius.xl,
+    borderTopRightRadius: BorderRadius.xl,
+    padding: Spacing.xl,
+  },
+  actionTitle: {
+    textAlign: "center",
+    marginBottom: Spacing.xs,
+  },
+  actionSubtitle: {
+    textAlign: "center",
+    marginBottom: Spacing.lg,
+  },
+  actionItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingVertical: Spacing.lg,
+    borderBottomWidth: 1,
+  },
+  actionText: {
+    marginLeft: Spacing.md,
   },
 });
