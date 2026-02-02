@@ -1,6 +1,7 @@
 import React from "react";
 import { StyleSheet, View, Pressable, Platform } from "react-native";
 import { Feather } from "@expo/vector-icons";
+// @ts-ignore - Available in Expo Go on native platforms
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { AppText } from "@/components/AppText";
 import { useTheme } from "@/hooks/useTheme";
