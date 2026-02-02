@@ -1,0 +1,243 @@
+import React from "react";
+import { StyleSheet, View, ScrollView } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useHeaderHeight } from "@react-navigation/elements";
+import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs";
+import { useNavigation } from "@react-navigation/native";
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+
+import { AppText } from "@/components/AppText";
+import { AppCard } from "@/components/AppCard";
+import { ListRow } from "@/components/ListRow";
+import { useTheme } from "@/hooks/useTheme";
+import { useApp } from "@/contexts/AppContext";
+import { Spacing } from "@/constants/theme";
+import { RootStackParamList } from "@/navigation/RootStackNavigator";
+
+type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
+
+export default function MoreScreen() {
+  const { theme } = useTheme();
+  const { profile, settings, updateSettings } = useApp();
+  const insets = useSafeAreaInsets();
+  const headerHeight = useHeaderHeight();
+  const tabBarHeight = useBottomTabBarHeight();
+  const navigation = useNavigation<NavigationProp>();
+
+  return (
+    <ScrollView
+      style={[styles.container, { backgroundColor: theme.background }]}
+      contentContainerStyle={[
+        styles.content,
+        {
+          paddingTop: headerHeight + Spacing.lg,
+          paddingBottom: tabBarHeight + 80,
+        },
+      ]}
+    >
+      <View style={styles.section}>
+        <AppText type="sectionTitle" style={styles.sectionTitle}>
+          Account
+        </AppText>
+        <AppCard noPadding>
+          <ListRow
+            icon="user"
+            label="Profile"
+            subtitle={profile?.displayName || "Set up your profile"}
+            onPress={() => navigation.navigate("EditProfile")}
+          />
+          <ListRow
+            icon="target"
+            label="Goals"
+            subtitle="Macro and calorie targets"
+            onPress={() => navigation.navigate("EditMacros")}
+          />
+        </AppCard>
+      </View>
+
+      <View style={styles.section}>
+        <AppText type="sectionTitle" style={styles.sectionTitle}>
+          Appearance
+        </AppText>
+        <AppCard noPadding>
+          <ListRow
+            icon="sun"
+            label="Theme"
+            onPress={() => navigation.navigate("ThemePicker")}
+          />
+        </AppCard>
+      </View>
+
+      <View style={styles.section}>
+        <AppText type="sectionTitle" style={styles.sectionTitle}>
+          Nutrition Library
+        </AppText>
+        <AppCard noPadding>
+          <ListRow
+            icon="book-open"
+            label="My Foods"
+            onPress={() => navigation.navigate("Main", { screen: "FoodTab" } as any)}
+          />
+          <ListRow
+            icon="layers"
+            label="Meals"
+            onPress={() => navigation.navigate("LogMeal")}
+          />
+          <ListRow
+            icon="heart"
+            label="Favorites"
+            onPress={() => navigation.navigate("Main", { screen: "FoodTab" } as any)}
+          />
+        </AppCard>
+      </View>
+
+      <View style={styles.section}>
+        <AppText type="sectionTitle" style={styles.sectionTitle}>
+          Tracking
+        </AppText>
+        <AppCard noPadding>
+          {settings.cycleTrackingEnabled ? (
+            <ListRow
+              icon="calendar"
+              label="Cycle"
+              onPress={() => navigation.navigate("CycleOverview")}
+            />
+          ) : null}
+          <ListRow
+            icon="clock"
+            label="Fasting History"
+            onPress={() => navigation.navigate("Main", { screen: "FastTab" } as any)}
+          />
+          <ListRow
+            icon="bar-chart-2"
+            label="Measurements"
+            onPress={() => navigation.navigate("Measurements")}
+          />
+          <ListRow
+            icon="camera"
+            label="Progress Photos"
+            onPress={() => navigation.navigate("ProgressPhotos")}
+          />
+        </AppCard>
+      </View>
+
+      <View style={styles.section}>
+        <AppText type="sectionTitle" style={styles.sectionTitle}>
+          Features
+        </AppText>
+        <AppCard noPadding>
+          <ListRow
+            icon="calendar"
+            label="Cycle Tracking"
+            toggle={{
+              value: settings.cycleTrackingEnabled,
+              onValueChange: (value) =>
+                updateSettings({ cycleTrackingEnabled: value }),
+            }}
+          />
+          {settings.cycleTrackingEnabled ? (
+            <ListRow
+              icon="info"
+              label="Enable Cycle Tips"
+              subtitle="Show 'What helps today' suggestions"
+              toggle={{
+                value: settings.cycleTipsEnabled,
+                onValueChange: (value) =>
+                  updateSettings({ cycleTipsEnabled: value }),
+              }}
+            />
+          ) : null}
+          <ListRow
+            icon="bell"
+            label="Fasting Reminders"
+            toggle={{
+              value: settings.fastingRemindersEnabled,
+              onValueChange: (value) =>
+                updateSettings({ fastingRemindersEnabled: value }),
+            }}
+          />
+        </AppCard>
+      </View>
+
+      <View style={styles.section}>
+        <AppText type="sectionTitle" style={styles.sectionTitle}>
+          Privacy & Security
+        </AppText>
+        <AppCard noPadding>
+          <ListRow
+            icon="lock"
+            label="App Lock"
+            subtitle="Protect sensitive screens"
+            toggle={{
+              value: settings.appLockEnabled,
+              onValueChange: (value) =>
+                updateSettings({ appLockEnabled: value }),
+            }}
+          />
+          <ListRow
+            icon="users"
+            label="Community Contribution"
+            subtitle="Share anonymous food data"
+            toggle={{
+              value: settings.communityContributionEnabled,
+              onValueChange: (value) =>
+                updateSettings({ communityContributionEnabled: value }),
+            }}
+          />
+        </AppCard>
+      </View>
+
+      <View style={styles.section}>
+        <AppText type="sectionTitle" style={styles.sectionTitle}>
+          Data
+        </AppText>
+        <AppCard noPadding>
+          <ListRow
+            icon="download"
+            label="Export Data"
+            onPress={() => navigation.navigate("ExportData")}
+          />
+          <ListRow
+            icon="trash-2"
+            label="Delete All Data"
+            onPress={() => {}}
+          />
+        </AppCard>
+      </View>
+
+      <View style={styles.section}>
+        <AppText type="sectionTitle" style={styles.sectionTitle}>
+          About
+        </AppText>
+        <AppCard noPadding>
+          <ListRow
+            icon="file-text"
+            label="Terms and Conditions"
+            onPress={() => navigation.navigate("ViewTerms")}
+          />
+          <ListRow
+            icon="help-circle"
+            label="Help"
+            onPress={() => {}}
+          />
+        </AppCard>
+      </View>
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
+  content: {
+    paddingHorizontal: Spacing.screenPadding,
+  },
+  section: {
+    marginBottom: Spacing.xl,
+  },
+  sectionTitle: {
+    marginBottom: Spacing.sm,
+    marginLeft: Spacing.xs,
+  },
+});

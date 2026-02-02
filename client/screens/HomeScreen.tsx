@@ -215,7 +215,7 @@ export default function HomeScreen() {
       {activeFast ? (
         <AppCard
           style={styles.contextCard}
-          onPress={() => navigation.navigate("Main", { screen: "FastTab" })}
+          onPress={() => navigation.navigate("Main", { screen: "MoreTab" } as any)}
         >
           <View style={styles.contextHeader}>
             <AppText type="sectionTitle">Fast in Progress</AppText>

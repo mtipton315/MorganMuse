@@ -210,6 +210,17 @@ export const FoodStorage = {
       .slice(0, limit);
   },
 
+  async getLogsByDate(date: string): Promise<FoodLog[]> {
+    const logs = await getArray<FoodLog>(STORAGE_KEYS.FOOD_LOGS);
+    return logs.filter((log) => log.date === date);
+  },
+
+  async deleteLog(id: string): Promise<void> {
+    const logs = await getArray<FoodLog>(STORAGE_KEYS.FOOD_LOGS);
+    const filtered = logs.filter((log) => log.id !== id);
+    await setArray(STORAGE_KEYS.FOOD_LOGS, filtered);
+  },
+
   async copyYesterday(): Promise<FoodLog[]> {
     const yesterday = new Date();
     yesterday.setDate(yesterday.getDate() - 1);

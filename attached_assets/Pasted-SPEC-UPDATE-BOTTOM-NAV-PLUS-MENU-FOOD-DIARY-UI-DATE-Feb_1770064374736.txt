@@ -1,0 +1,163 @@
+SPEC UPDATE: BOTTOM NAV + PLUS MENU + FOOD DIARY UI
+DATE: February 2, 2026
+
+GOAL
+Update MacroMuse navigation and food logging UI to follow a MyFitnessPal style pattern:
+Dashboard, Diary, center plus action button, Move, More.
+Do not copy MyFitnessPal branding or text verbatim. Copy layout and interaction patterns only.
+Use MacroMuse themes, Inter font, and existing architecture.
+
+BOTTOM NAVIGATION UPDATE
+Replace the existing 5 tab nav labels and icons with these destinations, left to right:
+1 Dashboard
+2 Diary
+3 Center plus action button (floating action button, not a tab destination)
+4 Move
+5 More
+
+DESTINATION ROUTES
+Dashboard routes to the existing Home screen.
+Diary routes to the new Food Diary screen described below.
+Move routes to the existing workouts screen.
+More routes to a menu hub screen that replaces Settings as a bottom tab.
+
+MORE TAB CONTENTS
+More is a hub screen with a list style layout.
+Include these entries in this order:
+1 Profile
+2 Goals
+3 Themes
+4 Nutrition Library (My Foods, Meals, Favorites, Core Foods, Community)
+5 Cycle (only visible if cycle tracking toggle is enabled)
+6 Fasting History
+7 Measurements
+8 Progress Photos
+9 Reminders
+10 Privacy and Data (Export, Delete)
+11 Terms and Conditions
+12 Help
+
+Do not remove existing Settings functionality. Relocate it into More sections above.
+More tab icon must be a three dots icon. No gear icon in bottom nav.
+
+CENTER PLUS ACTION BUTTON
+Implement a floating action button anchored centered above the bottom nav on all main screens.
+Button specs:
+Size 56
+Radius 28
+Background uses theme primary
+Plus icon white
+Shadow subtle
+Button overlaps the tab bar by approximately half its height.
+The floating button is always visible on Dashboard, Diary, Move, More screens.
+Do not show it on full screen modals or Terms gate screen.
+
+PLUS MENU BEHAVIOR
+On tap, open a bottom sheet modal.
+Bottom sheet contains a 2 by 2 grid of primary actions:
+1 Log Food
+2 Scan Label
+3 Voice Log
+4 Log Workout
+
+Below the grid, show secondary quick rows:
+1 Log Meal
+2 Copy Yesterday
+3 Start Fast
+These secondary rows open the relevant screens and respect the currently selected date in Diary.
+
+Do not add water tracking now. Keep scope tight.
+
+CONTEXT AWARE DEFAULTS
+The plus menu actions should respect the current date context:
+If user is in Diary and has selected a date, all logs created from the plus menu go to that selected date.
+If user is elsewhere, logs go to today.
+
+For Log Food:
+Default meal type based on time of day:
+Before 11am Breakfast
+11am to 3pm Lunch
+3pm to 8pm Dinner
+After 8pm Snacks
+
+DIARY SCREEN REQUIRED UI
+Diary is the primary food logging screen and must use a daily journal layout.
+
+DIARY TOP DATE HEADER
+At the top implement a date selector row:
+Height 44
+Left: previous day chevron
+Center: date label (Today when applicable, otherwise formatted date like Feb 2)
+Include a dropdown caret to open a date picker modal
+Right: next day chevron
+Selecting a date refreshes diary content.
+
+DIARY SUMMARY CARD
+Under the date header show a Calories Remaining summary card.
+Title: Calories Remaining
+Display math row:
+Goal minus Food plus Exercise equals Remaining
+
+Compute from local SQLite for selected date:
+Goal = profile macroCalorieTarget if set
+Food = sum of computedCalories from food_logs for that date
+Exercise = sum of caloriesBurnedEstimated or override from workouts for that date
+Remaining = Goal minus Food plus Exercise
+
+If calorie goal is not set:
+Show Food and Exercise totals
+Show a subtle link button Set calorie target that navigates to More > Goals
+Do not show Remaining computation if Goal missing.
+
+MEAL SECTIONS
+Below the summary card show meal sections in this order:
+Breakfast
+Lunch
+Dinner
+Snacks
+
+Each meal section shows:
+Section title
+Right aligned text button Add Food
+If meal has entries:
+List rows with food name and calories
+Optional macro shorthand under name
+
+Tapping Add Food opens Food Search with the meal type preselected and the selected date locked in.
+Tapping a food row opens Edit Log for that entry.
+
+DIARY FOOTER
+Diary screen may show an AdMob banner at the bottom only.
+Never show ads inside the meal sections or in the plus menu.
+
+FOOD SEARCH ENTRY POINTS
+From Diary:
+Add Food in meal section opens Food Search.
+Plus menu Log Food opens Food Search.
+Search uses the existing ordered result merging logic and returns to Diary after saving.
+
+NUTRITION LIBRARY LOCATION
+Library features should not clutter the Diary screen.
+Expose library access through More > Nutrition Library, which opens:
+My Foods
+Meals
+Favorites
+Core Foods
+Community
+
+Do not remove any library data model. Only change where users access it.
+
+UI COPY RULES
+Do not mention premium.
+Do not prompt for subscription.
+Do not use MyFitnessPal specific phrases beyond generic terms like Diary and Calories Remaining.
+
+QA REQUIREMENTS
+1 Plus button appears on all main tabs and opens bottom sheet.
+2 Diary date navigation correctly changes visible logs and totals.
+3 Food logs created from Diary and plus menu appear in the correct meal section for the correct date.
+4 More tab is functional and contains all settings and toggles.
+5 No gear icon in bottom nav.
+6 Ads appear only where allowed.
+
+END SPEC UPDATE

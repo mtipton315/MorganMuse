@@ -21,6 +21,7 @@ import RootStackNavigator from "@/navigation/RootStackNavigator";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { ThemeProvider, useAppTheme } from "@/contexts/ThemeContext";
 import { AppProvider } from "@/contexts/AppContext";
+import { DiaryProvider } from "@/contexts/DiaryContext";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -77,7 +78,9 @@ export default function App() {
             <KeyboardProvider>
               <ThemeProvider>
                 <AppProvider>
-                  <AppContent />
+                  <DiaryProvider>
+                    <AppContent />
+                  </DiaryProvider>
                 </AppProvider>
               </ThemeProvider>
             </KeyboardProvider>
