@@ -6,7 +6,9 @@ const STORAGE_KEYS = {
   FASTS: "@macromuse_fasts",
   MY_FOODS: "@macromuse_my_foods",
   MEALS: "@macromuse_meals",
+  MEAL_ITEMS: "@macromuse_meal_items",
   FAVORITES: "@macromuse_favorites",
+  RECENTS: "@macromuse_recents",
   MEASUREMENTS: "@macromuse_measurements",
   CYCLE_DATA: "@macromuse_cycle",
   VOICE_DRAFTS: "@macromuse_voice_drafts",
@@ -14,6 +16,8 @@ const STORAGE_KEYS = {
   WEIGHT_GOAL: "@macromuse_weight_goal",
   TRACKING_START_DATE: "@macromuse_start_date",
 };
+
+export type FoodSource = "custom" | "core" | "usda" | "off" | "community";
 
 export interface FoodItem {
   id: string;
@@ -25,14 +29,50 @@ export interface FoodItem {
   protein: number;
   carbs: number;
   fat: number;
-  confidence: "label" | "community" | "api" | "common" | "manual";
+  source: FoodSource;
   createdAt: string;
+  updatedAt?: string;
+}
+
+export interface MealItem {
+  id: string;
+  mealId: string;
+  foodSource: FoodSource;
+  foodId: string;
+  foodNameSnapshot: string;
+  brandSnapshot?: string;
+  servingLabelSnapshot: string;
+  gramsPerServingSnapshot?: number;
+  caloriesSnapshot: number;
+  proteinSnapshot: number;
+  carbsSnapshot: number;
+  fatSnapshot: number;
+  quantity: number;
+  unitLabel: string;
+  sortIndex: number;
+}
+
+export interface Favorite {
+  id: string;
+  itemType: "food" | "meal";
+  refId: string;
+  pinnedAt: string;
+}
+
+export interface RecentItem {
+  id: string;
+  itemType: "food" | "meal";
+  refId: string;
+  foodData?: FoodItem;
+  lastUsedAt: string;
+  useCount: number;
 }
 
 export interface FoodLog {
   id: string;
   foodId: string;
   foodName: string;
+  foodSource?: FoodSource;
   quantity: number;
   unit: "serving" | "grams" | "ounces";
   mealType: "breakfast" | "lunch" | "dinner" | "snack";
@@ -79,21 +119,10 @@ export interface FastSession {
 export interface Meal {
   id: string;
   name: string;
-  foods: {
-    foodId: string;
-    foodName: string;
-    quantity: number;
-    unit: "serving" | "grams" | "ounces";
-    calories: number;
-    protein: number;
-    carbs: number;
-    fat: number;
-  }[];
-  totalCalories: number;
-  totalProtein: number;
-  totalCarbs: number;
-  totalFat: number;
+  notes?: string;
+  defaultServings: number;
   createdAt: string;
+  updatedAt: string;
 }
 
 export interface Measurement {
@@ -248,16 +277,34 @@ export const MyFoodsStorage = {
     return getArray<FoodItem>(STORAGE_KEYS.MY_FOODS);
   },
 
-  async add(food: Omit<FoodItem, "id" | "createdAt">): Promise<FoodItem> {
+  async getById(id: string): Promise<FoodItem | null> {
     const foods = await getArray<FoodItem>(STORAGE_KEYS.MY_FOODS);
+    return foods.find((f) => f.id === id) || null;
+  },
+
+  async add(food: Omit<FoodItem, "id" | "createdAt" | "updatedAt">): Promise<FoodItem> {
+    const foods = await getArray<FoodItem>(STORAGE_KEYS.MY_FOODS);
+    const now = new Date().toISOString();
     const newFood: FoodItem = {
       ...food,
       id: generateId(),
-      createdAt: new Date().toISOString(),
+      createdAt: now,
+      updatedAt: now,
     };
     foods.push(newFood);
     await setArray(STORAGE_KEYS.MY_FOODS, foods);
     return newFood;
+  },
+
+  async update(id: string, updates: Partial<Omit<FoodItem, "id" | "createdAt">>): Promise<FoodItem | null> {
+    const foods = await getArray<FoodItem>(STORAGE_KEYS.MY_FOODS);
+    const index = foods.findIndex((f) => f.id === id);
+    if (index >= 0) {
+      foods[index] = { ...foods[index], ...updates, updatedAt: new Date().toISOString() };
+      await setArray(STORAGE_KEYS.MY_FOODS, foods);
+      return foods[index];
+    }
+    return null;
   },
 
   async delete(id: string): Promise<void> {
@@ -267,6 +314,18 @@ export const MyFoodsStorage = {
       foods.filter((f) => f.id !== id)
     );
   },
+
+  async search(query: string, sourceFilter?: FoodSource | "all"): Promise<FoodItem[]> {
+    const foods = await getArray<FoodItem>(STORAGE_KEYS.MY_FOODS);
+    const lowerQuery = query.toLowerCase();
+    return foods.filter((f) => {
+      const matchesQuery = !query || 
+        f.name.toLowerCase().includes(lowerQuery) || 
+        (f.brand && f.brand.toLowerCase().includes(lowerQuery));
+      const matchesSource = !sourceFilter || sourceFilter === "all" || f.source === sourceFilter;
+      return matchesQuery && matchesSource;
+    });
+  },
 };
 
 export const MealsStorage = {
@@ -274,16 +333,34 @@ export const MealsStorage = {
     return getArray<Meal>(STORAGE_KEYS.MEALS);
   },
 
-  async add(meal: Omit<Meal, "id" | "createdAt">): Promise<Meal> {
+  async getById(id: string): Promise<Meal | null> {
     const meals = await getArray<Meal>(STORAGE_KEYS.MEALS);
+    return meals.find((m) => m.id === id) || null;
+  },
+
+  async add(meal: Omit<Meal, "id" | "createdAt" | "updatedAt">): Promise<Meal> {
+    const meals = await getArray<Meal>(STORAGE_KEYS.MEALS);
+    const now = new Date().toISOString();
     const newMeal: Meal = {
       ...meal,
       id: generateId(),
-      createdAt: new Date().toISOString(),
+      createdAt: now,
+      updatedAt: now,
     };
     meals.push(newMeal);
     await setArray(STORAGE_KEYS.MEALS, meals);
     return newMeal;
+  },
+
+  async update(id: string, updates: Partial<Omit<Meal, "id" | "createdAt">>): Promise<Meal | null> {
+    const meals = await getArray<Meal>(STORAGE_KEYS.MEALS);
+    const index = meals.findIndex((m) => m.id === id);
+    if (index >= 0) {
+      meals[index] = { ...meals[index], ...updates, updatedAt: new Date().toISOString() };
+      await setArray(STORAGE_KEYS.MEALS, meals);
+      return meals[index];
+    }
+    return null;
   },
 
   async delete(id: string): Promise<void> {
@@ -292,31 +369,154 @@ export const MealsStorage = {
       STORAGE_KEYS.MEALS,
       meals.filter((m) => m.id !== id)
     );
+    const items = await getArray<MealItem>(STORAGE_KEYS.MEAL_ITEMS);
+    await setArray(STORAGE_KEYS.MEAL_ITEMS, items.filter((i) => i.mealId !== id));
+  },
+};
+
+export const MealItemsStorage = {
+  async getByMealId(mealId: string): Promise<MealItem[]> {
+    const items = await getArray<MealItem>(STORAGE_KEYS.MEAL_ITEMS);
+    return items.filter((i) => i.mealId === mealId).sort((a, b) => a.sortIndex - b.sortIndex);
+  },
+
+  async add(item: Omit<MealItem, "id">): Promise<MealItem> {
+    const items = await getArray<MealItem>(STORAGE_KEYS.MEAL_ITEMS);
+    const newItem: MealItem = { ...item, id: generateId() };
+    items.push(newItem);
+    await setArray(STORAGE_KEYS.MEAL_ITEMS, items);
+    return newItem;
+  },
+
+  async update(id: string, updates: Partial<Omit<MealItem, "id" | "mealId">>): Promise<MealItem | null> {
+    const items = await getArray<MealItem>(STORAGE_KEYS.MEAL_ITEMS);
+    const index = items.findIndex((i) => i.id === id);
+    if (index >= 0) {
+      items[index] = { ...items[index], ...updates };
+      await setArray(STORAGE_KEYS.MEAL_ITEMS, items);
+      return items[index];
+    }
+    return null;
+  },
+
+  async delete(id: string): Promise<void> {
+    const items = await getArray<MealItem>(STORAGE_KEYS.MEAL_ITEMS);
+    await setArray(STORAGE_KEYS.MEAL_ITEMS, items.filter((i) => i.id !== id));
+  },
+
+  async reorder(mealId: string, itemIds: string[]): Promise<void> {
+    const items = await getArray<MealItem>(STORAGE_KEYS.MEAL_ITEMS);
+    itemIds.forEach((id, index) => {
+      const item = items.find((i) => i.id === id);
+      if (item) item.sortIndex = index;
+    });
+    await setArray(STORAGE_KEYS.MEAL_ITEMS, items);
   },
 };
 
 export const FavoritesStorage = {
-  async getAll(): Promise<string[]> {
-    return getArray<string>(STORAGE_KEYS.FAVORITES);
+  async getAll(): Promise<Favorite[]> {
+    return getArray<Favorite>(STORAGE_KEYS.FAVORITES);
   },
 
-  async toggle(foodId: string): Promise<boolean> {
-    const favorites = await getArray<string>(STORAGE_KEYS.FAVORITES);
-    const index = favorites.indexOf(foodId);
+  async add(itemType: "food" | "meal", refId: string): Promise<Favorite> {
+    const favorites = await getArray<Favorite>(STORAGE_KEYS.FAVORITES);
+    const existing = favorites.find((f) => f.itemType === itemType && f.refId === refId);
+    if (existing) return existing;
+    const newFav: Favorite = {
+      id: generateId(),
+      itemType,
+      refId,
+      pinnedAt: new Date().toISOString(),
+    };
+    favorites.push(newFav);
+    await setArray(STORAGE_KEYS.FAVORITES, favorites);
+    return newFav;
+  },
+
+  async remove(itemType: "food" | "meal", refId: string): Promise<void> {
+    const favorites = await getArray<Favorite>(STORAGE_KEYS.FAVORITES);
+    await setArray(STORAGE_KEYS.FAVORITES, favorites.filter((f) => !(f.itemType === itemType && f.refId === refId)));
+  },
+
+  async toggle(itemType: "food" | "meal", refId: string): Promise<boolean> {
+    const favorites = await getArray<Favorite>(STORAGE_KEYS.FAVORITES);
+    const index = favorites.findIndex((f) => f.itemType === itemType && f.refId === refId);
     if (index >= 0) {
       favorites.splice(index, 1);
       await setArray(STORAGE_KEYS.FAVORITES, favorites);
       return false;
     } else {
-      favorites.push(foodId);
+      favorites.push({
+        id: generateId(),
+        itemType,
+        refId,
+        pinnedAt: new Date().toISOString(),
+      });
       await setArray(STORAGE_KEYS.FAVORITES, favorites);
       return true;
     }
   },
 
-  async isFavorite(foodId: string): Promise<boolean> {
-    const favorites = await getArray<string>(STORAGE_KEYS.FAVORITES);
-    return favorites.includes(foodId);
+  async isFavorite(itemType: "food" | "meal", refId: string): Promise<boolean> {
+    const favorites = await getArray<Favorite>(STORAGE_KEYS.FAVORITES);
+    return favorites.some((f) => f.itemType === itemType && f.refId === refId);
+  },
+
+  async getFoods(): Promise<Favorite[]> {
+    const favorites = await getArray<Favorite>(STORAGE_KEYS.FAVORITES);
+    return favorites.filter((f) => f.itemType === "food");
+  },
+
+  async getMeals(): Promise<Favorite[]> {
+    const favorites = await getArray<Favorite>(STORAGE_KEYS.FAVORITES);
+    return favorites.filter((f) => f.itemType === "meal");
+  },
+};
+
+export const RecentsStorage = {
+  async getAll(): Promise<RecentItem[]> {
+    const recents = await getArray<RecentItem>(STORAGE_KEYS.RECENTS);
+    return recents.sort((a, b) => new Date(b.lastUsedAt).getTime() - new Date(a.lastUsedAt).getTime());
+  },
+
+  async addOrUpdate(itemType: "food" | "meal", refId: string, foodData?: FoodItem): Promise<RecentItem> {
+    const recents = await getArray<RecentItem>(STORAGE_KEYS.RECENTS);
+    const existingIndex = recents.findIndex((r) => r.itemType === itemType && r.refId === refId);
+    
+    if (existingIndex >= 0) {
+      recents[existingIndex].lastUsedAt = new Date().toISOString();
+      recents[existingIndex].useCount += 1;
+      if (foodData) recents[existingIndex].foodData = foodData;
+      await setArray(STORAGE_KEYS.RECENTS, recents);
+      return recents[existingIndex];
+    } else {
+      const newRecent: RecentItem = {
+        id: generateId(),
+        itemType,
+        refId,
+        foodData,
+        lastUsedAt: new Date().toISOString(),
+        useCount: 1,
+      };
+      recents.push(newRecent);
+      if (recents.length > 50) {
+        recents.sort((a, b) => new Date(b.lastUsedAt).getTime() - new Date(a.lastUsedAt).getTime());
+        recents.splice(50);
+      }
+      await setArray(STORAGE_KEYS.RECENTS, recents);
+      return newRecent;
+    }
+  },
+
+  async getFoods(limit: number = 20): Promise<RecentItem[]> {
+    const recents = await this.getAll();
+    return recents.filter((r) => r.itemType === "food").slice(0, limit);
+  },
+
+  async getMeals(limit: number = 20): Promise<RecentItem[]> {
+    const recents = await this.getAll();
+    return recents.filter((r) => r.itemType === "meal").slice(0, limit);
   },
 };
 

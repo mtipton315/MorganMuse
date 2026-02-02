@@ -1,0 +1,350 @@
+NUTRITION LIBRARY BUILD OUT
+DATE: February 2, 2026
+
+PROBLEM
+The More tab shows My Foods, Meals, and Favorites but these screens do not function.
+Also the multi line ingredient parsing and selective logging feature is missing from the app.
+
+GOAL
+Implement fully functional Nutrition Library screens and data models:
+1 My Foods
+2 Meals
+3 Favorites
+And implement the missing Draft Parser feature that splits multi line entries into separate rows so the user can choose which ones to log.
+
+KEY UX RULES
+1 Never send the user to a dead end screen.
+2 Any log action should start with choosing or creating a food or meal, then logging it.
+3 Any screen that has an empty state must provide a clear CTA to add or create content.
+4 Keep the interface consistent with the current app design style: rounded cards, soft spacing, clean icons, theme aware.
+5 No subscription prompts.
+
+DATA MODELS
+Use local SQLite as source of truth.
+Create these tables if they do not exist:
+
+TABLE: custom_foods
+- id TEXT PRIMARY KEY
+- name TEXT NOT NULL
+- brand TEXT NULL
+- serving_label TEXT NOT NULL
+- grams_per_serving REAL NULL
+- calories REAL NOT NULL
+- protein REAL NOT NULL
+- carbs REAL NOT NULL
+- fat REAL NOT NULL
+- created_at TEXT NOT NULL
+- updated_at TEXT NOT NULL
+
+TABLE: meals
+- id TEXT PRIMARY KEY
+- name TEXT NOT NULL
+- notes TEXT NULL
+- default_servings REAL NOT NULL DEFAULT 1
+- created_at TEXT NOT NULL
+- updated_at TEXT NOT NULL
+
+TABLE: meal_items
+- id TEXT PRIMARY KEY
+- meal_id TEXT NOT NULL
+- food_source TEXT NOT NULL  (allowed values: custom, core, usda, off, community)
+- food_id TEXT NOT NULL
+- food_name_snapshot TEXT NOT NULL
+- brand_snapshot TEXT NULL
+- serving_label_snapshot TEXT NOT NULL
+- grams_per_serving_snapshot REAL NULL
+- calories_snapshot REAL NOT NULL
+- protein_snapshot REAL NOT NULL
+- carbs_snapshot REAL NOT NULL
+- fat_snapshot REAL NOT NULL
+- quantity REAL NOT NULL DEFAULT 1
+- unit_label TEXT NOT NULL DEFAULT "serving"
+- sort_index INTEGER NOT NULL DEFAULT 0
+
+TABLE: favorites
+- id TEXT PRIMARY KEY
+- item_type TEXT NOT NULL (food or meal)
+- ref_id TEXT NOT NULL (custom_foods.id or meals.id)
+- pinned_at TEXT NOT NULL
+
+TABLE: recents
+- id TEXT PRIMARY KEY
+- item_type TEXT NOT NULL (food or meal)
+- ref_id TEXT NOT NULL
+- last_used_at TEXT NOT NULL
+- use_count INTEGER NOT NULL DEFAULT 1
+
+LOGGING TABLES
+Assume existing food_logs exists. If not create:
+TABLE: food_logs
+- id TEXT PRIMARY KEY
+- date TEXT NOT NULL (YYYY-MM-DD)
+- meal_type TEXT NOT NULL (Breakfast, Lunch, Dinner, Snacks)
+- food_source TEXT NOT NULL
+- food_id TEXT NOT NULL
+- food_name_snapshot TEXT NOT NULL
+- calories REAL NOT NULL
+- protein REAL NOT NULL
+- carbs REAL NOT NULL
+- fat REAL NOT NULL
+- quantity REAL NOT NULL DEFAULT 1
+- created_at TEXT NOT NULL
+
+SCREEN 1: MY FOODS
+Route: More > My Foods
+
+Layout:
+Top header: My Foods
+Right header action: + Add
+
+Sections:
+A Search bar that filters by name and brand
+A segmented control filter:
+All
+Custom
+Community
+Core
+USDA
+OFF
+Default All
+
+List rows show:
+Food name
+Optional brand in smaller text
+Calories and macros summary aligned right: Cal then P C F
+
+Tapping a row opens Food Detail screen with:
+Name, brand, serving info, macros
+Buttons:
+Log This Food
+Edit Food (only if source is custom)
+Favorite toggle
+
+Empty state:
+Title: No saved foods yet
+Body: Save foods you use often so logging is fast.
+CTA button: Add a Custom Food
+Secondary CTA: Search foods to save
+
+My Foods behavior:
+1 Add button opens Create Custom Food screen.
+2 Log This Food opens Log Food flow with selected food.
+3 Favorite toggle adds to favorites table.
+
+CREATE CUSTOM FOOD SCREEN
+Fields:
+Name required
+Brand optional
+Serving label required default "1 serving"
+Optional grams per serving
+Calories required
+Protein required
+Carbs required
+Fat required
+Save button
+
+Validation:
+No negative macros.
+Calories must be numeric.
+Save writes to custom_foods and updates timestamps.
+
+SCREEN 2: MEALS
+Route: More > Meals
+
+Purpose:
+A meal is a saved bundle of multiple foods with quantities. It functions as a recipe or meal template.
+
+Layout:
+Top header: Meals
+Right header action: + Create
+
+List view:
+Each row shows:
+Meal name
+Macro summary for 1 serving of the meal (computed by summing meal_items macros and applying default_servings)
+Small text: number of items
+
+Tapping a meal opens Meal Detail screen.
+
+Empty state:
+Title: No meals yet
+Body: Save your go to recipes so you can log them in one tap.
+CTA: Create a Meal
+Secondary CTA: Build from voice draft
+
+MEAL DETAIL SCREEN
+Shows:
+Meal name
+Notes optional
+Servings selector default 1
+Macro totals update as servings change
+List of meal items in order, each row shows:
+Item food name, quantity and unit, calories
+
+Buttons:
+Log Meal
+Edit Meal
+Favorite toggle
+
+LOG MEAL behavior:
+Pressing Log Meal prompts for:
+Date default today or selected diary date if coming from Diary
+Meal type default based on time of day
+Then logs each item as separate food_log rows under that meal type with scaled macros and calories.
+
+EDIT MEAL SCREEN
+Allows:
+Rename
+Edit notes
+Edit default servings
+Add items
+Remove items
+Reorder items via drag
+Edit quantity and unit label
+
+Add item opens Food Search screen. When a food is selected:
+Create a new meal_items row with snapshot macros and quantity default 1.
+
+Important snapshot rule:
+When adding an item to a meal, store macros as snapshot at that time. Do not depend on live API later. This keeps meals stable.
+
+SCREEN 3: FAVORITES
+Route: More > Favorites
+
+Layout:
+Top header: Favorites
+Filter chips:
+All
+Foods
+Meals
+
+List rows:
+If Food favorite: show food row layout like My Foods
+If Meal favorite: show meal row layout like Meals
+
+Tapping opens detail screen accordingly.
+
+Empty state:
+Title: No favorites yet
+Body: Tap the heart on foods or meals to pin them here.
+CTA: Go to My Foods
+Secondary CTA: Go to Meals
+
+INTEGRATION WITH DIARY AND PLUS MENU
+Update any Add Food entry point so the user can choose from:
+Recents
+Favorites
+My Foods
+Search
+The Diary Add Food screen should show:
+Recents at top
+Favorites next
+Then a button: Browse Library
+Then a search field
+
+MISSING FEATURE: DRAFT PARSER FOR MULTI LINE ITEMS
+Implement a shared Draft Parser screen that can be launched from:
+Plus menu: Voice Log
+Plus menu: Log Meal
+Meals empty state: Build from voice draft
+Diary: optional voice icon if present
+
+DRAFT PARSER INPUT METHODS
+1 Voice: record and transcribe to text
+2 Text: paste or type
+
+DRAFT PARSER OUTPUT
+After transcription or paste, parse into item lines.
+
+Parsing rules:
+- Split on new lines
+- Also split on commas when they appear to separate distinct foods
+- Preserve quantities if present
+Examples:
+"Greek yogurt 12 oz, granola one handful"
+Becomes two rows:
+Greek yogurt 12 oz
+granola one handful
+
+Each row becomes a DraftItem with:
+rawText
+suggestedName
+suggestedQuantityText
+status: unlogged, logged, skipped
+selectedResolvedFood optional
+
+DRAFT PARSER UI
+Top header: Review Items
+Below: list of draft rows in cards.
+
+Each row card shows:
+Left: rawText
+Right: status badge
+Actions:
+Button 1: Find Food
+Button 2: Skip
+
+When user taps Find Food:
+Open Food Search with the query prefilled using suggestedName.
+After user selects a food, return to Draft Parser and attach selectedResolvedFood.
+Then show a new button: Log This
+
+When user taps Log This:
+Log the selectedResolvedFood into the chosen meal type and date.
+After logging, mark row status logged and keep the user on Draft Parser so they can continue logging the next item.
+
+At the top of Draft Parser show a context bar:
+Selected date
+Selected meal type
+Editable via small edit link so they can change before logging multiple items
+
+At the bottom show:
+Log All Resolved
+This logs all rows that have a selectedResolvedFood and are unlogged.
+
+If a row has no selection, Log All Resolved ignores it.
+
+IMPORTANT
+Do not allow Draft Parser to proceed to logging without a selected food.
+Do not show the old error screen.
+
+FOOD SEARCH MUST SUPPORT THIS FLOW
+FoodSearch must accept optional params:
+prefillQuery
+returnTo = DraftParser
+and must return selected food object.
+
+FOOD OBJECT STANDARD SHAPE
+Define a standard Food object interface used everywhere:
+id
+name
+brand optional
+servingLabel
+gramsPerServing optional
+calories
+protein
+carbs
+fat
+source
+
+CORE FOODS
+If Core 500 dataset exists, include it in search and allow saving to recents and favorites.
+
+TEST CHECKLIST
+1 More > My Foods opens and lists custom foods and saved items.
+2 Can create a custom food, then it appears in My Foods.
+3 Tapping custom food opens detail, can log it, can favorite it.
+4 More > Meals works. Can create a meal, add items, edit quantities, and log it.
+5 More > Favorites shows favorited foods and meals.
+6 Draft Parser exists. Voice or pasted text creates multiple rows.
+7 Each row can Find Food, select result, then Log This, repeating without leaving the screen.
+8 Diary receives logged items under correct date and meal type.
+9 No screen shows "No food selected" dead end. Redirect to Search instead.
+
+IMPLEMENTATION NOTES
+Follow existing server and app architecture.
+If the existing code already has routes and storage helpers, reuse them.
+If anything is missing, implement it minimally and clearly with TypeScript types.
+Keep UI consistent with current styling and theme tokens.
+
+END
