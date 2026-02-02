@@ -6,7 +6,7 @@ import { Typography } from "@/constants/theme";
 export type ThemedTextProps = TextProps & {
   lightColor?: string;
   darkColor?: string;
-  type?: "h1" | "h2" | "h3" | "h4" | "body" | "small" | "link";
+  type?: "h1" | "h2" | "h3" | "h4" | "body" | "small" | "link" | "titleLarge" | "sectionTitle" | "bodyMedium" | "caption" | "micro" | "button";
 };
 
 export function ThemedText({
@@ -31,7 +31,7 @@ export function ThemedText({
       return theme.link;
     }
 
-    return theme.text;
+    return theme.textPrimary;
   };
 
   const getTypeStyle = () => {
@@ -44,6 +44,18 @@ export function ThemedText({
         return Typography.h3;
       case "h4":
         return Typography.h4;
+      case "titleLarge":
+        return Typography.titleLarge;
+      case "sectionTitle":
+        return Typography.sectionTitle;
+      case "bodyMedium":
+        return Typography.bodyMedium;
+      case "caption":
+        return Typography.caption;
+      case "micro":
+        return Typography.micro;
+      case "button":
+        return Typography.button;
       case "body":
         return Typography.body;
       case "small":

@@ -1,34 +1,363 @@
 import React from "react";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
-import MainTabNavigator from "@/navigation/MainTabNavigator";
-import ModalScreen from "@/screens/ModalScreen";
+
+import MainTabNavigator, { MainTabParamList } from "@/navigation/MainTabNavigator";
+import OnboardingNavigator from "@/navigation/OnboardingNavigator";
+import TermsScreen from "@/screens/TermsScreen";
+import LogFoodScreen from "@/screens/LogFoodScreen";
+import AddWorkoutScreen from "@/screens/AddWorkoutScreen";
+import ScanLabelScreen from "@/screens/ScanLabelScreen";
+import ThemePickerScreen from "@/screens/ThemePickerScreen";
 import { useScreenOptions } from "@/hooks/useScreenOptions";
+import { useApp } from "@/contexts/AppContext";
+
+type FoodParams = {
+  name: string;
+  servingLabel: string;
+  gramsPerServing?: number;
+  calories: number;
+  protein: number;
+  carbs: number;
+  fat: number;
+  confidence: "label" | "community" | "api" | "common" | "manual";
+};
 
 export type RootStackParamList = {
-  Main: undefined;
-  Modal: undefined;
+  Terms: undefined;
+  Onboarding: undefined;
+  Main: { screen?: keyof MainTabParamList };
+  LogFood: { food?: FoodParams };
+  LogMeal: undefined;
+  LogMealEntry: { meal: any };
+  CreateMeal: undefined;
+  AddWorkout: undefined;
+  ScanLabel: undefined;
+  VoiceDraft: undefined;
+  ThemePicker: undefined;
+  EditProfile: undefined;
+  EditMacros: undefined;
+  Measurements: undefined;
+  ProgressPhotos: undefined;
+  CycleOverview: undefined;
+  AddPeriod: undefined;
+  ExportData: undefined;
+  ViewTerms: undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
 export default function RootStackNavigator() {
   const screenOptions = useScreenOptions();
+  const { termsAccepted, onboardingComplete, isLoading } = useApp();
+
+  if (isLoading) {
+    return null;
+  }
 
   return (
     <Stack.Navigator screenOptions={screenOptions}>
-      <Stack.Screen
-        name="Main"
-        component={MainTabNavigator}
-        options={{ headerShown: false }}
-      />
-      <Stack.Screen
-        name="Modal"
-        component={ModalScreen}
-        options={{
-          presentation: "modal",
-          headerTitle: "Modal",
-        }}
-      />
+      {!termsAccepted ? (
+        <Stack.Screen
+          name="Terms"
+          component={TermsScreen}
+          options={{ headerShown: false }}
+        />
+      ) : !onboardingComplete ? (
+        <Stack.Screen
+          name="Onboarding"
+          component={OnboardingNavigator}
+          options={{ headerShown: false }}
+        />
+      ) : (
+        <>
+          <Stack.Screen
+            name="Main"
+            component={MainTabNavigator}
+            options={{ headerShown: false }}
+          />
+          <Stack.Screen
+            name="LogFood"
+            component={LogFoodScreen}
+            options={{
+              title: "Log Food",
+              presentation: "modal",
+            }}
+          />
+          <Stack.Screen
+            name="AddWorkout"
+            component={AddWorkoutScreen}
+            options={{
+              title: "Add Workout",
+              presentation: "modal",
+            }}
+          />
+          <Stack.Screen
+            name="ScanLabel"
+            component={ScanLabelScreen}
+            options={{
+              title: "Add from Label",
+              presentation: "modal",
+            }}
+          />
+          <Stack.Screen
+            name="ThemePicker"
+            component={ThemePickerScreen}
+            options={{
+              title: "Theme",
+              presentation: "card",
+            }}
+          />
+          <Stack.Screen
+            name="VoiceDraft"
+            component={VoiceDraftPlaceholder}
+            options={{
+              title: "Voice Draft",
+              presentation: "modal",
+            }}
+          />
+          <Stack.Screen
+            name="LogMeal"
+            component={PlaceholderScreen}
+            options={{
+              title: "Log Meal",
+              presentation: "modal",
+            }}
+          />
+          <Stack.Screen
+            name="LogMealEntry"
+            component={PlaceholderScreen}
+            options={{
+              title: "Log Meal",
+              presentation: "modal",
+            }}
+          />
+          <Stack.Screen
+            name="CreateMeal"
+            component={PlaceholderScreen}
+            options={{
+              title: "Create Meal",
+              presentation: "modal",
+            }}
+          />
+          <Stack.Screen
+            name="EditProfile"
+            component={PlaceholderScreen}
+            options={{
+              title: "Edit Profile",
+              presentation: "modal",
+            }}
+          />
+          <Stack.Screen
+            name="EditMacros"
+            component={PlaceholderScreen}
+            options={{
+              title: "Edit Macros",
+              presentation: "modal",
+            }}
+          />
+          <Stack.Screen
+            name="Measurements"
+            component={PlaceholderScreen}
+            options={{
+              title: "Measurements",
+              presentation: "card",
+            }}
+          />
+          <Stack.Screen
+            name="ProgressPhotos"
+            component={PlaceholderScreen}
+            options={{
+              title: "Progress Photos",
+              presentation: "card",
+            }}
+          />
+          <Stack.Screen
+            name="CycleOverview"
+            component={PlaceholderScreen}
+            options={{
+              title: "Cycle",
+              presentation: "card",
+            }}
+          />
+          <Stack.Screen
+            name="AddPeriod"
+            component={PlaceholderScreen}
+            options={{
+              title: "Add Period",
+              presentation: "modal",
+            }}
+          />
+          <Stack.Screen
+            name="ExportData"
+            component={PlaceholderScreen}
+            options={{
+              title: "Export Data",
+              presentation: "modal",
+            }}
+          />
+          <Stack.Screen
+            name="ViewTerms"
+            component={ViewTermsScreen}
+            options={{
+              title: "Terms",
+              presentation: "card",
+            }}
+          />
+        </>
+      )}
     </Stack.Navigator>
+  );
+}
+
+import { View, ScrollView } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useHeaderHeight } from "@react-navigation/elements";
+import { AppText } from "@/components/AppText";
+import { AppCard } from "@/components/AppCard";
+import { useTheme } from "@/hooks/useTheme";
+import { Spacing } from "@/constants/theme";
+
+function PlaceholderScreen() {
+  const { theme } = useTheme();
+  const insets = useSafeAreaInsets();
+  const headerHeight = useHeaderHeight();
+
+  return (
+    <View
+      style={{
+        flex: 1,
+        backgroundColor: theme.background,
+        paddingTop: headerHeight + Spacing.lg,
+        paddingHorizontal: Spacing.screenPadding,
+      }}
+    >
+      <AppText type="body" color="secondary">
+        This feature is coming soon.
+      </AppText>
+    </View>
+  );
+}
+
+function VoiceDraftPlaceholder() {
+  const { theme } = useTheme();
+  const insets = useSafeAreaInsets();
+  const headerHeight = useHeaderHeight();
+
+  return (
+    <View
+      style={{
+        flex: 1,
+        backgroundColor: theme.background,
+        paddingTop: headerHeight + Spacing.lg,
+        paddingHorizontal: Spacing.screenPadding,
+        alignItems: "center",
+      }}
+    >
+      <AppCard style={{ width: "100%", alignItems: "center", paddingVertical: Spacing["4xl"] }}>
+        <View
+          style={{
+            width: 80,
+            height: 80,
+            borderRadius: 40,
+            backgroundColor: theme.primary + "15",
+            alignItems: "center",
+            justifyContent: "center",
+            marginBottom: Spacing.xl,
+          }}
+        >
+          <View
+            style={{
+              width: 60,
+              height: 60,
+              borderRadius: 30,
+              backgroundColor: theme.primary,
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <Feather name="mic" size={28} color={theme.buttonText} />
+          </View>
+        </View>
+        <AppText type="sectionTitle" style={{ marginBottom: Spacing.sm }}>
+          Voice Brain Dump
+        </AppText>
+        <AppText type="body" color="secondary" style={{ textAlign: "center" }}>
+          Speech-to-text requires native device capabilities. Try in Expo Go on your device.
+        </AppText>
+      </AppCard>
+    </View>
+  );
+}
+
+import { Feather } from "@expo/vector-icons";
+
+const TERMS_CONTENT = [
+  {
+    title: "1. Privacy First",
+    content:
+      "Your privacy is our top priority. MacroMuse is designed to keep your personal health data under your control at all times.",
+  },
+  {
+    title: "2. Local Storage Default",
+    content:
+      "All your personal health logs are stored locally on your device. We do not store your health logs in the cloud.",
+  },
+  {
+    title: "3. Optional Community Food Contribution",
+    content:
+      "If you choose to contribute, we may store anonymized food metadata. This is completely optional and off by default.",
+  },
+  {
+    title: "4. Ads Disclosure",
+    content:
+      "MacroMuse displays minimal banner ads to support free access. Ads are non-intrusive and we do not use your health data for ad targeting.",
+  },
+  {
+    title: "5. No Medical Advice Disclaimer",
+    content:
+      "MacroMuse is a wellness tracking tool, not a medical device. Always consult with a healthcare provider.",
+  },
+  {
+    title: "6. Export and Delete",
+    content:
+      "You can export and delete all your local data at any time.",
+  },
+  {
+    title: "7. Age Requirement",
+    content:
+      "You must be at least 13 years old to use MacroMuse.",
+  },
+  {
+    title: "8. Contact",
+    content:
+      "Questions? Contact us at support@macromuse.app",
+  },
+];
+
+function ViewTermsScreen() {
+  const { theme } = useTheme();
+  const insets = useSafeAreaInsets();
+  const headerHeight = useHeaderHeight();
+
+  return (
+    <ScrollView
+      style={{ flex: 1, backgroundColor: theme.background }}
+      contentContainerStyle={{
+        paddingTop: headerHeight + Spacing.lg,
+        paddingHorizontal: Spacing.screenPadding,
+        paddingBottom: insets.bottom + Spacing.xl,
+      }}
+    >
+      {TERMS_CONTENT.map((section, index) => (
+        <View key={index} style={{ marginBottom: Spacing.xl }}>
+          <AppText type="bodyMedium" style={{ marginBottom: Spacing.sm }}>
+            {section.title}
+          </AppText>
+          <AppText type="body" color="secondary">
+            {section.content}
+          </AppText>
+        </View>
+      ))}
+    </ScrollView>
   );
 }
