@@ -14,6 +14,7 @@ import AddPeriodScreen from "@/screens/AddPeriodScreen";
 import EditMacrosScreen from "@/screens/EditMacrosScreen";
 import EditProfileScreen from "@/screens/EditProfileScreen";
 import MeasurementsScreen from "@/screens/MeasurementsScreen";
+import FastScreen from "@/screens/FastScreen";
 import ProgressPhotosScreen from "@/screens/ProgressPhotosScreen";
 import WeightGoalScreen from "@/screens/WeightGoalScreen";
 import { useScreenOptions } from "@/hooks/useScreenOptions";
@@ -51,6 +52,7 @@ export type RootStackParamList = {
   Measurements: undefined;
   ProgressPhotos: undefined;
   WeightGoal: undefined;
+  Fasting: undefined;
   CycleOverview: undefined;
   AddPeriod: undefined;
   ExportData: undefined;
@@ -197,6 +199,14 @@ export default function RootStackNavigator() {
             component={WeightGoalScreen}
             options={{
               title: "Weight Goal",
+              presentation: "card",
+            }}
+          />
+          <Stack.Screen
+            name="Fasting"
+            component={FastScreen}
+            options={{
+              title: "Fasting",
               presentation: "card",
             }}
           />

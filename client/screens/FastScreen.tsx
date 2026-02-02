@@ -10,7 +10,6 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHeaderHeight } from "@react-navigation/elements";
-import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs";
 import { useFocusEffect } from "@react-navigation/native";
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
@@ -43,7 +42,6 @@ export default function FastScreen() {
   const { theme } = useTheme();
   const insets = useSafeAreaInsets();
   const headerHeight = useHeaderHeight();
-  const tabBarHeight = useBottomTabBarHeight();
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
 
   const [activeFast, setActiveFast] = useState<FastSession | null>(null);
@@ -141,7 +139,7 @@ export default function FastScreen() {
     
     await FastStorage.start({
       startTime: new Date().toISOString(),
-      targetDurationHours: mode === "count_down" ? targetHours : undefined,
+      targetDurationHours: mode === "count_down" && targetHours ? targetHours : undefined,
       mode,
     });
     
@@ -195,7 +193,7 @@ export default function FastScreen() {
         styles.content,
         {
           paddingTop: headerHeight + Spacing.lg,
-          paddingBottom: tabBarHeight + Spacing.xl,
+          paddingBottom: insets.bottom + Spacing.xl,
         },
       ]}
       scrollIndicatorInsets={{ bottom: insets.bottom }}

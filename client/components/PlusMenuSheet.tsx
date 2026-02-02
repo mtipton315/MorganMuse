@@ -123,7 +123,7 @@ export function PlusMenuSheet({ visible, onClose }: PlusMenuSheetProps) {
 
   const handleStartFast = () => {
     onClose();
-    navigation.navigate("Main", { screen: "FastTab" } as any);
+    navigation.navigate("Fasting");
   };
 
   return (

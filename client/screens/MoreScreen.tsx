@@ -105,8 +105,8 @@ export default function MoreScreen() {
           ) : null}
           <ListRow
             icon="clock"
-            label="Fasting History"
-            onPress={() => navigation.navigate("Main", { screen: "FastTab" } as any)}
+            label="Fasting"
+            onPress={() => navigation.navigate("Fasting")}
           />
           <ListRow
             icon="bar-chart-2"
