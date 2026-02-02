@@ -31,13 +31,21 @@ Five-tab bottom navigation:
 4. Fast - Fasting timer with presets and history
 5. Settings - Profile, preferences, privacy controls
 
-Modal screens for: Terms acceptance, Onboarding flow, Log Food, Add Workout, Scan Label, Theme Picker
+Modal screens for: Terms acceptance, Onboarding flow, Log Food, Add Workout, Scan Label, Theme Picker, Edit Profile, Edit Macros
+
+### Settings Sub-Screens
+
+- **Edit Profile**: Change display name
+- **Edit Macros**: Adjust daily macro targets (protein, carbs, fat) with real-time calorie calculation (4 cal/g for protein/carbs, 9 cal/g for fat). Supports two modes: Track Macros and Calorie Goal with auto-adjustment
+- **Measurements**: Track 9 body measurements (weight, waist, hips, chest, neck, left/right arms, left/right thighs) with history and loss calculations per body part
+- **Progress Photos**: Camera/gallery integration with date tagging, side-by-side comparison mode, and long-press to delete
+- **Cycle Overview**: Cycle tracking with phase insights (for users who enable cycle tracking)
 
 ### Backend Architecture
 
 - **Runtime**: Node.js with Express
 - **Purpose**: Lightweight API proxy layer only
-- **Endpoints**: USDA FoodData Central proxy, Open Food Facts proxy, Community Food Library (food metadata only)
+- **Endpoints**: USDA FoodData Central proxy, Open Food Facts proxy, Community Food Library (food metadata only), OCR nutrition label scanning
 - **Database**: PostgreSQL with Drizzle ORM for community food data
 - **CORS**: Configured for Replit domains and localhost development
 
