@@ -54,7 +54,13 @@ export function AppSwitch({ value, onValueChange, disabled = false }: AppSwitchP
   }, [value]);
 
   return (
-    <Pressable onPress={handlePress} disabled={disabled}>
+    <Pressable
+      onPress={handlePress}
+      disabled={disabled}
+      accessibilityRole="switch"
+      accessibilityState={{ checked: value, disabled }}
+      accessibilityLabel="Toggle switch"
+    >
       <Animated.View
         style={[
           styles.track,
