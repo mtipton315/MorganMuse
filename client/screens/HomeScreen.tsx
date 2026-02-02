@@ -50,7 +50,10 @@ export default function HomeScreen() {
   const [cycleInfo, setCycleInfo] = useState<{
     day: number;
     phase: string;
-    insight: string;
+    character: string;
+    synopsis: string;
+    helpLine: string;
+    isEstimated: boolean;
   } | null>(null);
   const [selectedFood, setSelectedFood] = useState<FoodLog | null>(null);
   const [showActionModal, setShowActionModal] = useState(false);
@@ -240,11 +243,19 @@ export default function HomeScreen() {
             </AppText>
           </View>
           <AppText type="bodyMedium">
-            Day {cycleInfo.day} - {cycleInfo.phase}
+            Cycle Day {cycleInfo.day}
+          </AppText>
+          <AppText type="body" style={styles.cyclePhase}>
+            {cycleInfo.phase} ({cycleInfo.character})
           </AppText>
           <AppText type="caption" color="secondary" style={styles.cycleInsight}>
-            {cycleInfo.insight}
+            {cycleInfo.synopsis}
           </AppText>
+          {settings.cycleTipsEnabled ? (
+            <AppText type="caption" color="secondary" style={styles.cycleTip}>
+              {cycleInfo.helpLine}
+            </AppText>
+          ) : null}
         </AppCard>
       ) : null}
 
@@ -408,8 +419,15 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: Spacing.xs,
   },
+  cyclePhase: {
+    marginTop: Spacing.xs,
+  },
   cycleInsight: {
     marginTop: Spacing.xs,
+  },
+  cycleTip: {
+    marginTop: Spacing.xs,
+    fontStyle: "italic",
   },
   quickActionsSection: {
     marginBottom: Spacing.xl,

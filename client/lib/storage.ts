@@ -548,7 +548,14 @@ export const CycleStorage = {
     return null;
   },
 
-  async getCurrentCycleDay(): Promise<{ day: number; phase: string; insight: string } | null> {
+  async getCurrentCycleDay(): Promise<{ 
+    day: number; 
+    phase: string; 
+    character: string;
+    synopsis: string;
+    helpLine: string;
+    isEstimated: boolean;
+  } | null> {
     const entries = await getArray<CycleEntry>(STORAGE_KEYS.CYCLE_DATA);
     if (entries.length === 0) return null;
 
@@ -557,47 +564,85 @@ export const CycleStorage = {
     );
     const lastPeriod = sortedEntries[0];
     const startDate = new Date(lastPeriod.startDate);
+    startDate.setHours(0, 0, 0, 0);
     const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    
     const diffTime = today.getTime() - startDate.getTime();
-    const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24)) + 1;
+    const daysSinceStart = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+    const cycleDay = daysSinceStart + 1;
 
-    let cycleLength = 28;
+    let averageCycleLength = 28;
+    let isEstimated = true;
+    
     if (sortedEntries.length >= 2) {
       const diffs: number[] = [];
-      for (let i = 0; i < Math.min(sortedEntries.length - 1, 5); i++) {
+      const maxCycles = Math.min(sortedEntries.length - 1, 6);
+      for (let i = 0; i < maxCycles; i++) {
         const d1 = new Date(sortedEntries[i].startDate);
         const d2 = new Date(sortedEntries[i + 1].startDate);
-        diffs.push(Math.floor((d1.getTime() - d2.getTime()) / (1000 * 60 * 60 * 24)));
+        const diff = Math.floor((d1.getTime() - d2.getTime()) / (1000 * 60 * 60 * 24));
+        if (diff >= 21 && diff <= 40) {
+          diffs.push(diff);
+        }
       }
-      cycleLength = Math.round(diffs.reduce((a, b) => a + b, 0) / diffs.length);
+      if (diffs.length >= 1) {
+        const recentDiffs = diffs.slice(0, Math.max(3, diffs.length));
+        averageCycleLength = Math.round(recentDiffs.reduce((a, b) => a + b, 0) / recentDiffs.length);
+        
+        if (recentDiffs.length >= 2) {
+          const maxLen = Math.max(...recentDiffs);
+          const minLen = Math.min(...recentDiffs);
+          isEstimated = (maxLen - minLen) > 8;
+        }
+      }
     }
 
-    const periodLength = lastPeriod.endDate
-      ? Math.floor(
-          (new Date(lastPeriod.endDate).getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24)
-        ) + 1
-      : 5;
-
-    const ovulationDay = cycleLength - 14;
+    const cyclePercent = Math.max(0, Math.min(1, cycleDay / averageCycleLength));
 
     let phase: string;
-    let insight: string;
+    let character: string;
+    let synopsis: string;
+    let helpLine: string;
 
-    if (diffDays <= periodLength) {
+    if (cyclePercent < 0.15) {
       phase = "Menstrual";
-      insight = "Energy may be lower. Rest is important.";
-    } else if (diffDays <= ovulationDay - 1) {
+      character = "Cozy Hermit";
+      synopsis = "You may feel lower energy and more inward. This is a tender time for rest and repair.";
+      helpLine = "Gentle movement, warmth, and easy protein can help.";
+    } else if (cyclePercent < 0.30) {
       phase = "Follicular";
-      insight = "Energy typically increases during this phase.";
-    } else if (diffDays <= ovulationDay + 1) {
-      phase = "Ovulation";
-      insight = "You may feel more energetic and social.";
+      character = "Curious Fawn";
+      synopsis = "Energy often returns and your head may feel clearer. Motivation is warming up.";
+      helpLine = "Light workouts and simple routines feel good now.";
+    } else if (cyclePercent < 0.45) {
+      phase = "Follicular";
+      character = "Capable Main Character";
+      synopsis = "Focus and motivation tend to rise. You may feel more confident and ready to plan.";
+      helpLine = "Structured workouts and protein-forward meals can support you.";
+    } else if (cyclePercent < 0.55) {
+      phase = "Ovulatory";
+      character = "Social Sunbeam";
+      synopsis = "You may feel more outgoing and confident with strong physical and social energy.";
+      helpLine = "Heavier workouts and social plans often feel good.";
+    } else if (cyclePercent < 0.70) {
+      phase = "Luteal";
+      character = "Productive Goblin";
+      synopsis = "Solid focus but sometimes lower patience. Often a great time for finishing tasks.";
+      helpLine = "Balanced meals and steady routines can help.";
+    } else if (cyclePercent < 0.85) {
+      phase = "Luteal";
+      character = "Hungry Little Gremlin";
+      synopsis = "Hunger and cravings may be stronger. Sensitivity can increase.";
+      helpLine = "Extra protein and fiber can help stabilize cravings.";
     } else {
       phase = "Luteal";
-      insight = "You might notice cravings or mood changes.";
+      character = "Sleepy Little Potato";
+      synopsis = "Energy often slows and the brain may feel foggier. Rest is productive.";
+      helpLine = "Gentle movement and earlier nights can help.";
     }
 
-    return { day: diffDays, phase, insight };
+    return { day: cycleDay, phase, character, synopsis, helpLine, isEstimated };
   },
 };
 

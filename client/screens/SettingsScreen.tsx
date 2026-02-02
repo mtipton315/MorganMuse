@@ -139,6 +139,18 @@ export default function SettingsScreen() {
                 updateSettings({ cycleTrackingEnabled: value }),
             }}
           />
+          {settings.cycleTrackingEnabled ? (
+            <ListRow
+              icon="info"
+              label="Enable Cycle Tips"
+              subtitle="Show 'What helps today' suggestions"
+              toggle={{
+                value: settings.cycleTipsEnabled,
+                onValueChange: (value) =>
+                  updateSettings({ cycleTipsEnabled: value }),
+              }}
+            />
+          ) : null}
           <ListRow
             icon="bell"
             label="Fasting Reminders"

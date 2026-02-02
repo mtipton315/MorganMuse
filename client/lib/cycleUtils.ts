@@ -1,9 +1,27 @@
+export type PhaseName = "Menstrual" | "Follicular" | "Ovulation" | "Luteal";
+export type SubStateName = 
+  | "Menstrual"
+  | "Early Follicular"
+  | "Late Follicular"
+  | "Ovulatory"
+  | "Early Luteal"
+  | "Mid Luteal"
+  | "Late Luteal";
+
 export interface CyclePhase {
-  name: "Menstrual" | "Follicular" | "Ovulation" | "Luteal";
+  name: PhaseName;
   description: string;
   icon: string;
   color: string;
   tips: string[];
+}
+
+export interface CycleSubState {
+  phase: PhaseName;
+  subState: SubStateName;
+  character: string;
+  synopsis: string;
+  helpLine: string;
 }
 
 export interface CyclePrediction {
@@ -15,12 +33,14 @@ export interface CyclePrediction {
   averagePeriodLength: number;
   cycleDay: number;
   currentPhase: CyclePhase;
+  currentSubState: CycleSubState;
   fertileWindowStart: Date;
   fertileWindowEnd: Date;
   isInFertileWindow: boolean;
+  isEstimated: boolean;
 }
 
-export const CYCLE_PHASES: Record<CyclePhase["name"], CyclePhase> = {
+export const CYCLE_PHASES: Record<PhaseName, CyclePhase> = {
   Menstrual: {
     name: "Menstrual",
     description: "Your period phase. Your body is shedding the uterine lining.",
@@ -71,13 +91,67 @@ export const CYCLE_PHASES: Record<CyclePhase["name"], CyclePhase> = {
   },
 };
 
+export const CYCLE_SUB_STATES: Record<SubStateName, CycleSubState> = {
+  Menstrual: {
+    phase: "Menstrual",
+    subState: "Menstrual",
+    character: "Cozy Hermit",
+    synopsis: "You may feel lower energy and more inward. This is a tender time for rest and repair, often with comfort-seeking vibes.",
+    helpLine: "Gentle movement, warmth, and easy protein can help.",
+  },
+  "Early Follicular": {
+    phase: "Follicular",
+    subState: "Early Follicular",
+    character: "Curious Fawn",
+    synopsis: "Energy often returns and your head may feel clearer. Motivation is warming up.",
+    helpLine: "Light workouts and simple routines feel good now.",
+  },
+  "Late Follicular": {
+    phase: "Follicular",
+    subState: "Late Follicular",
+    character: "Capable Main Character",
+    synopsis: "Focus and motivation tend to rise. You may feel more confident and ready to plan.",
+    helpLine: "Structured workouts and protein-forward meals can support you.",
+  },
+  Ovulatory: {
+    phase: "Ovulation",
+    subState: "Ovulatory",
+    character: "Social Sunbeam",
+    synopsis: "You may feel more outgoing and confident with strong physical and social energy.",
+    helpLine: "Heavier workouts and social plans often feel good.",
+  },
+  "Early Luteal": {
+    phase: "Luteal",
+    subState: "Early Luteal",
+    character: "Productive Goblin",
+    synopsis: "Solid focus but sometimes lower patience. This is often a great time for finishing tasks.",
+    helpLine: "Balanced meals and steady routines can help.",
+  },
+  "Mid Luteal": {
+    phase: "Luteal",
+    subState: "Mid Luteal",
+    character: "Hungry Little Gremlin",
+    synopsis: "Hunger and cravings may be stronger. Sensitivity can increase and frustration tolerance may dip.",
+    helpLine: "Extra protein and fiber can help stabilize cravings.",
+  },
+  "Late Luteal": {
+    phase: "Luteal",
+    subState: "Late Luteal",
+    character: "Sleepy Little Potato",
+    synopsis: "Energy often slows and the brain may feel foggier. Rest is productive during this time.",
+    helpLine: "Gentle movement and earlier nights can help.",
+  },
+};
+
 const DEFAULT_CYCLE_LENGTH = 28;
 const DEFAULT_PERIOD_LENGTH = 5;
-const DEFAULT_LUTEAL_PHASE_LENGTH = 14;
 
-export function calculateAverageCycleLength(periodStartDates: Date[]): number {
+export function calculateAverageCycleLength(periodStartDates: Date[]): { 
+  averageLength: number; 
+  isEstimated: boolean;
+} {
   if (periodStartDates.length < 2) {
-    return DEFAULT_CYCLE_LENGTH;
+    return { averageLength: DEFAULT_CYCLE_LENGTH, isEstimated: true };
   }
 
   const sortedDates = [...periodStartDates].sort((a, b) => a.getTime() - b.getTime());
@@ -93,11 +167,18 @@ export function calculateAverageCycleLength(periodStartDates: Date[]): number {
   }
 
   if (cycleLengths.length === 0) {
-    return DEFAULT_CYCLE_LENGTH;
+    return { averageLength: DEFAULT_CYCLE_LENGTH, isEstimated: true };
   }
 
-  const recentCycles = cycleLengths.slice(-6);
-  return Math.round(recentCycles.reduce((a, b) => a + b, 0) / recentCycles.length);
+  const recentCycles = cycleLengths.slice(-6).slice(-Math.max(3, cycleLengths.length));
+  const average = Math.round(recentCycles.reduce((a, b) => a + b, 0) / recentCycles.length);
+
+  const maxLength = Math.max(...recentCycles);
+  const minLength = Math.min(...recentCycles);
+  const variation = maxLength - minLength;
+  const isEstimated = variation > 8;
+
+  return { averageLength: average, isEstimated };
 }
 
 export function calculateAveragePeriodLength(
@@ -125,22 +206,29 @@ export function calculateAveragePeriodLength(
   return Math.round(recentLengths.reduce((a, b) => a + b, 0) / recentLengths.length);
 }
 
-export function getCurrentPhase(
-  cycleDay: number,
-  periodLength: number,
-  cycleLength: number
-): CyclePhase {
-  const ovulationDay = cycleLength - DEFAULT_LUTEAL_PHASE_LENGTH;
+export function getSubStateFromPercent(cyclePercent: number): CycleSubState {
+  const clampedPercent = Math.max(0, Math.min(1, cyclePercent));
 
-  if (cycleDay <= periodLength) {
-    return CYCLE_PHASES.Menstrual;
-  } else if (cycleDay < ovulationDay - 3) {
-    return CYCLE_PHASES.Follicular;
-  } else if (cycleDay <= ovulationDay + 1) {
-    return CYCLE_PHASES.Ovulation;
+  if (clampedPercent < 0.15) {
+    return CYCLE_SUB_STATES.Menstrual;
+  } else if (clampedPercent < 0.30) {
+    return CYCLE_SUB_STATES["Early Follicular"];
+  } else if (clampedPercent < 0.45) {
+    return CYCLE_SUB_STATES["Late Follicular"];
+  } else if (clampedPercent < 0.55) {
+    return CYCLE_SUB_STATES.Ovulatory;
+  } else if (clampedPercent < 0.70) {
+    return CYCLE_SUB_STATES["Early Luteal"];
+  } else if (clampedPercent < 0.85) {
+    return CYCLE_SUB_STATES["Mid Luteal"];
   } else {
-    return CYCLE_PHASES.Luteal;
+    return CYCLE_SUB_STATES["Late Luteal"];
   }
+}
+
+export function getPhaseFromPercent(cyclePercent: number): CyclePhase {
+  const subState = getSubStateFromPercent(cyclePercent);
+  return CYCLE_PHASES[subState.phase];
 }
 
 export function calculateCyclePrediction(
@@ -159,17 +247,23 @@ export function calculateCyclePrediction(
   today.setHours(0, 0, 0, 0);
 
   const periodStartDates = sortedPeriods.map((p) => p.startDate);
-  const averageCycleLength = calculateAverageCycleLength(periodStartDates);
+  const { averageLength: averageCycleLength, isEstimated } = calculateAverageCycleLength(periodStartDates);
   const averagePeriodLength = calculateAveragePeriodLength(sortedPeriods);
 
   const lastPeriodStart = new Date(lastPeriod.startDate);
   lastPeriodStart.setHours(0, 0, 0, 0);
 
-  const cycleDay = Math.floor(
+  const daysSinceLastPeriodStart = Math.floor(
     (today.getTime() - lastPeriodStart.getTime()) / (1000 * 60 * 60 * 24)
-  ) + 1;
+  );
+  const cycleDay = daysSinceLastPeriodStart + 1;
 
-  const ovulationDay = averageCycleLength - DEFAULT_LUTEAL_PHASE_LENGTH;
+  const cyclePercent = Math.max(0, Math.min(1, cycleDay / averageCycleLength));
+
+  const currentSubState = getSubStateFromPercent(cyclePercent);
+  const currentPhase = CYCLE_PHASES[currentSubState.phase];
+
+  const ovulationDay = Math.round(averageCycleLength * 0.5);
   
   const nextPeriodDate = new Date(lastPeriodStart);
   nextPeriodDate.setDate(nextPeriodDate.getDate() + averageCycleLength);
@@ -204,9 +298,6 @@ export function calculateCyclePrediction(
     )
   );
 
-  const adjustedCycleDay = cycleDay > averageCycleLength ? cycleDay % averageCycleLength || averageCycleLength : cycleDay;
-  const currentPhase = getCurrentPhase(adjustedCycleDay, averagePeriodLength, averageCycleLength);
-
   return {
     nextPeriodDate,
     nextOvulationDate,
@@ -214,11 +305,13 @@ export function calculateCyclePrediction(
     daysUntilOvulation,
     averageCycleLength,
     averagePeriodLength,
-    cycleDay: adjustedCycleDay,
+    cycleDay,
     currentPhase,
+    currentSubState,
     fertileWindowStart,
     fertileWindowEnd,
     isInFertileWindow,
+    isEstimated,
   };
 }
 

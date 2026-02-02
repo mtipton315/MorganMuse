@@ -1,0 +1,124 @@
+ADD THIS SPEC UPDATE TO YOUR REPLIT MASTER PROMPT
+DATE: February 2, 2026
+
+CYCLE TRACKING PHASE LOGIC UPDATE
+Implement cycle phase and sub state selection using a percentage based model behind the scenes.
+Do not display any percentage values anywhere in the UI.
+All cycle messaging shown to the user must be based on phase names and character nicknames only.
+
+SOURCE OF TRUTH FOR CYCLE LENGTH
+Compute averageCycleLengthDays using the last 3 to 6 completed cycles when possible.
+A completed cycle is defined as two consecutive period start dates.
+If fewer than 2 period start dates exist, set averageCycleLengthDays to 28 and mark predictions as estimated.
+If cycle lengths vary by more than 8 days across the last 3 cycles, still use the rolling average but mark predictions as estimated.
+
+CURRENT CYCLE DAY
+currentCycleDay is calculated as:
+daysSinceLastPeriodStart + 1
+The day count starts at 1 on the period start date.
+
+CYCLE PERCENTAGE CALCULATION
+Compute cyclePercent only internally:
+cyclePercent = currentCycleDay / averageCycleLengthDays
+Clamp cyclePercent between 0 and 1 for messaging selection.
+Never render cyclePercent to the UI.
+
+PHASE AND SUB STATE BUCKETS BY PERCENTAGE
+Use the following thresholds for determining phase and sub state:
+
+1 Menstrual Phase
+cyclePercent >= 0.00 and < 0.15
+Phase label: Menstrual
+Character name: Cozy Hermit
+Home synopsis: low energy, inward, tender, rest and repair, comfort seeking
+Optional help line: gentle movement, warmth, easy protein
+
+2 Follicular Phase
+cyclePercent >= 0.15 and < 0.45
+Split into 2 sub states:
+2a Early Follicular
+cyclePercent >= 0.15 and < 0.30
+Character: Curious Fawn
+Synopsis: energy returning, clearer head, motivation warming up
+Help line: light workouts, simple routines
+2b Late Follicular
+cyclePercent >= 0.30 and < 0.45
+Character: Capable Main Character
+Synopsis: focus, motivation, planning, confidence rising
+Help line: structured workouts, protein forward meals
+
+3 Ovulatory Phase
+cyclePercent >= 0.45 and < 0.55
+Phase label: Ovulatory
+Character: Social Sunbeam
+Synopsis: more outgoing, confident, energized, strong physical and social energy
+Help line: heavier workouts and social plans often feel good
+
+4 Luteal Phase
+cyclePercent >= 0.55 and <= 1.00
+Split into 3 sub states:
+4a Early Luteal
+cyclePercent >= 0.55 and < 0.70
+Character: Productive Goblin
+Synopsis: solid focus, lower patience, great for finishing tasks
+Help line: balanced meals, steady routines
+4b Mid Luteal
+cyclePercent >= 0.70 and < 0.85
+Character: Hungry Little Gremlin
+Synopsis: stronger hunger, cravings, sensitivity, lower frustration tolerance
+Help line: extra protein and fiber can help stabilize cravings
+4c Late Luteal
+cyclePercent >= 0.85 and <= 1.00
+Character: Sleepy Little Potato
+Synopsis: slower energy, foggier brain, rest is productive
+Help line: gentle movement and earlier nights can help
+
+IMPORTANT COPY RULES
+Use soft language like may feel or often feels.
+Do not make medical claims.
+Do not use absolute statements like you will.
+Keep tone lighthearted but not infantilizing.
+No emojis in the cycle card by default.
+Do not show the words percent, percentage, or cyclePercent anywhere.
+
+HOME SCREEN CYCLE CARD DISPLAY RULE
+Cycle card appears on Home only when:
+cycleTrackingEnabled is true
+AND there is no active fast running
+If active fast exists, show only fast card and hide cycle card.
+Cycle card shows:
+Title: Cycle
+Line 1: Cycle Day {currentCycleDay}
+Line 2: {Phase label} with character nickname in parentheses
+Example: Luteal (Hungry Little Gremlin)
+Line 3: 1 to 2 sentence synopsis for the current sub state
+Optional Line 4: What helps today line, shown only if user toggles Enable cycle tips on in Settings
+
+SETTINGS ADDITION
+Add a Settings toggle:
+Enable cycle tips
+Default off
+If off, show only synopsis and hide the What helps today line.
+
+DATA STORAGE
+No changes to cycle tables required.
+Add a derived field in the cycle service logic only.
+Do not store cyclePercent in the database.
+Compute cyclePercent on the fly.
+
+QA TEST CASES
+1 33 day cycle example:
+Period start day 1, averageCycleLengthDays 33
+Verify that mid luteal occurs around days 24 to 28 based on the percentage buckets.
+2 28 day cycle example:
+Verify that ovulatory bucket occurs around days 13 to 15.
+3 Not enough data:
+Only one period start date
+Verify averageCycleLengthDays defaults to 28 and messaging still works.
+4 Late period:
+currentCycleDay exceeds averageCycleLengthDays
+Clamp cyclePercent to 1.0 and show late luteal messaging, do not crash.
+5 Cycle tracking off:
+Verify no cycle card appears on Home and no cycle screens are visible.
+
+END SPEC UPDATE

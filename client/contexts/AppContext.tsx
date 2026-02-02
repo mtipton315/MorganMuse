@@ -28,6 +28,7 @@ export interface AppSettings {
   appLockEnabled: boolean;
   fastingRemindersEnabled: boolean;
   keepLabelPhotoEnabled: boolean;
+  cycleTipsEnabled: boolean;
 }
 
 interface AppContextType {
@@ -51,6 +52,7 @@ const defaultSettings: AppSettings = {
   appLockEnabled: false,
   fastingRemindersEnabled: false,
   keepLabelPhotoEnabled: false,
+  cycleTipsEnabled: false,
 };
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
