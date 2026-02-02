@@ -136,12 +136,20 @@ export default function HomeScreen() {
             })}
           </AppText>
         </View>
-        <IconButton
-          icon="mic"
-          onPress={() => navigation.navigate("VoiceDraft")}
-          backgroundColor={theme.primary + "12"}
-          color={theme.primary}
-        />
+        <View style={styles.headerButtons}>
+          <IconButton
+            icon="camera"
+            onPress={() => navigation.navigate("ScanLabel")}
+            backgroundColor={theme.secondary + "12"}
+            color={theme.secondary}
+          />
+          <IconButton
+            icon="mic"
+            onPress={() => navigation.navigate("VoiceDraft")}
+            backgroundColor={theme.primary + "12"}
+            color={theme.primary}
+          />
+        </View>
       </View>
 
       <AppCard style={styles.macroCard}>
@@ -305,6 +313,10 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "flex-start",
     marginBottom: Spacing.xl,
+  },
+  headerButtons: {
+    flexDirection: "row",
+    gap: Spacing.sm,
   },
   macroCard: {
     marginBottom: Spacing.lg,
