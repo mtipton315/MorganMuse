@@ -23,6 +23,7 @@ import Animated, {
 import { AppText } from "@/components/AppText";
 import { AppButton } from "@/components/AppButton";
 import { AppCard } from "@/components/AppCard";
+import { AppInput } from "@/components/AppInput";
 import { SegmentedControl } from "@/components/SegmentedControl";
 import { EmptyState } from "@/components/EmptyState";
 import { useTheme } from "@/hooks/useTheme";
@@ -35,6 +36,7 @@ const PRESETS = [
   { label: "16h", hours: 16 },
   { label: "18h", hours: 18 },
   { label: "24h", hours: 24 },
+  { label: "Custom", hours: 0 },
 ];
 
 export default function FastScreen() {
@@ -49,6 +51,7 @@ export default function FastScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [mode, setMode] = useState<"count_up" | "count_down">("count_down");
   const [selectedPreset, setSelectedPreset] = useState<number | null>(16);
+  const [customHours, setCustomHours] = useState("");
   const [elapsed, setElapsed] = useState(0);
   const [selectedFast, setSelectedFast] = useState<FastSession | null>(null);
   const [showActionModal, setShowActionModal] = useState(false);
@@ -129,7 +132,8 @@ export default function FastScreen() {
   };
 
   const handleStartFast = async () => {
-    if (!selectedPreset) return;
+    const targetHours = selectedPreset === 0 ? parseInt(customHours) || 0 : selectedPreset;
+    if (mode === "count_down" && !targetHours) return;
     
     if (Platform.OS !== "web") {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -137,7 +141,7 @@ export default function FastScreen() {
     
     await FastStorage.start({
       startTime: new Date().toISOString(),
-      targetDurationHours: mode === "count_down" ? selectedPreset : undefined,
+      targetDurationHours: mode === "count_down" ? targetHours : undefined,
       mode,
     });
     
@@ -300,8 +304,8 @@ export default function FastScreen() {
                 </AppText>
                 <View style={styles.presets}>
                   {PRESETS.map((preset) => (
-                    <View
-                      key={preset.hours}
+                    <Pressable
+                      key={preset.label}
                       style={[
                         styles.presetPill,
                         {
@@ -311,6 +315,14 @@ export default function FastScreen() {
                               : theme.divider,
                         },
                       ]}
+                      onPress={() => {
+                        if (Platform.OS !== "web") {
+                          Haptics.impactAsync(
+                            Haptics.ImpactFeedbackStyle.Light
+                          );
+                        }
+                        setSelectedPreset(preset.hours);
+                      }}
                     >
                       <AppText
                         type="bodyMedium"
@@ -320,26 +332,29 @@ export default function FastScreen() {
                               ? theme.buttonText
                               : theme.textPrimary,
                         }}
-                        onPress={() => {
-                          if (Platform.OS !== "web") {
-                            Haptics.impactAsync(
-                              Haptics.ImpactFeedbackStyle.Light
-                            );
-                          }
-                          setSelectedPreset(preset.hours);
-                        }}
                       >
                         {preset.label}
                       </AppText>
-                    </View>
+                    </Pressable>
                   ))}
                 </View>
+
+                {selectedPreset === 0 ? (
+                  <AppInput
+                    label="Custom Duration (hours)"
+                    placeholder="Enter hours"
+                    value={customHours}
+                    onChangeText={setCustomHours}
+                    keyboardType="number-pad"
+                    containerStyle={styles.customInput}
+                  />
+                ) : null}
               </>
             ) : null}
 
             <AppButton
               onPress={handleStartFast}
-              disabled={mode === "count_down" && !selectedPreset}
+              disabled={mode === "count_down" && (selectedPreset === 0 ? !parseInt(customHours) : !selectedPreset)}
               style={styles.startButton}
             >
               Start Fast
@@ -520,7 +535,9 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     flexWrap: "wrap",
     gap: Spacing.sm,
-    marginBottom: Spacing.xl,
+  },
+  customInput: {
+    marginTop: Spacing.lg,
   },
   presetPill: {
     paddingHorizontal: Spacing.lg,

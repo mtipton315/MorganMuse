@@ -28,10 +28,10 @@ Five-tab bottom navigation:
 1. Home - Dashboard with macro progress, quick actions, contextual cards
 2. Food - Food library, search, meals, favorites
 3. Move - Workout logging and history
-4. Fast - Fasting timer with presets and history
+4. Fast - Fasting timer with presets (12h, 14h, 16h, 18h, 24h, Custom hours) and history
 5. Settings - Profile, preferences, privacy controls
 
-Modal screens for: Terms acceptance, Onboarding flow, Log Food, Add Workout, Scan Label, Theme Picker, Edit Profile, Edit Macros
+Modal screens for: Terms acceptance, Onboarding flow, Log Food, Add Workout (with exercise builder), Scan Label, Theme Picker, Edit Profile, Edit Macros
 
 ### Settings Sub-Screens
 
@@ -46,7 +46,7 @@ Modal screens for: Terms acceptance, Onboarding flow, Log Food, Add Workout, Sca
 All logged data can be edited or deleted by tapping on the item to open an action modal:
 
 - **Food Logs (Home Screen)**: Tap recent food entries to delete them
-- **Workouts (Move Screen)**: Tap workout cards to edit duration/calories or delete
+- **Workouts (Move Screen)**: Tap workout cards to edit duration/calories, copy workout, or delete. Strength workouts support detailed exercise logging with name, reps, and weight per exercise. Exercises can be duplicated for set variations.
 - **Fasting History (Fast Screen)**: Tap completed fast sessions to delete them
 - **Measurements (Measurements Screen)**: Tap history entries to edit values or delete
 - **Cycle/Period Entries (Cycle Overview)**: Tap period history to delete entries

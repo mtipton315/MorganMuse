@@ -185,6 +185,13 @@ export default function MoveScreen() {
     });
   };
 
+  const handleCopyWorkout = (workout: Workout) => {
+    if (Platform.OS !== "web") {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    }
+    navigation.navigate("AddWorkout", { copyFrom: workout });
+  };
+
   const renderWorkout = ({ item }: { item: Workout }) => (
     <AppCard style={styles.workoutCard} onPress={() => handleWorkoutPress(item)}>
       <View style={styles.workoutHeader}>
@@ -202,10 +209,10 @@ export default function MoveScreen() {
         </View>
         <View style={styles.workoutInfo}>
           <AppText type="bodyMedium">
-            {workoutLabels[item.type] || "Workout"}
+            {item.name || workoutLabels[item.type] || "Workout"}
           </AppText>
           <AppText type="caption" color="secondary">
-            {item.duration} min - {item.intensity}
+            {item.duration > 0 ? `${item.duration} min - ` : ""}{item.intensity}
           </AppText>
         </View>
         <View style={styles.workoutCalories}>
@@ -216,6 +223,22 @@ export default function MoveScreen() {
         </View>
         <Feather name="chevron-right" size={20} color={theme.textSecondary} style={styles.chevron} />
       </View>
+      {item.exercises && item.exercises.length > 0 ? (
+        <View style={[styles.exercisesList, { borderTopColor: theme.divider }]}>
+          {item.exercises.slice(0, 3).map((ex, idx) => (
+            <View key={ex.id || idx} style={styles.exerciseItem}>
+              <AppText type="caption" color="secondary">
+                {ex.name}: {ex.reps} reps @ {ex.weight} {ex.weightUnit}
+              </AppText>
+            </View>
+          ))}
+          {item.exercises.length > 3 ? (
+            <AppText type="caption" color="secondary">
+              +{item.exercises.length - 3} more
+            </AppText>
+          ) : null}
+        </View>
+      ) : null}
     </AppCard>
   );
 
@@ -292,7 +315,7 @@ export default function MoveScreen() {
         >
           <View style={[styles.actionSheet, { backgroundColor: theme.card }]}>
             <AppText type="sectionTitle" style={styles.actionTitle}>
-              {selectedWorkout ? workoutLabels[selectedWorkout.type] : "Workout"}
+              {selectedWorkout?.name || (selectedWorkout ? workoutLabels[selectedWorkout.type] : "Workout")}
             </AppText>
             <Pressable
               style={[styles.actionItem, { borderBottomColor: theme.divider }]}
@@ -300,6 +323,18 @@ export default function MoveScreen() {
             >
               <Feather name="edit-2" size={20} color={theme.primary} />
               <AppText type="body" style={styles.actionText}>Edit</AppText>
+            </Pressable>
+            <Pressable
+              style={[styles.actionItem, { borderBottomColor: theme.divider }]}
+              onPress={() => {
+                if (selectedWorkout) {
+                  handleCopyWorkout(selectedWorkout);
+                  setShowActionModal(false);
+                }
+              }}
+            >
+              <Feather name="copy" size={20} color={theme.primary} />
+              <AppText type="body" style={styles.actionText}>Copy Workout</AppText>
             </Pressable>
             <Pressable
               style={[styles.actionItem, { borderBottomColor: theme.divider }]}
@@ -416,6 +451,14 @@ const styles = StyleSheet.create({
   },
   chevron: {
     marginLeft: Spacing.xs,
+  },
+  exercisesList: {
+    marginTop: Spacing.sm,
+    paddingTop: Spacing.sm,
+    borderTopWidth: 1,
+  },
+  exerciseItem: {
+    marginBottom: Spacing.xs,
   },
   modalOverlay: {
     flex: 1,

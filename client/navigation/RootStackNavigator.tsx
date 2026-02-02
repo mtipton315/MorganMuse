@@ -17,6 +17,7 @@ import ProgressPhotosScreen from "@/screens/ProgressPhotosScreen";
 import WeightGoalScreen from "@/screens/WeightGoalScreen";
 import { useScreenOptions } from "@/hooks/useScreenOptions";
 import { useApp } from "@/contexts/AppContext";
+import { Workout } from "@/lib/storage";
 
 type FoodParams = {
   name: string;
@@ -37,7 +38,7 @@ export type RootStackParamList = {
   LogMeal: undefined;
   LogMealEntry: { meal: any };
   CreateMeal: undefined;
-  AddWorkout: undefined;
+  AddWorkout: { copyFrom?: Workout } | undefined;
   ScanLabel: undefined;
   VoiceDraft: undefined;
   ThemePicker: undefined;
