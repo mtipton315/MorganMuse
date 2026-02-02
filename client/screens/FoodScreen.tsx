@@ -231,33 +231,45 @@ export default function FoodScreen() {
           },
         ]}
       >
-        <View
-          style={[
-            styles.searchContainer,
-            {
-              backgroundColor: theme.card,
-              borderColor: theme.divider,
-            },
-          ]}
-        >
-          <Feather
-            name="search"
-            size={20}
-            color={theme.textSecondary}
-            style={styles.searchIcon}
-          />
-          <AppInput
-            placeholder="Search foods..."
-            value={searchQuery}
-            onChangeText={setSearchQuery}
-            containerStyle={styles.searchInputContainer}
-            style={styles.searchInput}
-          />
-          {searchQuery.length > 0 ? (
-            <Pressable onPress={() => setSearchQuery("")}>
-              <Feather name="x" size={20} color={theme.textSecondary} />
-            </Pressable>
-          ) : null}
+        <View style={styles.searchRow}>
+          <View
+            style={[
+              styles.searchContainer,
+              {
+                backgroundColor: theme.card,
+                borderColor: theme.divider,
+              },
+            ]}
+          >
+            <Feather
+              name="search"
+              size={20}
+              color={theme.textSecondary}
+              style={styles.searchIcon}
+            />
+            <AppInput
+              placeholder="Search foods..."
+              value={searchQuery}
+              onChangeText={setSearchQuery}
+              containerStyle={styles.searchInputContainer}
+              style={styles.searchInput}
+            />
+            {searchQuery.length > 0 ? (
+              <Pressable onPress={() => setSearchQuery("")}>
+                <Feather name="x" size={20} color={theme.textSecondary} />
+              </Pressable>
+            ) : null}
+          </View>
+          <Pressable
+            onPress={() => navigation.navigate("ScanLabel")}
+            style={[
+              styles.scanButton,
+              { backgroundColor: theme.primary },
+            ]}
+            testID="scan-label-button"
+          >
+            <Feather name="camera" size={22} color={theme.buttonText} />
+          </Pressable>
         </View>
 
         <View style={styles.tabsContainer}>
@@ -307,14 +319,27 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.screenPadding,
     paddingBottom: Spacing.md,
   },
+  searchRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: Spacing.sm,
+    marginBottom: Spacing.md,
+  },
   searchContainer: {
+    flex: 1,
     flexDirection: "row",
     alignItems: "center",
     height: 48,
     borderRadius: BorderRadius.sm,
     borderWidth: 1,
     paddingHorizontal: Spacing.md,
-    marginBottom: Spacing.md,
+  },
+  scanButton: {
+    width: 48,
+    height: 48,
+    borderRadius: BorderRadius.sm,
+    alignItems: "center",
+    justifyContent: "center",
   },
   searchIcon: {
     marginRight: Spacing.sm,
