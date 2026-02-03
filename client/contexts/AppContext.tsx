@@ -29,6 +29,8 @@ export interface AppSettings {
   fastingRemindersEnabled: boolean;
   keepLabelPhotoEnabled: boolean;
   cycleTipsEnabled: boolean;
+  waterTrackingEnabled: boolean;
+  waterGoalOz: number | null;
 }
 
 interface AppContextType {
@@ -54,6 +56,8 @@ const defaultSettings: AppSettings = {
   fastingRemindersEnabled: false,
   keepLabelPhotoEnabled: false,
   cycleTipsEnabled: false,
+  waterTrackingEnabled: true,
+  waterGoalOz: null,
 };
 
 const AppContext = createContext<AppContextType | undefined>(undefined);

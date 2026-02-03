@@ -1,0 +1,71 @@
+FIX FOOD SEARCH PICKER TAP TO SELECT AND AUTO DISMISS
+
+Problem:
+In Diary tab, user taps Add Food, then Search Foods opens a popup (modal or bottom sheet) with food search results.
+When user taps a food result, the popup does not dismiss and appears to do nothing.
+Only after user manually drags the popup down does the selected food appear on the underlying page.
+So the selection is happening, but the popup is not closing and UI feedback is broken.
+
+Goal:
+On a single tap of a food result:
+1 select the food
+2 close the popup immediately
+3 return to the underlying Add Food flow
+4 show the selected food on the screen right away
+
+No dragging should be required.
+
+Likely causes:
+- bottom sheet is not being dismissed
+- navigation is not going back after selection
+- touch handling is blocked by keyboard or gesture handler
+- state is updated but rerender is hidden behind the popup
+
+Requirements:
+A Identify the component used for the popup:
+- FoodSearchModal
+- FoodPickerBottomSheet
+- SearchFoodsScreen
+- or similar
+
+B Ensure the list allows taps even while keyboard is open:
+- On the FlatList or ScrollView, set:
+  keyboardShouldPersistTaps="handled" (or "always")
+- Ensure each row uses Pressable or TouchableOpacity with a reliable onPress.
+
+C On food row tap:
+- Immediately call the selection callback like:
+  onSelectFood(food)
+- Immediately dismiss the popup:
+  If bottom sheet:
+    bottomSheetRef.current?.close() or dismiss()
+  If modal:
+    setVisible(false)
+  If navigation screen:
+    navigation.goBack()
+
+D Ensure selection is shown instantly after dismiss:
+- The underlying Add Food screen should update state immediately:
+  selectedFoodName
+  macros
+  serving
+- If needed, pass the selected food through navigation params and update state in a useEffect.
+
+E Add a quick visual feedback:
+- On tap, briefly highlight row for 100ms then dismiss.
+- Do not require a separate confirmation.
+
+F Confirm this works from all entry points:
+- Diary > Add Food > Search Foods
+- Dashboard quick add
+- Plus button add food
+
+Testing checklist:
+1 Open Diary add food search popup.
+2 Tap a food item once.
+3 Popup closes immediately.
+4 Add Food screen shows selected item and macros with no dragging.
+5 Repeat with keyboard open and after scrolling.
+
+Do not change the design, only fix the interaction and dismissal behavior.
+END

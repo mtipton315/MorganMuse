@@ -1,0 +1,129 @@
+ADD LIGHTWEIGHT WATER TRACKING TO DASHBOARD AND PLUS MENU
+Keep it simple, optional, and aligned with luxe calm motivation tone.
+
+GOAL
+Add a water tracker that is:
+- visible at a glance
+- extremely fast to log
+- optional
+- non judgmental
+
+Do NOT create a full Water tab.
+Do NOT add streaks or pressure language.
+
+--------------------
+DASHBOARD WATER CARD
+--------------------
+
+Add a small card to the Dashboard screen.
+
+Layout:
+- Label text: Water today
+- Value text: total water logged today in oz
+- Optional subtle progress indicator if a goal exists
+- A small plus circle button aligned to the right of the value
+
+Behavior:
+- Tapping the plus circle opens AddWaterModal
+- Card updates instantly after logging
+- If no water logged yet today, show value as 0 oz
+
+Styling:
+- Match other dashboard cards
+- Soft background
+- Rounded corners
+- No bright colors or alerts
+- Works across Blue, Pink, and Neutral Luxe themes
+
+----------------
+ADD WATER MODAL
+----------------
+
+Modal contents:
+Title: Add water
+
+Input:
+- Numeric input for ounces
+- Placeholder: Enter amount
+- Keyboard type numeric
+
+Primary button:
+Add
+
+Secondary option:
+Cancel
+
+Behavior:
+- On Add, increment today’s water total
+- Close modal immediately
+- Show subtle confirmation toast: Logged
+
+Do not force preset buttons.
+Manual entry only.
+
+--------------------
+PLUS MENU INTEGRATION
+--------------------
+
+Add a new option in the plus menu:
+Log water
+
+Tapping it opens the same AddWaterModal.
+
+--------------------
+DATA AND STORAGE
+--------------------
+
+Store water logs locally.
+
+Suggested structure:
+- water_logs table
+Fields:
+id
+date (YYYY-MM-DD)
+amountOz
+createdAt
+
+Daily total = sum of water_logs for selected date.
+
+--------------------
+OPTIONAL SETTINGS
+--------------------
+
+In Settings > Health Preferences:
+- Toggle: Enable water tracking (default ON)
+If turned off:
+- Hide dashboard water card
+- Hide plus menu water option
+- Do not delete existing water data
+
+Optional daily water goal:
+- Numeric input
+- Used only to show subtle progress indicator
+- No warnings if not met
+
+--------------------
+COPY RULES
+--------------------
+
+Use exactly this copy:
+Water today
+Add water
+Add
+Logged
+
+No guilt language.
+No reminders unless user enables them.
+No red states.
+
+--------------------
+QUALITY CHECKS
+--------------------
+
+1 Dashboard card is visible but not dominant
+2 Plus button opens modal instantly
+3 Logging updates total immediately
+4 No crashes if water tracking is disabled
+5 Feels calm and supportive, not demanding
+
+END

@@ -216,7 +216,7 @@ export default function FoodSearchScreen() {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     }
 
-    navigation.navigate("LogFood", {
+    navigation.replace("LogFood", {
       food: {
         name: food.name,
         servingLabel: food.servingLabel,

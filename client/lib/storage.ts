@@ -15,6 +15,7 @@ const STORAGE_KEYS = {
   PROGRESS_PHOTOS: "@macromuse_progress_photos",
   WEIGHT_GOAL: "@macromuse_weight_goal",
   TRACKING_START_DATE: "@macromuse_start_date",
+  WATER_LOGS: "@macromuse_water_logs",
 };
 
 export type FoodSource = "custom" | "core" | "usda" | "off" | "community";
@@ -893,6 +894,60 @@ export const TrackingStartDateStorage = {
 
   async save(date: string): Promise<void> {
     await AsyncStorage.setItem(STORAGE_KEYS.TRACKING_START_DATE, date);
+  },
+};
+
+export interface WaterLog {
+  id: string;
+  date: string;
+  amountOz: number;
+  createdAt: string;
+}
+
+export const WaterStorage = {
+  async getAll(): Promise<WaterLog[]> {
+    try {
+      const data = await AsyncStorage.getItem(STORAGE_KEYS.WATER_LOGS);
+      return data ? JSON.parse(data) : [];
+    } catch {
+      return [];
+    }
+  },
+
+  async getByDate(date: string): Promise<WaterLog[]> {
+    const all = await this.getAll();
+    return all.filter((log) => log.date === date);
+  },
+
+  async getTotalByDate(date: string): Promise<number> {
+    const logs = await this.getByDate(date);
+    return logs.reduce((sum, log) => sum + log.amountOz, 0);
+  },
+
+  async add(amountOz: number, date?: string): Promise<WaterLog> {
+    const all = await this.getAll();
+    const now = new Date();
+    const log: WaterLog = {
+      id: `water_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`,
+      date: date || now.toISOString().split("T")[0],
+      amountOz,
+      createdAt: now.toISOString(),
+    };
+    all.push(log);
+    await AsyncStorage.setItem(STORAGE_KEYS.WATER_LOGS, JSON.stringify(all));
+    return log;
+  },
+
+  async delete(id: string): Promise<void> {
+    const all = await this.getAll();
+    const filtered = all.filter((log) => log.id !== id);
+    await AsyncStorage.setItem(STORAGE_KEYS.WATER_LOGS, JSON.stringify(filtered));
+  },
+
+  async deleteByDate(date: string): Promise<void> {
+    const all = await this.getAll();
+    const filtered = all.filter((log) => log.date !== date);
+    await AsyncStorage.setItem(STORAGE_KEYS.WATER_LOGS, JSON.stringify(filtered));
   },
 };
 

@@ -6,8 +6,6 @@ import {
   Pressable,
   Modal,
   Platform,
-  ActionSheetIOS,
-  Alert,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHeaderHeight } from "@react-navigation/elements";
@@ -20,6 +18,7 @@ import DateTimePicker from "@react-native-community/datetimepicker";
 
 import { AppText } from "@/components/AppText";
 import { AppCard } from "@/components/AppCard";
+import { FoodActionSheet } from "@/components/FoodActionSheet";
 import { useTheme } from "@/hooks/useTheme";
 import { useApp } from "@/contexts/AppContext";
 import { useDiary } from "@/contexts/DiaryContext";
@@ -52,6 +51,8 @@ export default function DiaryScreen() {
   const [exerciseCalories, setExerciseCalories] = useState(0);
   const [selectedFood, setSelectedFood] = useState<FoodLog | null>(null);
   const [showActionModal, setShowActionModal] = useState(false);
+  const [showFoodActionSheet, setShowFoodActionSheet] = useState(false);
+  const [activeMealType, setActiveMealType] = useState<MealType>("lunch");
 
   const loadData = async () => {
     try {
@@ -134,46 +135,22 @@ export default function DiaryScreen() {
     if (Platform.OS !== "web") {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     }
+    setActiveMealType(mealType);
+    setShowFoodActionSheet(true);
+  };
 
-    const dateStr = selectedDate.toISOString().split("T")[0];
+  const getDateStr = () => selectedDate.toISOString().split("T")[0];
 
-    if (Platform.OS === "ios") {
-      ActionSheetIOS.showActionSheetWithOptions(
-        {
-          options: ["Search Foods", "Scan Label", "Create Custom Food", "Cancel"],
-          cancelButtonIndex: 3,
-        },
-        (buttonIndex) => {
-          if (buttonIndex === 0) {
-            navigation.navigate("FoodSearch", { mealType, date: dateStr });
-          } else if (buttonIndex === 1) {
-            navigation.navigate("ScanLabel", { mealType, date: dateStr });
-          } else if (buttonIndex === 2) {
-            navigation.navigate("CreateCustomFood", {});
-          }
-        }
-      );
-    } else {
-      Alert.alert(
-        "Add Food",
-        "Choose an option",
-        [
-          {
-            text: "Search Foods",
-            onPress: () => navigation.navigate("FoodSearch", { mealType, date: dateStr }),
-          },
-          {
-            text: "Scan Label",
-            onPress: () => navigation.navigate("ScanLabel", { mealType, date: dateStr }),
-          },
-          {
-            text: "Create Custom Food",
-            onPress: () => navigation.navigate("CreateCustomFood", {}),
-          },
-          { text: "Cancel", style: "cancel" },
-        ]
-      );
-    }
+  const handleSearchFoods = () => {
+    navigation.navigate("FoodSearch", { mealType: activeMealType, date: getDateStr() });
+  };
+
+  const handleScanLabel = () => {
+    navigation.navigate("ScanLabel", { mealType: activeMealType, date: getDateStr() });
+  };
+
+  const handleCreateCustomFood = () => {
+    navigation.navigate("CreateCustomFood", {});
   };
 
   const handleFoodPress = (food: FoodLog) => {
@@ -461,6 +438,14 @@ export default function DiaryScreen() {
           </View>
         </Pressable>
       </Modal>
+
+      <FoodActionSheet
+        visible={showFoodActionSheet}
+        onClose={() => setShowFoodActionSheet(false)}
+        onSearchFoods={handleSearchFoods}
+        onScanLabel={handleScanLabel}
+        onCreateCustomFood={handleCreateCustomFood}
+      />
     </View>
   );
 }
