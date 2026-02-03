@@ -25,6 +25,7 @@ import MealDetailScreen from "@/screens/MealDetailScreen";
 import EditMealScreen from "@/screens/EditMealScreen";
 import FavoritesScreen from "@/screens/FavoritesScreen";
 import DraftParserScreen from "@/screens/DraftParserScreen";
+import EditWaterGoalScreen from "@/screens/EditWaterGoalScreen";
 import HelpScreen from "@/screens/HelpScreen";
 import ExportDataScreen from "@/screens/ExportDataScreen";
 import DeleteAllDataScreen from "@/screens/DeleteAllDataScreen";
@@ -78,6 +79,7 @@ export type RootStackParamList = {
   EditMeal: { mealId?: string; isNew?: boolean; selectedFood?: FoodItem };
   Favorites: undefined;
   DraftParser: { selectedFood?: FoodItem; draftItemId?: string };
+  EditWaterGoal: undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -196,6 +198,14 @@ export default function RootStackNavigator() {
             component={EditMacrosScreen}
             options={{
               title: "Macro Targets",
+              presentation: "modal",
+            }}
+          />
+          <Stack.Screen
+            name="EditWaterGoal"
+            component={EditWaterGoalScreen}
+            options={{
+              title: "Water Goal",
               presentation: "modal",
             }}
           />

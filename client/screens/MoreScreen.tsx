@@ -156,6 +156,27 @@ export default function MoreScreen() {
                 updateSettings({ fastingRemindersEnabled: value }),
             }}
           />
+          <ListRow
+            icon="droplet"
+            label="Water Tracking"
+            toggle={{
+              value: settings.waterTrackingEnabled,
+              onValueChange: (value) =>
+                updateSettings({ waterTrackingEnabled: value }),
+            }}
+          />
+          {settings.waterTrackingEnabled ? (
+            <ListRow
+              icon="target"
+              label="Daily Water Goal"
+              subtitle={
+                settings.waterGoalOz
+                  ? `${settings.waterGoalOz} oz`
+                  : "Not set"
+              }
+              onPress={() => navigation.navigate("EditWaterGoal")}
+            />
+          ) : null}
         </AppCard>
       </View>
 
