@@ -23,6 +23,8 @@ import { AppInput } from "@/components/AppInput";
 import { EmptyState } from "@/components/EmptyState";
 import { KeyboardAwareScrollViewCompat } from "@/components/KeyboardAwareScrollViewCompat";
 import { useTheme } from "@/hooks/useTheme";
+import { useDate } from "@/contexts/DateContext";
+import { DateNavigator } from "@/components/DateNavigator";
 import { WorkoutStorage, Workout } from "@/lib/storage";
 import { Spacing, BorderRadius } from "@/constants/theme";
 import { RootStackParamList } from "@/navigation/RootStackNavigator";
@@ -52,6 +54,7 @@ interface TodaySummary {
 
 export default function MoveScreen() {
   const { theme } = useTheme();
+  const { selectedDateStr, formatDateLabel } = useDate();
   const insets = useSafeAreaInsets();
   const headerHeight = useHeaderHeight();
   const tabBarHeight = useBottomTabBarHeight();
@@ -66,16 +69,14 @@ export default function MoveScreen() {
   const [editCalories, setEditCalories] = useState("");
   const [saving, setSaving] = useState(false);
 
-  const todayStr = new Date().toISOString().split("T")[0];
-
-  const todaySummary = useMemo<TodaySummary>(() => {
-    const todayWorkouts = workouts.filter((w) => w.date === todayStr);
+  const daySummary = useMemo<TodaySummary>(() => {
+    const dayWorkouts = workouts.filter((w) => w.date === selectedDateStr);
     return {
-      minutes: todayWorkouts.reduce((sum, w) => sum + (w.duration || 0), 0),
-      calories: todayWorkouts.reduce((sum, w) => sum + (w.caloriesBurned || 0), 0),
-      workouts: todayWorkouts.length,
+      minutes: dayWorkouts.reduce((sum, w) => sum + (w.duration || 0), 0),
+      calories: dayWorkouts.reduce((sum, w) => sum + (w.caloriesBurned || 0), 0),
+      workouts: dayWorkouts.length,
     };
-  }, [workouts, todayStr]);
+  }, [workouts, selectedDateStr]);
 
   const loadData = async () => {
     try {
@@ -94,7 +95,7 @@ export default function MoveScreen() {
   useFocusEffect(
     useCallback(() => {
       loadData();
-    }, [])
+    }, [selectedDateStr])
   );
 
   const onRefresh = async () => {
@@ -292,7 +293,7 @@ export default function MoveScreen() {
           <View style={[styles.summaryIcon, { backgroundColor: theme.primary + "15" }]}>
             <Feather name="clock" size={18} color={theme.primary} />
           </View>
-          <AppText type="titleLarge">{todaySummary.minutes}</AppText>
+          <AppText type="titleLarge">{daySummary.minutes}</AppText>
           <AppText type="caption" color="secondary">min moved</AppText>
         </AppCard>
 
@@ -300,7 +301,7 @@ export default function MoveScreen() {
           <View style={[styles.summaryIcon, { backgroundColor: theme.primary + "15" }]}>
             <Feather name="zap" size={18} color={theme.primary} />
           </View>
-          <AppText type="titleLarge">{todaySummary.calories}</AppText>
+          <AppText type="titleLarge">{daySummary.calories}</AppText>
           <AppText type="caption" color="secondary">cal burned</AppText>
         </AppCard>
 
@@ -308,7 +309,7 @@ export default function MoveScreen() {
           <View style={[styles.summaryIcon, { backgroundColor: theme.primary + "15" }]}>
             <Feather name="activity" size={18} color={theme.primary} />
           </View>
-          <AppText type="titleLarge">{todaySummary.workouts}</AppText>
+          <AppText type="titleLarge">{daySummary.workouts}</AppText>
           <AppText type="caption" color="secondary">workouts</AppText>
         </AppCard>
       </View>
@@ -324,6 +325,7 @@ export default function MoveScreen() {
         ]}
       >
         <AppText type="titleLarge" style={styles.headerTitle}>Move</AppText>
+        <DateNavigator />
         <SummaryCards />
         <AppButton
           icon="plus"

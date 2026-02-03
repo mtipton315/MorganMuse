@@ -24,8 +24,10 @@ import { IconButton } from "@/components/IconButton";
 import { EmptyState } from "@/components/EmptyState";
 import { AddWaterModal } from "@/components/AddWaterModal";
 import { EditWaterModal } from "@/components/EditWaterModal";
+import { DateNavigator } from "@/components/DateNavigator";
 import { useTheme } from "@/hooks/useTheme";
 import { useApp } from "@/contexts/AppContext";
+import { useDate } from "@/contexts/DateContext";
 import { FoodStorage, FastStorage, CycleStorage, WaterStorage, FoodLog } from "@/lib/storage";
 import { Spacing, BorderRadius } from "@/constants/theme";
 import { RootStackParamList } from "@/navigation/RootStackNavigator";
@@ -35,6 +37,7 @@ type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 export default function HomeScreen() {
   const { theme } = useTheme();
   const { profile, macroTargets, settings } = useApp();
+  const { selectedDateStr, formatDateLabel, isToday } = useDate();
   const insets = useSafeAreaInsets();
   const headerHeight = useHeaderHeight();
   const tabBarHeight = useBottomTabBarHeight();
@@ -65,16 +68,15 @@ export default function HomeScreen() {
 
   const loadData = async () => {
     try {
-      const today = new Date().toISOString().split("T")[0];
       const [totals, recent, fast, cycle, water] = await Promise.all([
-        FoodStorage.getTodayTotals(),
-        FoodStorage.getRecentFoods(15),
+        FoodStorage.getTotalsByDate(selectedDateStr),
+        FoodStorage.getLogsByDate(selectedDateStr),
         FastStorage.getActive(),
         settings.cycleTrackingEnabled
           ? CycleStorage.getCurrentCycleDay()
           : null,
         settings.waterTrackingEnabled
-          ? WaterStorage.getTotalByDate(today)
+          ? WaterStorage.getTotalByDate(selectedDateStr)
           : 0,
       ]);
       setTodayTotals(totals);
@@ -100,7 +102,7 @@ export default function HomeScreen() {
   useFocusEffect(
     useCallback(() => {
       loadData();
-    }, [settings.cycleTrackingEnabled, settings.waterTrackingEnabled])
+    }, [settings.cycleTrackingEnabled, settings.waterTrackingEnabled, selectedDateStr])
   );
 
   const onRefresh = async () => {
@@ -184,37 +186,29 @@ export default function HomeScreen() {
       }
     >
       <View style={styles.header}>
-        <View>
-          <AppText type="titleLarge">
-            Hello, {profile?.displayName || "there"}
-          </AppText>
-          <AppText type="body" color="secondary">
-            {new Date().toLocaleDateString("en-US", {
-              weekday: "long",
-              month: "short",
-              day: "numeric",
-            })}
-          </AppText>
+        <View style={styles.headerTop}>
+          <AppText type="titleLarge">Dashboard</AppText>
+          <View style={styles.headerButtons}>
+            <IconButton
+              icon="camera"
+              onPress={() => navigation.navigate("ScanLabel")}
+              backgroundColor={theme.secondary + "12"}
+              color={theme.secondary}
+            />
+            <IconButton
+              icon="mic"
+              onPress={() => navigation.navigate("VoiceDraft")}
+              backgroundColor={theme.primary + "12"}
+              color={theme.primary}
+            />
+          </View>
         </View>
-        <View style={styles.headerButtons}>
-          <IconButton
-            icon="camera"
-            onPress={() => navigation.navigate("ScanLabel")}
-            backgroundColor={theme.secondary + "12"}
-            color={theme.secondary}
-          />
-          <IconButton
-            icon="mic"
-            onPress={() => navigation.navigate("VoiceDraft")}
-            backgroundColor={theme.primary + "12"}
-            color={theme.primary}
-          />
-        </View>
+        <DateNavigator />
       </View>
 
       <AppCard style={styles.macroCard}>
         <AppText type="sectionTitle" style={styles.sectionTitle}>
-          Today
+          {formatDateLabel()}
         </AppText>
         <MacroProgressRow
           label="Protein"
@@ -488,10 +482,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.screenPadding,
   },
   header: {
+    marginBottom: Spacing.lg,
+  },
+  headerTop: {
     flexDirection: "row",
     justifyContent: "space-between",
-    alignItems: "flex-start",
-    marginBottom: Spacing.xl,
+    alignItems: "center",
+    marginBottom: Spacing.xs,
   },
   headerButtons: {
     flexDirection: "row",

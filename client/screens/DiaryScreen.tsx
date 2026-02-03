@@ -14,14 +14,14 @@ import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
-import DateTimePicker from "@react-native-community/datetimepicker";
 
 import { AppText } from "@/components/AppText";
 import { AppCard } from "@/components/AppCard";
 import { FoodActionSheet } from "@/components/FoodActionSheet";
 import { useTheme } from "@/hooks/useTheme";
 import { useApp } from "@/contexts/AppContext";
-import { useDiary } from "@/contexts/DiaryContext";
+import { useDate } from "@/contexts/DateContext";
+import { DateNavigator } from "@/components/DateNavigator";
 import { FoodStorage, WorkoutStorage, FoodLog } from "@/lib/storage";
 import { Spacing, BorderRadius } from "@/constants/theme";
 import { RootStackParamList } from "@/navigation/RootStackNavigator";
@@ -40,14 +40,13 @@ const MEAL_SECTIONS: { type: MealType; label: string }[] = [
 export default function DiaryScreen() {
   const { theme } = useTheme();
   const { macroTargets } = useApp();
-  const { selectedDate, setSelectedDate } = useDiary();
+  const { selectedDate, selectedDateStr } = useDate();
   const insets = useSafeAreaInsets();
   const headerHeight = useHeaderHeight();
   const tabBarHeight = useBottomTabBarHeight();
   const navigation = useNavigation<NavigationProp>();
 
-  const [showDatePicker, setShowDatePicker] = useState(false);
-  const [foodLogs, setFoodLogs] = useState<FoodLog[]>([]);
+    const [foodLogs, setFoodLogs] = useState<FoodLog[]>([]);
   const [exerciseCalories, setExerciseCalories] = useState(0);
   const [selectedFood, setSelectedFood] = useState<FoodLog | null>(null);
   const [showActionModal, setShowActionModal] = useState(false);
@@ -56,12 +55,11 @@ export default function DiaryScreen() {
 
   const loadData = async () => {
     try {
-      const dateStr = selectedDate.toISOString().split("T")[0];
-      const logs = await FoodStorage.getLogsByDate(dateStr);
+      const logs = await FoodStorage.getLogsByDate(selectedDateStr);
       setFoodLogs(logs);
 
       const workouts = await WorkoutStorage.getAll();
-      const dayWorkouts = workouts.filter((w) => w.date === dateStr);
+      const dayWorkouts = workouts.filter((w) => w.date === selectedDateStr);
       const exerciseCals = dayWorkouts.reduce((sum, w) => sum + w.caloriesBurned, 0);
       setExerciseCalories(exerciseCals);
     } catch (error) {
@@ -75,48 +73,7 @@ export default function DiaryScreen() {
     }, [selectedDate])
   );
 
-  const isToday = () => {
-    const today = new Date();
-    return (
-      selectedDate.getDate() === today.getDate() &&
-      selectedDate.getMonth() === today.getMonth() &&
-      selectedDate.getFullYear() === today.getFullYear()
-    );
-  };
-
-  const formatDateLabel = () => {
-    if (isToday()) return "Today";
-    return selectedDate.toLocaleDateString("en-US", {
-      month: "short",
-      day: "numeric",
-    });
-  };
-
-  const goToPreviousDay = () => {
-    if (Platform.OS !== "web") {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    }
-    const newDate = new Date(selectedDate);
-    newDate.setDate(newDate.getDate() - 1);
-    setSelectedDate(newDate);
-  };
-
-  const goToNextDay = () => {
-    if (Platform.OS !== "web") {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    }
-    const newDate = new Date(selectedDate);
-    newDate.setDate(newDate.getDate() + 1);
-    setSelectedDate(newDate);
-  };
-
-  const handleDateChange = (event: any, date?: Date) => {
-    setShowDatePicker(false);
-    if (date) {
-      setSelectedDate(date);
-    }
-  };
-
+  
   const getFoodCalories = () => {
     return foodLogs.reduce((sum, log) => sum + log.calories, 0);
   };
@@ -139,7 +96,7 @@ export default function DiaryScreen() {
     setShowFoodActionSheet(true);
   };
 
-  const getDateStr = () => selectedDate.toISOString().split("T")[0];
+  const getDateStr = () => selectedDateStr;
 
   const handleSearchFoods = () => {
     navigation.navigate("FoodSearch", { mealType: activeMealType, date: getDateStr() });
@@ -180,28 +137,10 @@ export default function DiaryScreen() {
           {
             paddingTop: headerHeight + Spacing.sm,
             backgroundColor: theme.background,
-            borderBottomColor: theme.divider,
           },
         ]}
       >
-        <Pressable onPress={goToPreviousDay} style={styles.dateNavButton}>
-          <Feather name="chevron-left" size={24} color={theme.primary} />
-        </Pressable>
-        <Pressable
-          onPress={() => setShowDatePicker(true)}
-          style={styles.dateLabelContainer}
-        >
-          <AppText type="h3">{formatDateLabel()}</AppText>
-          <Feather
-            name="chevron-down"
-            size={18}
-            color={theme.textSecondary}
-            style={styles.dateDropdownIcon}
-          />
-        </Pressable>
-        <Pressable onPress={goToNextDay} style={styles.dateNavButton}>
-          <Feather name="chevron-right" size={24} color={theme.primary} />
-        </Pressable>
+        <DateNavigator />
       </View>
 
       <ScrollView
@@ -359,37 +298,7 @@ export default function DiaryScreen() {
         })}
       </ScrollView>
 
-      {showDatePicker ? (
-        <Modal transparent animationType="fade" visible={showDatePicker}>
-          <Pressable
-            style={styles.datePickerOverlay}
-            onPress={() => setShowDatePicker(false)}
-          >
-            <View
-              style={[styles.datePickerContainer, { backgroundColor: theme.card }]}
-            >
-              <DateTimePicker
-                value={selectedDate}
-                mode="date"
-                display={Platform.OS === "ios" ? "spinner" : "default"}
-                onChange={handleDateChange}
-                textColor={theme.text}
-              />
-              {Platform.OS === "ios" ? (
-                <Pressable
-                  onPress={() => setShowDatePicker(false)}
-                  style={[styles.datePickerDone, { backgroundColor: theme.primary }]}
-                >
-                  <AppText type="bodyMedium" style={{ color: theme.buttonText }}>
-                    Done
-                  </AppText>
-                </Pressable>
-              ) : null}
-            </View>
-          </Pressable>
-        </Modal>
-      ) : null}
-
+      
       <Modal
         visible={showActionModal}
         transparent

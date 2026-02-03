@@ -227,7 +227,11 @@ export const FoodStorage = {
 
   async getTodayTotals(): Promise<{ calories: number; protein: number; carbs: number; fat: number }> {
     const today = getToday();
-    const logs = await this.getFoodLogs(today);
+    return this.getTotalsByDate(today);
+  },
+
+  async getTotalsByDate(date: string): Promise<{ calories: number; protein: number; carbs: number; fat: number }> {
+    const logs = await this.getLogsByDate(date);
     return logs.reduce(
       (acc, log) => ({
         calories: acc.calories + log.calories,
