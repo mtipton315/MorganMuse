@@ -1,0 +1,107 @@
+FIX SAFE AREA HEADER OVERLAP AND ADD DATE NAVIGATION ACROSS DASHBOARD, DIARY, AND MOVE
+
+PROBLEM SUMMARY
+1 The top header content is sitting too high and is being covered by the device status area (camera notch, time, signal).
+2 I need the ability to move to a prior day and also move forward to tomorrow from the main screens.
+3 The date selector behavior needs to be consistent across Dashboard, Diary, and Move.
+
+GOALS
+A All top headers and screen content respect the iOS safe area so nothing is hidden behind the notch.
+B Add a clear date navigation control that lets the user go back one day and forward one day.
+C Make date navigation work the same way on Dashboard, Diary, and Move.
+D If user goes to a future date (tomorrow), allow them to view and pre log entries for that day.
+
+PART 1 SAFE AREA FIX FOR ALL MAIN SCREENS
+Apply to these screens at minimum:
+- Dashboard screen
+- Diary screen
+- Move screen
+- More screen
+- Any modal or screen with a top title bar
+
+Implementation requirements:
+1 Wrap each main screen root in SafeAreaView (react native safe area context) or use useSafeAreaInsets.
+2 Ensure the top header container uses paddingTop equal to insets.top.
+3 Ensure the header height is tall enough to clear the notch.
+4 Do not hardcode a single paddingTop number. Use the device safe area insets.
+5 Make sure the status bar text remains readable in all themes.
+
+Result:
+- The word Dashboard and the top date row on Diary must be fully visible.
+- No title or back arrow can be covered by the notch.
+
+PART 2 ADD DATE NAVIGATION COMPONENT AND SHARE IT
+Create a shared DateNavigator component that can be used on multiple screens.
+
+DateNavigator layout:
+- Left arrow button (previous day)
+- Center text showing the selected day label
+  If selected date is today show: Today
+  Otherwise show: Mon, Feb 2
+- Right arrow button (next day)
+
+Behavior:
+- Tapping left arrow sets selectedDate = selectedDate minus 1 day
+- Tapping right arrow sets selectedDate = selectedDate plus 1 day
+
+Also allow tapping the center label to open a date picker:
+- Date picker lets user jump to any date
+- Default opens on selectedDate
+- After selection, update selectedDate everywhere
+
+PART 3 MAKE SELECTED DATE GLOBAL
+Right now each screen appears to act like it has its own today state.
+Fix this by making selectedDate global and shared.
+
+Requirements:
+1 Create a DateContext (or use existing global store) that holds:
+- selectedDate (YYYY-MM-DD)
+- setSelectedDate
+- goPrevDay
+- goNextDay
+- setToToday
+2 Dashboard, Diary, and Move must all read from the same selectedDate.
+3 When selectedDate changes, each screen reloads totals and lists for that date.
+
+PART 4 ADD DATE NAVIGATION TO EACH SCREEN
+Dashboard:
+- Keep the top title Dashboard.
+- Under the title, add DateNavigator.
+- Dashboard cards (macros, water, quick actions) must reflect selectedDate.
+
+Diary:
+- At the top, replace the current Today dropdown with DateNavigator.
+- Meals list must show foods for selectedDate.
+- Calories remaining card must reflect selectedDate.
+
+Move:
+- At the top, show DateNavigator under the Move title.
+- Summary cards and workout list must reflect selectedDate.
+
+PART 5 FUTURE DATES LOGIC
+If selectedDate is in the future (tomorrow or later):
+- Allow adding food, workouts, fasting, and water for that future day.
+- Label on Dashboard can remain the same but data should be for selectedDate.
+- No error states for future dates.
+- If there are no logs yet, show empty states normally.
+
+PART 6 DESIGN CLEANUP QUICK WINS
+1 Ensure headers have consistent vertical spacing and alignment across screens.
+2 Ensure the plus FAB does not overlap important content.
+3 Ensure all card sections have consistent padding and rounded corners.
+4 Ensure the date navigator is visually calm and matches the luxe vibe:
+- Small icon buttons
+- Muted arrows
+- Clear center date label
+- No loud outlines
+- Works across Blue, Pink, and Neutral Luxe themes
+
+ACCEPTANCE TESTS
+1 On iPhone with notch, the top header text is fully visible on Dashboard, Diary, and Move.
+2 Date navigator appears on all three screens.
+3 Tapping left and right changes the date and the data updates immediately.
+4 Date picker opens when tapping the center date label.
+5 Future date entries are allowed and saved correctly.
+6 No screen content sits under the status bar.
+
+END
