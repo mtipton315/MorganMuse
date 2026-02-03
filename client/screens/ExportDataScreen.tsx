@@ -26,6 +26,8 @@ import {
   FastStorage,
   MeasurementStorage,
   CycleStorage,
+  MealsStorage,
+  MealItemsStorage,
 } from "@/lib/storage";
 
 type ExportFormat = "csv" | "json";
@@ -51,6 +53,7 @@ export default function ExportDataScreen() {
     { key: "workouts", label: "Workouts", defaultOn: true },
     { key: "fasting", label: "Fasting sessions", defaultOn: true },
     { key: "measurements", label: "Measurements", defaultOn: true },
+    { key: "meals", label: "Meal templates", defaultOn: true },
     ...(settings.cycleTrackingEnabled
       ? [{ key: "cycle", label: "Cycle data", defaultOn: false }]
       : []),
@@ -131,6 +134,20 @@ export default function ExportDataScreen() {
         }
       }
 
+      if (selections.meals) {
+        const meals = await MealsStorage.getAll();
+        if (meals.length > 0) {
+          const mealsWithItems = await Promise.all(
+            meals.map(async (meal) => {
+              const items = await MealItemsStorage.getByMealId(meal.id);
+              return { ...meal, items };
+            })
+          );
+          exportData.meals = mealsWithItems;
+          hasData = true;
+        }
+      }
+
       if (!hasData) {
         setExportStatus(null);
         Alert.alert("Nothing to export", "You haven't logged any data yet.");
@@ -182,6 +199,23 @@ export default function ExportDataScreen() {
           csvSections.push("\n=== CYCLE DATA ===");
           csvSections.push(convertToCSV(exportData.cycle, [
             "id", "date", "type", "notes", "createdAt"
+          ]));
+        }
+
+        if (exportData.meals) {
+          csvSections.push("\n=== MEAL TEMPLATES ===");
+          const flatMeals = exportData.meals.map((m: any) => ({
+            id: m.id,
+            name: m.name,
+            notes: m.notes || "",
+            defaultServings: m.defaultServings,
+            itemCount: m.items?.length || 0,
+            items: m.items?.map((i: any) => i.foodNameSnapshot).join("; ") || "",
+            createdAt: m.createdAt,
+            updatedAt: m.updatedAt,
+          }));
+          csvSections.push(convertToCSV(flatMeals, [
+            "id", "name", "notes", "defaultServings", "itemCount", "items", "createdAt", "updatedAt"
           ]));
         }
 
