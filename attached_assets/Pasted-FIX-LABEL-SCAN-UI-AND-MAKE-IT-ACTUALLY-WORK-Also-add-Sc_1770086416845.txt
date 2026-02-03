@@ -1,0 +1,119 @@
+FIX LABEL SCAN UI AND MAKE IT ACTUALLY WORK
+Also add Scan Label option from Diary meal Add Food entry points
+
+PROBLEM 1: Frame shape is wrong
+Current label scan overlay frame is landscape, but nutrition labels are typically portrait. This lowers OCR accuracy.
+
+PROBLEM 2: Scan does not work
+User can open camera, but scan does not return parsed macros or it fails silently.
+
+GOALS
+A Make the scan overlay portrait oriented and optimized for nutrition facts labels
+B Make OCR and parsing work end to end
+C Add Scan Label as a first class option when adding food from a specific meal in Diary
+
+CONSTRAINTS
+Use Expo React Native with TypeScript
+Do not store label photos in the cloud
+Do not require user to grant full photo library access
+If OCR cannot run in the current build environment, show a clear message and provide a manual entry fallback
+
+PART A: FIX THE CAMERA OVERLAY AND CAPTURE FLOW
+1 Update LabelScanCameraScreen overlay frame
+- Frame must be portrait oriented
+- Frame aspect ratio should be about 3:4
+- Frame should be centered
+- Provide subtle corner guides and a faint darkened mask outside the frame
+- Instruction text stays: “Position the nutrition label within the frame”
+- Add a small tip line under it: “Fill the frame. Keep label flat. Good lighting.”
+
+2 Crop to frame before OCR
+After taking photo, crop the image to the frame area before running OCR. This improves accuracy.
+If crop is not feasible, at minimum run OCR on the full image but prefer crop.
+
+3 Add two input paths
+A Camera capture
+B Choose from Photos icon
+Photos icon should open image picker for a single image only.
+
+PART B: MAKE OCR ACTUALLY RUN AND PARSE RESULTS
+1 Permissions
+- Request camera permission on screen open
+- If denied, show a dedicated permissions screen with Open Settings button
+- For choose from Photos, request limited photo picker permission only
+
+2 OCR implementation requirements
+- Use a reliable OCR approach that works for iOS
+- If using ML Kit, Vision, or another OCR library, confirm it runs in this project environment
+- Show loading state: “Reading label”
+- If OCR returns empty text, show error with actions Retake, Choose Photo, Manual Entry
+
+3 Parsing rules
+Create a parser that extracts these fields per serving:
+- calories
+- protein grams
+- carbs grams
+- fat grams
+- servingSizeText
+
+Handle common variations and formatting:
+- Calories may appear as “Calories 140” or “Calories 140kcal”
+- Total Fat, Total Carbohydrate, Protein lines can have spacing differences
+- Accept uppercase and lowercase
+- Accept values with g and without g
+- Do not multiply by servings per container
+
+If any required macro is missing, still allow user to continue to review screen with missing fields highlighted.
+
+4 Review screen
+After OCR and parsing, navigate to LabelScanReviewScreen
+- Show captured values in editable inputs
+- Highlight missing fields
+- Ask for a food name if not detected
+- Buttons:
+Save to My Foods
+Save and Log Now
+
+Save to My Foods creates a custom_foods record
+Save and Log Now also navigates to LogFood with selected food, date, and mealType prefilled
+
+5 Debug feedback for development
+In dev mode only:
+- Log OCR raw text length
+- Log parsed values
+Do not show raw OCR text to the user and do not log in production builds
+
+PART C: ADD SCAN LABEL OPTION FROM DIARY MEAL ADD FOOD
+Current behavior:
+Diary meal sections have Add Food buttons
+
+New behavior:
+When user taps Add Food in a specific meal section, show an action sheet with:
+- Search Food
+- Scan Label
+- Manual Entry
+- Cancel
+
+If user chooses Search Food, open FoodSearchScreen with selectedDate and mealType
+If user chooses Scan Label, open LabelScanCameraScreen and pass selectedDate and mealType so Save and Log Now logs into that meal immediately
+If user chooses Manual Entry, open Create Custom Food with option to Save and Log Now
+
+This must work for:
+Breakfast add food
+Lunch add food
+Dinner add food
+Snack add food
+
+Also ensure the plus button quick actions include Scan Label and routes to the same screen.
+
+TESTING CHECKLIST
+1 Open Scan Label. Confirm frame is portrait and centered.
+2 Capture a nutrition label photo. Confirm loading state appears.
+3 Confirm Review screen appears with values populated when label is readable.
+4 Confirm Save to My Foods creates a food visible in My Foods.
+5 Confirm Save and Log Now logs into Diary under correct meal type and date.
+6 From Diary, tap Add Food for Lunch and choose Scan Label. Confirm it logs into Lunch without extra steps.
+7 If OCR fails, confirm user gets Retake, Choose Photo, Manual Entry options.
+
+Do not leave this feature in a partially working state. Prioritize correctness over extra features.
+END

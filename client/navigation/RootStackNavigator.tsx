@@ -52,7 +52,7 @@ export type RootStackParamList = {
   LogMealEntry: { meal: any };
   CreateMeal: undefined;
   AddWorkout: { copyFrom?: Workout } | undefined;
-  ScanLabel: undefined;
+  ScanLabel: { mealType?: MealType; date?: string } | undefined;
   VoiceDraft: undefined;
   ThemePicker: undefined;
   EditProfile: undefined;

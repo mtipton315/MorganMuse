@@ -6,6 +6,8 @@ import {
   Pressable,
   Modal,
   Platform,
+  ActionSheetIOS,
+  Alert,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHeaderHeight } from "@react-navigation/elements";
@@ -132,7 +134,46 @@ export default function DiaryScreen() {
     if (Platform.OS !== "web") {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     }
-    navigation.navigate("FoodSearch", { mealType, date: selectedDate.toISOString().split("T")[0] });
+
+    const dateStr = selectedDate.toISOString().split("T")[0];
+
+    if (Platform.OS === "ios") {
+      ActionSheetIOS.showActionSheetWithOptions(
+        {
+          options: ["Search Foods", "Scan Label", "Create Custom Food", "Cancel"],
+          cancelButtonIndex: 3,
+        },
+        (buttonIndex) => {
+          if (buttonIndex === 0) {
+            navigation.navigate("FoodSearch", { mealType, date: dateStr });
+          } else if (buttonIndex === 1) {
+            navigation.navigate("ScanLabel", { mealType, date: dateStr });
+          } else if (buttonIndex === 2) {
+            navigation.navigate("CreateCustomFood", {});
+          }
+        }
+      );
+    } else {
+      Alert.alert(
+        "Add Food",
+        "Choose an option",
+        [
+          {
+            text: "Search Foods",
+            onPress: () => navigation.navigate("FoodSearch", { mealType, date: dateStr }),
+          },
+          {
+            text: "Scan Label",
+            onPress: () => navigation.navigate("ScanLabel", { mealType, date: dateStr }),
+          },
+          {
+            text: "Create Custom Food",
+            onPress: () => navigation.navigate("CreateCustomFood", {}),
+          },
+          { text: "Cancel", style: "cancel" },
+        ]
+      );
+    }
   };
 
   const handleFoodPress = (food: FoodLog) => {

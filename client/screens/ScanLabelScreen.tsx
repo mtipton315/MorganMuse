@@ -1,11 +1,21 @@
 import React, { useState, useRef } from "react";
-import { StyleSheet, View, Platform, Pressable, Dimensions } from "react-native";
+import {
+  StyleSheet,
+  View,
+  Platform,
+  Pressable,
+  Dimensions,
+  ActionSheetIOS,
+  Alert,
+  ActivityIndicator,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHeaderHeight } from "@react-navigation/elements";
-import { useNavigation } from "@react-navigation/native";
+import { useNavigation, useRoute, RouteProp } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import * as ImagePicker from "expo-image-picker";
+import * as ImageManipulator from "expo-image-manipulator";
 import * as Haptics from "expo-haptics";
 import { Feather } from "@expo/vector-icons";
 
@@ -15,41 +25,73 @@ import { AppCard } from "@/components/AppCard";
 import { AppInput } from "@/components/AppInput";
 import { KeyboardAwareScrollViewCompat } from "@/components/KeyboardAwareScrollViewCompat";
 import { useTheme } from "@/hooks/useTheme";
-import { useApp } from "@/contexts/AppContext";
-import { MyFoodsStorage } from "@/lib/storage";
+import { MyFoodsStorage, FoodStorage } from "@/lib/storage";
 import { Spacing, BorderRadius } from "@/constants/theme";
 import { RootStackParamList } from "@/navigation/RootStackNavigator";
 import { getApiUrl } from "@/lib/query-client";
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
+type ScanLabelRouteProp = RouteProp<RootStackParamList, "ScanLabel">;
 
-const { width: screenWidth } = Dimensions.get("window");
+const { width: screenWidth, height: screenHeight } = Dimensions.get("window");
 
-type ScanMode = "camera" | "manual";
+const FRAME_WIDTH = screenWidth - Spacing.xl * 2;
+const FRAME_HEIGHT = (FRAME_WIDTH * 4) / 3;
 
-interface OCRResult {
-  name?: string;
-  brand?: string;
-  servingSize?: string;
-  gramsPerServing?: number;
-  calories?: number;
-  protein?: number;
-  carbs?: number;
-  fat?: number;
+type ScanMode = "camera" | "review";
+
+interface ParsedNutrition {
+  name: string;
+  brand: string;
+  servingSize: string;
+  gramsPerServing: string;
+  calories: string;
+  protein: string;
+  carbs: string;
+  fat: string;
+}
+
+function parseNutritionText(text: string): Partial<ParsedNutrition> {
+  const result: Partial<ParsedNutrition> = {};
+  const lines = text.toLowerCase();
+
+  const caloriesMatch = lines.match(/calories\s*[:\s]*(\d+)/i);
+  if (caloriesMatch) result.calories = caloriesMatch[1];
+
+  const proteinMatch = lines.match(/protein\s*[:\s]*(\d+(?:\.\d+)?)\s*g?/i);
+  if (proteinMatch) result.protein = proteinMatch[1];
+
+  const fatMatch = lines.match(/(?:total\s+)?fat\s*[:\s]*(\d+(?:\.\d+)?)\s*g?/i);
+  if (fatMatch) result.fat = fatMatch[1];
+
+  const carbsMatch = lines.match(/(?:total\s+)?carb(?:ohydrate)?s?\s*[:\s]*(\d+(?:\.\d+)?)\s*g?/i);
+  if (carbsMatch) result.carbs = carbsMatch[1];
+
+  const servingMatch = lines.match(/serving\s+size\s*[:\s]*([^\n]+)/i);
+  if (servingMatch) result.servingSize = servingMatch[1].trim();
+
+  const gramsMatch = lines.match(/(\d+)\s*g(?:rams?)?\s*(?:per\s+serving)?/i);
+  if (gramsMatch) result.gramsPerServing = gramsMatch[1];
+
+  return result;
 }
 
 export default function ScanLabelScreen() {
   const { theme } = useTheme();
-  const { settings } = useApp();
   const insets = useSafeAreaInsets();
   const headerHeight = useHeaderHeight();
   const navigation = useNavigation<NavigationProp>();
+  const route = useRoute<ScanLabelRouteProp>();
   const cameraRef = useRef<CameraView>(null);
+
+  const passedMealType = (route.params as any)?.mealType || "lunch";
+  const passedDate = (route.params as any)?.date || new Date().toISOString().split("T")[0];
 
   const [permission, requestPermission] = useCameraPermissions();
   const [mode, setMode] = useState<ScanMode>("camera");
   const [scanning, setScanning] = useState(false);
   const [ocrError, setOcrError] = useState<string | null>(null);
+  const [missingFields, setMissingFields] = useState<string[]>([]);
 
   const [name, setName] = useState("");
   const [brand, setBrand] = useState("");
@@ -63,10 +105,10 @@ export default function ScanLabelScreen() {
   const isValid =
     name.trim().length > 0 &&
     servingSize.trim().length > 0 &&
-    parseInt(calories) >= 0 &&
-    parseFloat(protein) >= 0 &&
-    parseFloat(carbs) >= 0 &&
-    parseFloat(fat) >= 0;
+    calories.trim().length > 0 &&
+    protein.trim().length > 0 &&
+    carbs.trim().length > 0 &&
+    fat.trim().length > 0;
 
   const performOCR = async (imageUri: string) => {
     setScanning(true);
@@ -85,9 +127,6 @@ export default function ScanLabelScreen() {
         {
           method: "POST",
           body: formData,
-          headers: {
-            "Content-Type": "multipart/form-data",
-          },
         }
       );
 
@@ -95,28 +134,88 @@ export default function ScanLabelScreen() {
         throw new Error("Failed to process image");
       }
 
-      const result: OCRResult = await response.json();
-      
-      if (result.name) setName(result.name);
-      if (result.brand) setBrand(result.brand);
-      if (result.servingSize) setServingSize(result.servingSize);
-      if (result.gramsPerServing) setGramsPerServing(result.gramsPerServing.toString());
-      if (result.calories !== undefined) setCalories(result.calories.toString());
-      if (result.protein !== undefined) setProtein(result.protein.toString());
-      if (result.carbs !== undefined) setCarbs(result.carbs.toString());
-      if (result.fat !== undefined) setFat(result.fat.toString());
+      const result = await response.json();
+
+      if (__DEV__) {
+        console.log("OCR result:", result);
+      }
+
+      if (result.rawText) {
+        const parsed = parseNutritionText(result.rawText);
+        if (parsed.calories) setCalories(parsed.calories);
+        if (parsed.protein) setProtein(parsed.protein);
+        if (parsed.carbs) setCarbs(parsed.carbs);
+        if (parsed.fat) setFat(parsed.fat);
+        if (parsed.servingSize) setServingSize(parsed.servingSize);
+        if (parsed.gramsPerServing) setGramsPerServing(parsed.gramsPerServing);
+      } else {
+        if (result.name) setName(result.name);
+        if (result.brand) setBrand(result.brand);
+        if (result.servingSize) setServingSize(result.servingSize);
+        if (result.gramsPerServing) setGramsPerServing(result.gramsPerServing.toString());
+        if (result.calories !== undefined) setCalories(result.calories.toString());
+        if (result.protein !== undefined) setProtein(result.protein.toString());
+        if (result.carbs !== undefined) setCarbs(result.carbs.toString());
+        if (result.fat !== undefined) setFat(result.fat.toString());
+      }
+
+      const missing: string[] = [];
+      if (!calories && !result.calories) missing.push("calories");
+      if (!protein && result.protein === undefined) missing.push("protein");
+      if (!carbs && result.carbs === undefined) missing.push("carbs");
+      if (!fat && result.fat === undefined) missing.push("fat");
+      setMissingFields(missing);
 
       if (Platform.OS !== "web") {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       }
-      
-      setMode("manual");
+
+      setMode("review");
     } catch (error) {
       console.error("OCR error:", error);
-      setOcrError("Could not read nutrition label. Please enter values manually.");
-      setMode("manual");
+      showOCRErrorOptions();
     } finally {
       setScanning(false);
+    }
+  };
+
+  const showOCRErrorOptions = () => {
+    if (Platform.OS === "ios") {
+      ActionSheetIOS.showActionSheetWithOptions(
+        {
+          title: "Could not read nutrition label",
+          message: "What would you like to do?",
+          options: ["Retake Photo", "Choose from Photos", "Enter Manually", "Cancel"],
+          cancelButtonIndex: 3,
+        },
+        (buttonIndex) => {
+          if (buttonIndex === 0) {
+            setMode("camera");
+          } else if (buttonIndex === 1) {
+            handlePickFromGallery();
+          } else if (buttonIndex === 2) {
+            setOcrError("Could not read nutrition label. Please enter values manually.");
+            setMode("review");
+          }
+        }
+      );
+    } else {
+      Alert.alert(
+        "Could not read nutrition label",
+        "What would you like to do?",
+        [
+          { text: "Retake", onPress: () => setMode("camera") },
+          { text: "Choose Photo", onPress: handlePickFromGallery },
+          {
+            text: "Enter Manually",
+            onPress: () => {
+              setOcrError("Could not read nutrition label. Please enter values manually.");
+              setMode("review");
+            },
+          },
+          { text: "Cancel", style: "cancel" },
+        ]
+      );
     }
   };
 
@@ -125,23 +224,38 @@ export default function ScanLabelScreen() {
 
     try {
       const photo = await cameraRef.current.takePictureAsync({
-        quality: 0.8,
+        quality: 0.9,
       });
-      
+
       if (photo?.uri) {
-        await performOCR(photo.uri);
+        const cropped = await ImageManipulator.manipulateAsync(
+          photo.uri,
+          [
+            {
+              crop: {
+                originX: Spacing.xl,
+                originY: (screenHeight - headerHeight - FRAME_HEIGHT) / 2 - 50,
+                width: FRAME_WIDTH,
+                height: FRAME_HEIGHT,
+              },
+            },
+          ],
+          { compress: 0.9, format: ImageManipulator.SaveFormat.JPEG }
+        );
+        await performOCR(cropped.uri);
       }
     } catch (error) {
       console.error("Camera error:", error);
-      setOcrError("Could not take photo. Please try again.");
+      showOCRErrorOptions();
     }
   };
 
   const handlePickFromGallery = async () => {
     const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ['images'],
+      mediaTypes: ["images"],
       allowsEditing: true,
-      quality: 0.8,
+      aspect: [3, 4],
+      quality: 0.9,
     });
 
     if (!result.canceled && result.assets[0]) {
@@ -149,10 +263,10 @@ export default function ScanLabelScreen() {
     }
   };
 
-  const handleSave = async () => {
+  const handleSaveToMyFoods = async () => {
     if (!isValid) return;
 
-    await MyFoodsStorage.add({
+    const newFood = await MyFoodsStorage.add({
       name: name.trim(),
       brand: brand.trim() || undefined,
       servingLabel: servingSize.trim(),
@@ -161,12 +275,51 @@ export default function ScanLabelScreen() {
       protein: parseFloat(protein) || 0,
       carbs: parseFloat(carbs) || 0,
       fat: parseFloat(fat) || 0,
-      confidence: "label",
+      source: "custom",
     });
 
     if (Platform.OS !== "web") {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     }
+
+    Alert.alert("Saved!", `${name} has been added to My Foods.`);
+    navigation.goBack();
+  };
+
+  const handleSaveAndLogNow = async () => {
+    if (!isValid) return;
+
+    const newFood = await MyFoodsStorage.add({
+      name: name.trim(),
+      brand: brand.trim() || undefined,
+      servingLabel: servingSize.trim(),
+      gramsPerServing: gramsPerServing ? parseFloat(gramsPerServing) : undefined,
+      calories: parseInt(calories) || 0,
+      protein: parseFloat(protein) || 0,
+      carbs: parseFloat(carbs) || 0,
+      fat: parseFloat(fat) || 0,
+      source: "custom",
+    });
+
+    await FoodStorage.addFoodLog({
+      foodId: newFood.id,
+      foodName: name.trim(),
+      foodSource: "custom",
+      quantity: 1,
+      unit: "serving",
+      mealType: passedMealType,
+      calories: parseInt(calories) || 0,
+      protein: parseFloat(protein) || 0,
+      carbs: parseFloat(carbs) || 0,
+      fat: parseFloat(fat) || 0,
+      date: passedDate,
+      time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+    });
+
+    if (Platform.OS !== "web") {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    }
+
     navigation.goBack();
   };
 
@@ -175,7 +328,10 @@ export default function ScanLabelScreen() {
       return (
         <View style={[styles.container, { backgroundColor: theme.background }]}>
           <View style={[styles.centerContent, { paddingTop: headerHeight }]}>
-            <AppText type="body">Loading camera...</AppText>
+            <ActivityIndicator size="large" color={theme.primary} />
+            <AppText type="body" style={{ marginTop: Spacing.md }}>
+              Loading camera...
+            </AppText>
           </View>
         </View>
       );
@@ -217,7 +373,7 @@ export default function ScanLabelScreen() {
             )}
             <AppButton
               variant="secondary"
-              onPress={() => setMode("manual")}
+              onPress={() => setMode("review")}
               style={styles.manualButton}
             >
               Enter Manually Instead
@@ -228,72 +384,82 @@ export default function ScanLabelScreen() {
     }
 
     return (
-      <View style={[styles.container, { backgroundColor: theme.background }]}>
-        <View style={[styles.cameraContainer, { paddingTop: headerHeight }]}>
-          <CameraView
-            ref={cameraRef}
-            style={styles.camera}
-            facing="back"
-          >
-            <View style={styles.cameraOverlay}>
-              <View style={styles.scanFrame} />
+      <View style={[styles.container, { backgroundColor: "#000" }]}>
+        <CameraView ref={cameraRef} style={styles.camera} facing="back">
+          <View style={[styles.cameraOverlay, { paddingTop: headerHeight }]}>
+            <View style={styles.topMask} />
+
+            <View style={styles.middleRow}>
+              <View style={styles.sideMask} />
+              <View style={styles.frameContainer}>
+                <View style={[styles.corner, styles.cornerTL]} />
+                <View style={[styles.corner, styles.cornerTR]} />
+                <View style={[styles.corner, styles.cornerBL]} />
+                <View style={[styles.corner, styles.cornerBR]} />
+              </View>
+              <View style={styles.sideMask} />
+            </View>
+
+            <View style={styles.bottomMask}>
               <AppText type="body" style={styles.scanHint}>
                 Position the nutrition label within the frame
               </AppText>
-            </View>
-          </CameraView>
-
-          <View
-            style={[
-              styles.cameraControls,
-              { paddingBottom: insets.bottom + Spacing.lg },
-            ]}
-          >
-            <Pressable
-              onPress={handlePickFromGallery}
-              style={[styles.galleryButton, { backgroundColor: theme.card }]}
-              disabled={scanning}
-            >
-              <Feather name="image" size={24} color={theme.text} />
-            </Pressable>
-
-            <Pressable
-              onPress={handleTakePhoto}
-              style={[
-                styles.captureButton,
-                { borderColor: theme.primary },
-                scanning && styles.captureButtonDisabled,
-              ]}
-              disabled={scanning}
-            >
-              <View
-                style={[
-                  styles.captureButtonInner,
-                  { backgroundColor: theme.primary },
-                ]}
-              />
-            </Pressable>
-
-            <Pressable
-              onPress={() => setMode("manual")}
-              style={[styles.manualEntryButton, { backgroundColor: theme.card }]}
-            >
-              <Feather name="edit-3" size={24} color={theme.text} />
-            </Pressable>
-          </View>
-
-          {scanning ? (
-            <View style={[styles.scanningOverlay, { backgroundColor: theme.background + "E6" }]}>
-              <AppText type="sectionTitle">Scanning...</AppText>
-              <AppText type="body" color="secondary" style={styles.scanningText}>
-                Reading nutrition information
+              <AppText type="caption" style={styles.scanTip}>
+                Fill the frame. Keep label flat. Good lighting.
               </AppText>
             </View>
-          ) : null}
+          </View>
+        </CameraView>
+
+        <View
+          style={[
+            styles.cameraControls,
+            { paddingBottom: insets.bottom + Spacing.lg, backgroundColor: "#000" },
+          ]}
+        >
+          <Pressable
+            onPress={handlePickFromGallery}
+            style={[styles.sideButton, { backgroundColor: "rgba(255,255,255,0.15)" }]}
+            disabled={scanning}
+          >
+            <Feather name="image" size={24} color="#fff" />
+          </Pressable>
+
+          <Pressable
+            onPress={handleTakePhoto}
+            style={[
+              styles.captureButton,
+              { borderColor: theme.primary },
+              scanning && styles.captureButtonDisabled,
+            ]}
+            disabled={scanning}
+          >
+            <View
+              style={[styles.captureButtonInner, { backgroundColor: theme.primary }]}
+            />
+          </Pressable>
+
+          <Pressable
+            onPress={() => setMode("review")}
+            style={[styles.sideButton, { backgroundColor: "rgba(255,255,255,0.15)" }]}
+          >
+            <Feather name="edit-3" size={24} color="#fff" />
+          </Pressable>
         </View>
+
+        {scanning ? (
+          <View style={styles.scanningOverlay}>
+            <ActivityIndicator size="large" color="#fff" />
+            <AppText type="sectionTitle" style={styles.scanningTitle}>
+              Reading label...
+            </AppText>
+          </View>
+        ) : null}
       </View>
     );
   }
+
+  const isFieldMissing = (field: string) => missingFields.includes(field);
 
   return (
     <View style={[styles.container, { backgroundColor: theme.background }]}>
@@ -307,10 +473,10 @@ export default function ScanLabelScreen() {
         <View style={styles.headerRow}>
           <View style={styles.titleContainer}>
             <AppText type="titleLarge" style={styles.title}>
-              Add from Label
+              Review Label
             </AppText>
             <AppText type="body" color="secondary">
-              Enter nutrition information manually
+              Verify and edit the scanned values
             </AppText>
           </View>
           <Pressable
@@ -334,7 +500,7 @@ export default function ScanLabelScreen() {
           <AppText type="sectionTitle" style={styles.sectionTitle}>
             Food Details
           </AppText>
-          
+
           <AppInput
             label="Food Name *"
             placeholder="e.g., Greek Yogurt"
@@ -375,7 +541,7 @@ export default function ScanLabelScreen() {
           </AppText>
 
           <AppInput
-            label="Calories *"
+            label={`Calories *${isFieldMissing("calories") ? " (missing)" : ""}`}
             placeholder="e.g., 100"
             value={calories}
             onChangeText={setCalories}
@@ -384,7 +550,7 @@ export default function ScanLabelScreen() {
           />
 
           <AppInput
-            label="Protein (g) *"
+            label={`Protein (g) *${isFieldMissing("protein") ? " (missing)" : ""}`}
             placeholder="e.g., 17"
             value={protein}
             onChangeText={setProtein}
@@ -393,7 +559,7 @@ export default function ScanLabelScreen() {
           />
 
           <AppInput
-            label="Carbs (g) *"
+            label={`Carbs (g) *${isFieldMissing("carbs") ? " (missing)" : ""}`}
             placeholder="e.g., 6"
             value={carbs}
             onChangeText={setCarbs}
@@ -402,7 +568,7 @@ export default function ScanLabelScreen() {
           />
 
           <AppInput
-            label="Fat (g) *"
+            label={`Fat (g) *${isFieldMissing("fat") ? " (missing)" : ""}`}
             placeholder="e.g., 0"
             value={fat}
             onChangeText={setFat}
@@ -422,11 +588,19 @@ export default function ScanLabelScreen() {
         ]}
       >
         <AppButton
-          onPress={handleSave}
+          onPress={handleSaveAndLogNow}
           disabled={!isValid}
-          style={styles.saveButton}
+          style={styles.primaryButton}
         >
-          Save Food
+          Save and Log Now
+        </AppButton>
+        <AppButton
+          variant="secondary"
+          onPress={handleSaveToMyFoods}
+          disabled={!isValid}
+          style={styles.secondaryButton}
+        >
+          Save to My Foods
         </AppButton>
       </View>
     </View>
@@ -459,30 +633,77 @@ const styles = StyleSheet.create({
     marginTop: Spacing.md,
     minWidth: 200,
   },
-  cameraContainer: {
-    flex: 1,
-  },
   camera: {
     flex: 1,
   },
   cameraOverlay: {
     flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "rgba(0,0,0,0.3)",
   },
-  scanFrame: {
-    width: screenWidth - Spacing.xl * 2,
-    height: 200,
-    borderWidth: 2,
+  topMask: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.6)",
+  },
+  middleRow: {
+    flexDirection: "row",
+    height: FRAME_HEIGHT,
+  },
+  sideMask: {
+    width: Spacing.xl,
+    backgroundColor: "rgba(0,0,0,0.6)",
+  },
+  frameContainer: {
+    width: FRAME_WIDTH,
+    height: FRAME_HEIGHT,
+    position: "relative",
+  },
+  corner: {
+    position: "absolute",
+    width: 24,
+    height: 24,
     borderColor: "#fff",
-    borderRadius: BorderRadius.md,
-    backgroundColor: "transparent",
+  },
+  cornerTL: {
+    top: 0,
+    left: 0,
+    borderTopWidth: 3,
+    borderLeftWidth: 3,
+    borderTopLeftRadius: 8,
+  },
+  cornerTR: {
+    top: 0,
+    right: 0,
+    borderTopWidth: 3,
+    borderRightWidth: 3,
+    borderTopRightRadius: 8,
+  },
+  cornerBL: {
+    bottom: 0,
+    left: 0,
+    borderBottomWidth: 3,
+    borderLeftWidth: 3,
+    borderBottomLeftRadius: 8,
+  },
+  cornerBR: {
+    bottom: 0,
+    right: 0,
+    borderBottomWidth: 3,
+    borderRightWidth: 3,
+    borderBottomRightRadius: 8,
+  },
+  bottomMask: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.6)",
+    alignItems: "center",
+    paddingTop: Spacing.lg,
   },
   scanHint: {
     color: "#fff",
-    marginTop: Spacing.lg,
     textAlign: "center",
+  },
+  scanTip: {
+    color: "rgba(255,255,255,0.7)",
+    textAlign: "center",
+    marginTop: Spacing.xs,
   },
   cameraControls: {
     flexDirection: "row",
@@ -491,7 +712,7 @@ const styles = StyleSheet.create({
     paddingTop: Spacing.lg,
     paddingHorizontal: Spacing.xl,
   },
-  galleryButton: {
+  sideButton: {
     width: 52,
     height: 52,
     borderRadius: 26,
@@ -514,27 +735,22 @@ const styles = StyleSheet.create({
     height: 60,
     borderRadius: 30,
   },
-  manualEntryButton: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
-    alignItems: "center",
-    justifyContent: "center",
-  },
   scanningOverlay: {
     ...StyleSheet.absoluteFillObject,
+    backgroundColor: "rgba(0,0,0,0.8)",
     alignItems: "center",
     justifyContent: "center",
   },
-  scanningText: {
-    marginTop: Spacing.sm,
+  scanningTitle: {
+    color: "#fff",
+    marginTop: Spacing.md,
   },
   scrollView: {
     flex: 1,
   },
   content: {
     paddingHorizontal: Spacing.screenPadding,
-    paddingBottom: 100,
+    paddingBottom: 180,
   },
   headerRow: {
     flexDirection: "row",
@@ -581,8 +797,12 @@ const styles = StyleSheet.create({
     right: 0,
     paddingHorizontal: Spacing.screenPadding,
     paddingTop: Spacing.md,
+    gap: Spacing.sm,
   },
-  saveButton: {
+  primaryButton: {
+    width: "100%",
+  },
+  secondaryButton: {
     width: "100%",
   },
 });
