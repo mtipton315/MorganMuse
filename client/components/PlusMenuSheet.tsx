@@ -99,7 +99,10 @@ export function PlusMenuSheet({ visible, onClose }: PlusMenuSheetProps) {
 
   const handleScanLabel = () => {
     onClose();
-    navigation.navigate("ScanLabel");
+    navigation.navigate("ScanLabel", {
+      mealType: getDefaultMealType(),
+      date: getDateString(),
+    });
   };
 
   const handleVoiceLog = () => {
