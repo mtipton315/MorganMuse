@@ -37,7 +37,11 @@ Modal screens for: Terms acceptance, Onboarding flow, Food Search, Log Food, Add
 
 **Food Logging Flow**: All "Add Food" entry points (Plus menu, Dashboard quick action, Diary meal sections) navigate to FoodSearchScreen first. User searches or selects from recent/core foods, then proceeds to LogFoodScreen with the selected food. After saving, navigation resets to Diary tab.
 
-**DiaryContext**: Shared state for selected date across food logging screens with context-aware meal type defaults (breakfast before 11am, lunch before 3pm, dinner before 8pm, snack after)
+**DateContext**: Global state for selected date across all main screens (Dashboard, Diary, Move). Provides selectedDate (Date object), selectedDateStr (YYYY-MM-DD string), navigation methods (goPrevDay, goNextDay, setSelectedDate), and utility methods (formatDateLabel, isToday, isFutureDate). Supports viewing and pre-logging data for any past or future date.
+
+**DateNavigator**: Shared component with left/right arrow buttons and center date label. Shows "Today", "Yesterday", "Tomorrow", or formatted date (e.g., "Mon, Feb 2"). Tapping the date label opens a cross-platform date picker (iOS spinner, Android default, web input). Used on Dashboard, Diary, and Move screens.
+
+**Meal Type Defaults**: Context-aware meal type selection - breakfast before 11am, lunch before 3pm, dinner before 8pm, snack after.
 
 ### Settings Sub-Screens
 
