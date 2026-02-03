@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from "react";
+import React, { useState, useCallback, useMemo } from "react";
 import {
   StyleSheet,
   View,
@@ -26,30 +26,28 @@ import { useTheme } from "@/hooks/useTheme";
 import { WorkoutStorage, Workout } from "@/lib/storage";
 import { Spacing, BorderRadius } from "@/constants/theme";
 import { RootStackParamList } from "@/navigation/RootStackNavigator";
+import { CATEGORY_LABELS } from "@/constants/exercises";
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
-const workoutIcons: Record<string, keyof typeof Feather.glyphMap> = {
-  walking: "navigation",
-  running: "zap",
+const categoryIcons: Record<string, keyof typeof Feather.glyphMap> = {
+  cardio: "heart",
   strength: "target",
-  yoga: "sun",
-  cycling: "repeat",
-  other: "activity",
-};
-
-const workoutLabels: Record<string, string> = {
-  walking: "Walking",
-  running: "Running",
-  strength: "Strength",
-  yoga: "Yoga",
-  cycling: "Cycling",
-  other: "Other",
+  studio: "users",
+  outdoor: "sun",
+  sport: "activity",
+  recovery: "moon",
 };
 
 interface WorkoutSection {
   title: string;
   data: Workout[];
+}
+
+interface TodaySummary {
+  minutes: number;
+  calories: number;
+  workouts: number;
 }
 
 export default function MoveScreen() {
@@ -67,6 +65,17 @@ export default function MoveScreen() {
   const [editDuration, setEditDuration] = useState("");
   const [editCalories, setEditCalories] = useState("");
   const [saving, setSaving] = useState(false);
+
+  const todayStr = new Date().toISOString().split("T")[0];
+
+  const todaySummary = useMemo<TodaySummary>(() => {
+    const todayWorkouts = workouts.filter((w) => w.date === todayStr);
+    return {
+      minutes: todayWorkouts.reduce((sum, w) => sum + (w.duration || 0), 0),
+      calories: todayWorkouts.reduce((sum, w) => sum + (w.caloriesBurned || 0), 0),
+      workouts: todayWorkouts.length,
+    };
+  }, [workouts, todayStr]);
 
   const loadData = async () => {
     try {
@@ -192,6 +201,26 @@ export default function MoveScreen() {
     navigation.navigate("AddWorkout", { copyFrom: workout });
   };
 
+  const getWorkoutIcon = (workout: Workout): keyof typeof Feather.glyphMap => {
+    if (workout.category) {
+      return categoryIcons[workout.category] || "activity";
+    }
+    return "activity";
+  };
+
+  const getIntensityLabel = (intensity: string) => {
+    switch (intensity) {
+      case "light":
+        return "Light";
+      case "moderate":
+        return "Medium";
+      case "hard":
+        return "Hard";
+      default:
+        return intensity;
+    }
+  };
+
   const renderWorkout = ({ item }: { item: Workout }) => (
     <AppCard style={styles.workoutCard} onPress={() => handleWorkoutPress(item)}>
       <View style={styles.workoutHeader}>
@@ -202,17 +231,19 @@ export default function MoveScreen() {
           ]}
         >
           <Feather
-            name={workoutIcons[item.type] || "activity"}
+            name={getWorkoutIcon(item)}
             size={20}
             color={theme.primary}
           />
         </View>
         <View style={styles.workoutInfo}>
           <AppText type="bodyMedium">
-            {item.name || workoutLabels[item.type] || "Workout"}
+            {item.exerciseName || item.name || "Workout"}
           </AppText>
           <AppText type="caption" color="secondary">
-            {item.duration > 0 ? `${item.duration} min - ` : ""}{item.intensity}
+            {item.duration > 0 ? `${item.duration} min` : ""}
+            {item.duration > 0 && item.intensity ? " - " : ""}
+            {item.intensity ? getIntensityLabel(item.intensity) : ""}
           </AppText>
         </View>
         <View style={styles.workoutCalories}>
@@ -254,6 +285,36 @@ export default function MoveScreen() {
 
   const sections = groupWorkoutsByDate();
 
+  const SummaryCards = () => (
+    <View style={styles.summaryContainer}>
+      <View style={styles.summaryRow}>
+        <AppCard style={styles.summaryCard}>
+          <View style={[styles.summaryIcon, { backgroundColor: theme.primary + "15" }]}>
+            <Feather name="clock" size={18} color={theme.primary} />
+          </View>
+          <AppText type="titleLarge">{todaySummary.minutes}</AppText>
+          <AppText type="caption" color="secondary">min moved</AppText>
+        </AppCard>
+
+        <AppCard style={styles.summaryCard}>
+          <View style={[styles.summaryIcon, { backgroundColor: theme.primary + "15" }]}>
+            <Feather name="zap" size={18} color={theme.primary} />
+          </View>
+          <AppText type="titleLarge">{todaySummary.calories}</AppText>
+          <AppText type="caption" color="secondary">cal burned</AppText>
+        </AppCard>
+
+        <AppCard style={styles.summaryCard}>
+          <View style={[styles.summaryIcon, { backgroundColor: theme.primary + "15" }]}>
+            <Feather name="activity" size={18} color={theme.primary} />
+          </View>
+          <AppText type="titleLarge">{todaySummary.workouts}</AppText>
+          <AppText type="caption" color="secondary">workouts</AppText>
+        </AppCard>
+      </View>
+    </View>
+  );
+
   return (
     <View style={[styles.container, { backgroundColor: theme.background }]}>
       <View
@@ -262,12 +323,14 @@ export default function MoveScreen() {
           { paddingTop: headerHeight + Spacing.md },
         ]}
       >
+        <AppText type="titleLarge" style={styles.headerTitle}>Move</AppText>
+        <SummaryCards />
         <AppButton
           icon="plus"
           onPress={() => navigation.navigate("AddWorkout")}
           style={styles.addButton}
         >
-          Add Workout
+          Log Workout
         </AppButton>
       </View>
 
@@ -277,7 +340,7 @@ export default function MoveScreen() {
             icon="activity"
             title="No workouts logged"
             message="Start tracking your workouts to see your fitness journey"
-            actionLabel="Add Workout"
+            actionLabel="Log Workout"
             onAction={() => navigation.navigate("AddWorkout")}
           />
         </View>
@@ -315,7 +378,7 @@ export default function MoveScreen() {
         >
           <View style={[styles.actionSheet, { backgroundColor: theme.card }]}>
             <AppText type="sectionTitle" style={styles.actionTitle}>
-              {selectedWorkout?.name || (selectedWorkout ? workoutLabels[selectedWorkout.type] : "Workout")}
+              {selectedWorkout?.exerciseName || selectedWorkout?.name || "Workout"}
             </AppText>
             <Pressable
               style={[styles.actionItem, { borderBottomColor: theme.divider }]}
@@ -413,6 +476,30 @@ const styles = StyleSheet.create({
   header: {
     paddingHorizontal: Spacing.screenPadding,
     paddingBottom: Spacing.md,
+  },
+  headerTitle: {
+    marginBottom: Spacing.md,
+  },
+  summaryContainer: {
+    marginBottom: Spacing.md,
+  },
+  summaryRow: {
+    flexDirection: "row",
+    gap: Spacing.sm,
+  },
+  summaryCard: {
+    flex: 1,
+    alignItems: "center",
+    paddingVertical: Spacing.md,
+    paddingHorizontal: Spacing.sm,
+  },
+  summaryIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: Spacing.xs,
   },
   addButton: {
     alignSelf: "flex-start",

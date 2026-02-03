@@ -1,10 +1,10 @@
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import {
   StyleSheet,
   View,
   Pressable,
   Platform,
-  ScrollView,
+  Switch,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHeaderHeight } from "@react-navigation/elements";
@@ -20,44 +20,32 @@ import { AppInput } from "@/components/AppInput";
 import { SegmentedControl } from "@/components/SegmentedControl";
 import { DatePicker } from "@/components/DatePicker";
 import { KeyboardAwareScrollViewCompat } from "@/components/KeyboardAwareScrollViewCompat";
+import { ExercisePicker } from "@/components/ExercisePicker";
 import { useTheme } from "@/hooks/useTheme";
 import { useApp } from "@/contexts/AppContext";
-import { WorkoutStorage, WorkoutExercise, Workout } from "@/lib/storage";
+import { WorkoutStorage, Workout } from "@/lib/storage";
 import { Spacing, BorderRadius } from "@/constants/theme";
 import { RootStackParamList } from "@/navigation/RootStackNavigator";
+import {
+  ExerciseData,
+  EXERCISE_MET_DATA,
+  getMetValue,
+  calculateCalories,
+  lbsToKg,
+  DEFAULT_WEIGHT_LB,
+  Intensity,
+  CATEGORY_LABELS,
+} from "@/constants/exercises";
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 type AddWorkoutRouteProp = RouteProp<RootStackParamList, "AddWorkout">;
-type WorkoutType = "walking" | "running" | "strength" | "yoga" | "cycling" | "other";
-type Intensity = "light" | "moderate" | "hard";
 
-interface ExerciseEntry {
-  id: string;
-  name: string;
-  reps: string;
-  weight: string;
+function mapIntensityToOld(intensity: Intensity): "light" | "moderate" | "hard" {
+  return intensity === "medium" ? "moderate" : intensity;
 }
 
-const workoutTypes: { type: WorkoutType; label: string; icon: keyof typeof Feather.glyphMap }[] = [
-  { type: "walking", label: "Walking", icon: "navigation" },
-  { type: "running", label: "Running", icon: "zap" },
-  { type: "strength", label: "Strength", icon: "target" },
-  { type: "yoga", label: "Yoga", icon: "sun" },
-  { type: "cycling", label: "Cycling", icon: "repeat" },
-  { type: "other", label: "Other", icon: "activity" },
-];
-
-const MET_VALUES: Record<WorkoutType, Record<Intensity, number>> = {
-  walking: { light: 2.5, moderate: 3.5, hard: 5.0 },
-  running: { light: 6.0, moderate: 9.0, hard: 12.0 },
-  strength: { light: 3.5, moderate: 5.0, hard: 6.0 },
-  yoga: { light: 2.5, moderate: 3.0, hard: 4.0 },
-  cycling: { light: 4.0, moderate: 6.0, hard: 10.0 },
-  other: { light: 3.0, moderate: 5.0, hard: 7.0 },
-};
-
-function generateId(): string {
-  return Date.now().toString(36) + Math.random().toString(36).substr(2);
+function mapOldIntensityToNew(intensity: "light" | "moderate" | "hard"): Intensity {
+  return intensity === "moderate" ? "medium" : intensity;
 }
 
 export default function AddWorkoutScreen() {
@@ -70,100 +58,76 @@ export default function AddWorkoutScreen() {
 
   const copyFromWorkout = route.params?.copyFrom as Workout | undefined;
 
-  const [workoutName, setWorkoutName] = useState(copyFromWorkout?.name || "");
-  const [workoutType, setWorkoutType] = useState<WorkoutType>(copyFromWorkout?.type || "strength");
-  const [duration, setDuration] = useState(copyFromWorkout?.duration?.toString() || "");
-  const [intensity, setIntensity] = useState<Intensity>(copyFromWorkout?.intensity || "moderate");
-  const [customCalories, setCustomCalories] = useState("");
-  const [workoutDate, setWorkoutDate] = useState(new Date());
-  const [exercises, setExercises] = useState<ExerciseEntry[]>(
-    copyFromWorkout?.exercises?.map((e) => ({
-      id: generateId(),
-      name: e.name,
-      reps: e.reps.toString(),
-      weight: e.weight.toString(),
-    })) || []
+  const [showExercisePicker, setShowExercisePicker] = useState(false);
+  const [selectedExercise, setSelectedExercise] = useState<ExerciseData | null>(() => {
+    if (copyFromWorkout?.exerciseId) {
+      return EXERCISE_MET_DATA.find((e) => e.id === copyFromWorkout.exerciseId) || null;
+    }
+    return null;
+  });
+  const [duration, setDuration] = useState(copyFromWorkout?.duration?.toString() || "30");
+  const [intensity, setIntensity] = useState<Intensity>(
+    copyFromWorkout ? mapOldIntensityToNew(copyFromWorkout.intensity) : "medium"
   );
+  const [manualCaloriesEnabled, setManualCaloriesEnabled] = useState(false);
+  const [manualCalories, setManualCalories] = useState("");
+  const [workoutDate, setWorkoutDate] = useState(new Date());
+  const [notes, setNotes] = useState("");
   const [saving, setSaving] = useState(false);
 
-  const calculateCalories = () => {
+  const userWeightKg = useMemo(() => {
+    if (!profile?.weight) {
+      return lbsToKg(DEFAULT_WEIGHT_LB);
+    }
+    return profile.weightUnit === "kg" ? profile.weight : lbsToKg(profile.weight);
+  }, [profile?.weight, profile?.weightUnit]);
+
+  const hasUserWeight = !!profile?.weight;
+
+  const estimatedCalories = useMemo(() => {
+    if (!selectedExercise) return 0;
     const durationMin = parseInt(duration) || 0;
     if (durationMin === 0) return 0;
 
-    const weightKg = profile?.weightUnit === "kg"
-      ? profile.weight
-      : (profile?.weight || 70) * 0.453592;
+    const met = getMetValue(selectedExercise, intensity);
+    return calculateCalories(met, userWeightKg, durationMin);
+  }, [selectedExercise, duration, intensity, userWeightKg]);
 
-    const met = MET_VALUES[workoutType][intensity];
-    return Math.round((met * weightKg * durationMin) / 60);
-  };
+  const displayCalories = manualCaloriesEnabled && manualCalories
+    ? parseInt(manualCalories) || 0
+    : estimatedCalories;
 
-  const addExercise = () => {
+  const handleSelectExercise = (exercise: ExerciseData) => {
+    setSelectedExercise(exercise);
     if (Platform.OS !== "web") {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     }
-    setExercises([
-      ...exercises,
-      { id: generateId(), name: "", reps: "", weight: "" },
-    ]);
-  };
-
-  const duplicateExercise = (index: number) => {
-    if (Platform.OS !== "web") {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    }
-    const exercise = exercises[index];
-    const newExercise = {
-      ...exercise,
-      id: generateId(),
-    };
-    const newExercises = [...exercises];
-    newExercises.splice(index + 1, 0, newExercise);
-    setExercises(newExercises);
-  };
-
-  const updateExercise = (index: number, field: keyof ExerciseEntry, value: string) => {
-    const updated = [...exercises];
-    updated[index] = { ...updated[index], [field]: value };
-    setExercises(updated);
-  };
-
-  const removeExercise = (index: number) => {
-    if (Platform.OS !== "web") {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    }
-    setExercises(exercises.filter((_, i) => i !== index));
   };
 
   const handleSave = async () => {
-    if (saving) return;
+    if (!selectedExercise || saving) return;
     setSaving(true);
 
     try {
       const durationMin = parseInt(duration) || 0;
-      const calories = customCalories
-        ? parseInt(customCalories)
-        : calculateCalories();
-
-      const workoutExercises: WorkoutExercise[] = exercises
-        .filter((e) => e.name.trim())
-        .map((e) => ({
-          id: e.id,
-          name: e.name.trim(),
-          sets: 1,
-          reps: parseInt(e.reps) || 0,
-          weight: parseFloat(e.weight) || 0,
-          weightUnit: (profile?.weightUnit === "kg" ? "kg" : "lb") as "lb" | "kg",
-        }));
+      const met = getMetValue(selectedExercise, intensity);
+      const calories = manualCaloriesEnabled && manualCalories
+        ? parseInt(manualCalories)
+        : calculateCalories(met, userWeightKg, durationMin);
 
       await WorkoutStorage.add({
-        name: workoutName.trim() || undefined,
-        type: workoutType,
+        name: selectedExercise.name,
+        type: "other",
+        exerciseId: selectedExercise.id,
+        exerciseName: selectedExercise.name,
+        category: selectedExercise.category,
         duration: durationMin,
-        intensity,
+        intensity: mapIntensityToOld(intensity),
+        metUsed: met,
         caloriesBurned: calories,
+        manualCalories: manualCaloriesEnabled,
         date: workoutDate.toISOString().split("T")[0],
-        exercises: workoutExercises.length > 0 ? workoutExercises : undefined,
+        notes: notes.trim() || undefined,
       });
 
       if (Platform.OS !== "web") {
@@ -177,8 +141,7 @@ export default function AddWorkoutScreen() {
     }
   };
 
-  const estimatedCalories = calculateCalories();
-  const isValid = workoutType === "strength" ? exercises.some((e) => e.name.trim()) : parseInt(duration) > 0;
+  const isValid = selectedExercise && parseInt(duration) > 0;
 
   return (
     <View style={[styles.container, { backgroundColor: theme.background }]}>
@@ -193,18 +156,43 @@ export default function AddWorkoutScreen() {
         ]}
       >
         <AppText type="titleLarge" style={styles.title}>
-          {copyFromWorkout ? "Copy Workout" : "Add Workout"}
+          {copyFromWorkout ? "Copy Workout" : "Log Workout"}
         </AppText>
 
-        <AppCard style={styles.card}>
-          <AppInput
-            label="Workout Name (Optional)"
-            placeholder="e.g., Leg Day, Morning Cardio"
-            value={workoutName}
-            onChangeText={setWorkoutName}
-            containerStyle={styles.inputContainer}
-          />
+        {!hasUserWeight ? (
+          <AppCard style={[styles.banner, { backgroundColor: theme.primary + "15" }]}>
+            <Feather name="alert-circle" size={18} color={theme.primary} />
+            <AppText type="caption" style={styles.bannerText}>
+              Add your weight in Settings for more accurate calorie estimates. Using default 160 lb.
+            </AppText>
+          </AppCard>
+        ) : null}
 
+        <AppCard style={styles.card}>
+          <AppText type="sectionTitle" style={styles.sectionTitle}>
+            Exercise
+          </AppText>
+          <Pressable
+            style={[styles.exerciseSelector, { borderColor: theme.divider }]}
+            onPress={() => setShowExercisePicker(true)}
+          >
+            {selectedExercise ? (
+              <View style={styles.selectedExercise}>
+                <AppText type="bodyMedium">{selectedExercise.name}</AppText>
+                <AppText type="caption" color="secondary">
+                  {CATEGORY_LABELS[selectedExercise.category]}
+                </AppText>
+              </View>
+            ) : (
+              <AppText type="body" color="secondary">
+                Tap to select an exercise
+              </AppText>
+            )}
+            <Feather name="chevron-right" size={20} color={theme.textSecondary} />
+          </Pressable>
+        </AppCard>
+
+        <AppCard style={styles.card}>
           <View style={styles.dateRow}>
             <AppText type="bodyMedium">Date</AppText>
             <DatePicker
@@ -215,177 +203,92 @@ export default function AddWorkoutScreen() {
           </View>
         </AppCard>
 
-        <AppCard style={styles.typeCard}>
-          <AppText type="sectionTitle" style={styles.sectionTitle}>
-            Type
-          </AppText>
-          <View style={styles.typeGrid}>
-            {workoutTypes.map((item) => (
-              <Pressable
-                key={item.type}
-                onPress={() => {
-                  setWorkoutType(item.type);
-                  if (Platform.OS !== "web") {
-                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                  }
-                }}
-                style={[
-                  styles.typeButton,
-                  {
-                    backgroundColor:
-                      workoutType === item.type
-                        ? theme.primary
-                        : theme.card,
-                    borderColor:
-                      workoutType === item.type
-                        ? theme.primary
-                        : theme.divider,
-                  },
-                ]}
-              >
-                <Feather
-                  name={item.icon}
-                  size={24}
-                  color={
-                    workoutType === item.type
-                      ? theme.buttonText
-                      : theme.textPrimary
-                  }
-                />
-                <AppText
-                  type="caption"
-                  style={{
-                    color:
-                      workoutType === item.type
-                        ? theme.buttonText
-                        : theme.textPrimary,
-                    marginTop: Spacing.xs,
-                  }}
-                >
-                  {item.label}
-                </AppText>
-              </Pressable>
-            ))}
-          </View>
-        </AppCard>
-
-        {workoutType === "strength" ? (
-          <AppCard style={styles.exercisesCard}>
-            <View style={styles.exercisesHeader}>
-              <AppText type="sectionTitle">Exercises</AppText>
-              <Pressable onPress={addExercise} style={[styles.addExerciseBtn, { backgroundColor: theme.primary + "15" }]}>
-                <Feather name="plus" size={18} color={theme.primary} />
-                <AppText type="bodyMedium" style={{ color: theme.primary, marginLeft: Spacing.xs }}>
-                  Add
-                </AppText>
-              </Pressable>
-            </View>
-
-            {exercises.length === 0 ? (
-              <View style={styles.emptyExercises}>
-                <AppText type="body" color="secondary">
-                  Tap "Add" to log your exercises
-                </AppText>
-              </View>
-            ) : (
-              exercises.map((exercise, index) => (
-                <View
-                  key={exercise.id}
-                  style={[
-                    styles.exerciseRow,
-                    { borderBottomColor: theme.divider },
-                  ]}
-                >
-                  <View style={styles.exerciseInputs}>
-                    <AppInput
-                      placeholder="Exercise name"
-                      value={exercise.name}
-                      onChangeText={(v) => updateExercise(index, "name", v)}
-                      containerStyle={styles.exerciseNameInput}
-                    />
-                    <View style={styles.exerciseNumbers}>
-                      <AppInput
-                        placeholder="Reps"
-                        value={exercise.reps}
-                        onChangeText={(v) => updateExercise(index, "reps", v)}
-                        keyboardType="number-pad"
-                        containerStyle={styles.exerciseNumInput}
-                      />
-                      <AppInput
-                        placeholder={`Weight (${profile?.weightUnit || "lb"})`}
-                        value={exercise.weight}
-                        onChangeText={(v) => updateExercise(index, "weight", v)}
-                        keyboardType="decimal-pad"
-                        containerStyle={styles.exerciseNumInput}
-                      />
-                    </View>
-                  </View>
-                  <View style={styles.exerciseActions}>
-                    <Pressable
-                      onPress={() => duplicateExercise(index)}
-                      style={[styles.exerciseActionBtn, { backgroundColor: theme.primary + "15" }]}
-                    >
-                      <Feather name="copy" size={16} color={theme.primary} />
-                    </Pressable>
-                    <Pressable
-                      onPress={() => removeExercise(index)}
-                      style={[styles.exerciseActionBtn, { backgroundColor: "#E53E3E15" }]}
-                    >
-                      <Feather name="trash-2" size={16} color="#E53E3E" />
-                    </Pressable>
-                  </View>
-                </View>
-              ))
-            )}
-          </AppCard>
-        ) : null}
-
-        <AppCard style={styles.detailsCard}>
-          <AppText type="sectionTitle" style={styles.sectionTitle}>
-            Details
-          </AppText>
-
+        <AppCard style={styles.card}>
           <AppInput
             label="Duration (minutes)"
-            placeholder="Enter duration"
+            placeholder="30"
             value={duration}
             onChangeText={setDuration}
             keyboardType="number-pad"
             containerStyle={styles.inputContainer}
           />
 
-          <AppText
-            type="caption"
-            color="secondary"
-            style={styles.intensityLabel}
-          >
+          <AppText type="caption" color="secondary" style={styles.intensityLabel}>
             Intensity
           </AppText>
           <SegmentedControl
             options={[
               { value: "light", label: "Light" },
-              { value: "moderate", label: "Moderate" },
+              { value: "medium", label: "Medium" },
               { value: "hard", label: "Hard" },
             ]}
             value={intensity}
             onChange={(value) => setIntensity(value as Intensity)}
           />
+        </AppCard>
 
-          {parseInt(duration) > 0 ? (
-            <View style={styles.caloriesSection}>
-              <AppText type="body" color="secondary">
-                Estimated Calories: {estimatedCalories} cal
-              </AppText>
-              <AppInput
-                label="Custom Calories (Optional)"
-                placeholder="Override estimate"
-                value={customCalories}
-                onChangeText={setCustomCalories}
-                keyboardType="number-pad"
-                containerStyle={styles.customCaloriesInput}
+        {selectedExercise && parseInt(duration) > 0 ? (
+          <AppCard style={styles.caloriesCard}>
+            <View style={styles.caloriesRow}>
+              <View>
+                <AppText type="caption" color="secondary">
+                  Estimated Calories
+                </AppText>
+                <AppText type="titleLarge" style={{ color: theme.primary }}>
+                  {manualCaloriesEnabled && manualCalories
+                    ? parseInt(manualCalories) || 0
+                    : estimatedCalories}{" "}
+                  <AppText type="body" color="secondary">cal</AppText>
+                </AppText>
+              </View>
+              <View
+                style={[
+                  styles.metBadge,
+                  { backgroundColor: theme.primary + "15" },
+                ]}
+              >
+                <AppText type="caption" style={{ color: theme.primary }}>
+                  MET {getMetValue(selectedExercise, intensity).toFixed(1)}
+                </AppText>
+              </View>
+            </View>
+
+            <View style={[styles.manualRow, { borderTopColor: theme.divider }]}>
+              <View style={styles.manualLabel}>
+                <AppText type="bodyMedium">Manual Override</AppText>
+                <AppText type="caption" color="secondary">
+                  Enter your own calorie value
+                </AppText>
+              </View>
+              <Switch
+                value={manualCaloriesEnabled}
+                onValueChange={setManualCaloriesEnabled}
+                trackColor={{ false: theme.divider, true: theme.primary + "60" }}
+                thumbColor={manualCaloriesEnabled ? theme.primary : theme.card}
               />
             </View>
-          ) : null}
+
+            {manualCaloriesEnabled ? (
+              <AppInput
+                placeholder="Enter calories"
+                value={manualCalories}
+                onChangeText={setManualCalories}
+                keyboardType="number-pad"
+                containerStyle={styles.manualInput}
+              />
+            ) : null}
+          </AppCard>
+        ) : null}
+
+        <AppCard style={styles.card}>
+          <AppInput
+            label="Notes (optional)"
+            placeholder="How did it feel?"
+            value={notes}
+            onChangeText={setNotes}
+            multiline
+            numberOfLines={3}
+          />
         </AppCard>
 
         <AppButton
@@ -396,6 +299,13 @@ export default function AddWorkoutScreen() {
           {saving ? "Saving..." : "Save Workout"}
         </AppButton>
       </KeyboardAwareScrollViewCompat>
+
+      <ExercisePicker
+        visible={showExercisePicker}
+        onClose={() => setShowExercisePicker(false)}
+        onSelect={handleSelectExercise}
+        selectedId={selectedExercise?.id}
+      />
     </View>
   );
 }
@@ -411,10 +321,35 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.screenPadding,
   },
   title: {
-    marginBottom: Spacing.xl,
+    marginBottom: Spacing.lg,
+  },
+  banner: {
+    flexDirection: "row",
+    alignItems: "center",
+    padding: Spacing.md,
+    marginBottom: Spacing.lg,
+  },
+  bannerText: {
+    flex: 1,
+    marginLeft: Spacing.sm,
   },
   card: {
     marginBottom: Spacing.lg,
+  },
+  sectionTitle: {
+    marginBottom: Spacing.md,
+  },
+  exerciseSelector: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingVertical: Spacing.md,
+    borderWidth: 1,
+    borderRadius: BorderRadius.md,
+    paddingHorizontal: Spacing.md,
+  },
+  selectedExercise: {
+    flex: 1,
   },
   inputContainer: {
     marginBottom: Spacing.md,
@@ -424,89 +359,35 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
   },
-  typeCard: {
+  intensityLabel: {
+    marginBottom: Spacing.sm,
+  },
+  caloriesCard: {
     marginBottom: Spacing.lg,
   },
-  sectionTitle: {
-    marginBottom: Spacing.md,
-  },
-  typeGrid: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: Spacing.sm,
-  },
-  typeButton: {
-    width: "30%",
-    aspectRatio: 1,
-    borderRadius: BorderRadius.md,
-    borderWidth: 1,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  exercisesCard: {
-    marginBottom: Spacing.lg,
-  },
-  exercisesHeader: {
+  caloriesRow: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: Spacing.md,
   },
-  addExerciseBtn: {
-    flexDirection: "row",
-    alignItems: "center",
+  metBadge: {
     paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.sm,
+    paddingVertical: Spacing.xs,
     borderRadius: BorderRadius.full,
   },
-  emptyExercises: {
-    paddingVertical: Spacing.xl,
-    alignItems: "center",
-  },
-  exerciseRow: {
-    paddingVertical: Spacing.md,
-    borderBottomWidth: 1,
-  },
-  exerciseInputs: {
-    marginBottom: Spacing.sm,
-  },
-  exerciseNameInput: {
-    marginBottom: Spacing.sm,
-  },
-  exerciseNumbers: {
+  manualRow: {
     flexDirection: "row",
-    gap: Spacing.sm,
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginTop: Spacing.md,
+    paddingTop: Spacing.md,
+    borderTopWidth: 1,
   },
-  exerciseNumInput: {
+  manualLabel: {
     flex: 1,
   },
-  exerciseActions: {
-    flexDirection: "row",
-    justifyContent: "flex-end",
-    gap: Spacing.sm,
-  },
-  exerciseActionBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  detailsCard: {
-    marginBottom: Spacing.lg,
-  },
-  intensityLabel: {
+  manualInput: {
     marginTop: Spacing.md,
-    marginBottom: Spacing.sm,
-  },
-  caloriesSection: {
-    marginTop: Spacing.lg,
-    paddingTop: Spacing.lg,
-    borderTopWidth: 1,
-    borderTopColor: "rgba(0,0,0,0.1)",
-  },
-  customCaloriesInput: {
-    marginTop: Spacing.sm,
   },
   saveButton: {
     marginBottom: Spacing.xl,
