@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { StyleSheet, View, Modal, Pressable, Platform } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
@@ -6,8 +6,11 @@ import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 
 import { AppText } from "@/components/AppText";
+import { AddWaterModal } from "@/components/AddWaterModal";
 import { useTheme } from "@/hooks/useTheme";
+import { useApp } from "@/contexts/AppContext";
 import { useDiary, getDefaultMealType } from "@/contexts/DiaryContext";
+import { WaterStorage } from "@/lib/storage";
 import { Spacing, BorderRadius } from "@/constants/theme";
 import { RootStackParamList } from "@/navigation/RootStackNavigator";
 
@@ -84,8 +87,10 @@ function SecondaryRow({ icon, label, onPress }: SecondaryRowProps) {
 
 export function PlusMenuSheet({ visible, onClose }: PlusMenuSheetProps) {
   const { theme } = useTheme();
+  const { settings } = useApp();
   const { selectedDate } = useDiary();
   const navigation = useNavigation<NavigationProp>();
+  const [showWaterModal, setShowWaterModal] = useState(false);
 
   const getDateString = () => selectedDate.toISOString().split("T")[0];
 
@@ -129,7 +134,17 @@ export function PlusMenuSheet({ visible, onClose }: PlusMenuSheetProps) {
     navigation.navigate("Fasting");
   };
 
+  const handleLogWater = () => {
+    onClose();
+    setShowWaterModal(true);
+  };
+
+  const handleAddWater = async (amountOz: number) => {
+    await WaterStorage.add(amountOz, getDateString());
+  };
+
   return (
+    <>
     <Modal
       visible={visible}
       transparent
@@ -184,10 +199,24 @@ export function PlusMenuSheet({ visible, onClose }: PlusMenuSheetProps) {
               label="Start Fast"
               onPress={handleStartFast}
             />
+            {settings.waterTrackingEnabled ? (
+              <SecondaryRow
+                icon="droplet"
+                label="Log water"
+                onPress={handleLogWater}
+              />
+            ) : null}
           </View>
         </View>
       </Pressable>
     </Modal>
+
+    <AddWaterModal
+      visible={showWaterModal}
+      onClose={() => setShowWaterModal(false)}
+      onAdd={handleAddWater}
+    />
+  </>
   );
 }
 

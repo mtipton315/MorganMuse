@@ -22,9 +22,10 @@ import { MacroProgressRow } from "@/components/MacroProgressRow";
 import { QuickActionPill } from "@/components/QuickActionPill";
 import { IconButton } from "@/components/IconButton";
 import { EmptyState } from "@/components/EmptyState";
+import { AddWaterModal } from "@/components/AddWaterModal";
 import { useTheme } from "@/hooks/useTheme";
 import { useApp } from "@/contexts/AppContext";
-import { FoodStorage, FastStorage, CycleStorage, FoodLog } from "@/lib/storage";
+import { FoodStorage, FastStorage, CycleStorage, WaterStorage, FoodLog } from "@/lib/storage";
 import { Spacing, BorderRadius } from "@/constants/theme";
 import { RootStackParamList } from "@/navigation/RootStackNavigator";
 
@@ -57,30 +58,42 @@ export default function HomeScreen() {
   } | null>(null);
   const [selectedFood, setSelectedFood] = useState<FoodLog | null>(null);
   const [showActionModal, setShowActionModal] = useState(false);
+  const [waterTotal, setWaterTotal] = useState(0);
+  const [showWaterModal, setShowWaterModal] = useState(false);
 
   const loadData = async () => {
     try {
-      const [totals, recent, fast, cycle] = await Promise.all([
+      const today = new Date().toISOString().split("T")[0];
+      const [totals, recent, fast, cycle, water] = await Promise.all([
         FoodStorage.getTodayTotals(),
         FoodStorage.getRecentFoods(15),
         FastStorage.getActive(),
         settings.cycleTrackingEnabled
           ? CycleStorage.getCurrentCycleDay()
           : null,
+        settings.waterTrackingEnabled
+          ? WaterStorage.getTotalByDate(today)
+          : 0,
       ]);
       setTodayTotals(totals);
       setRecentFoods(recent);
       setActiveFast(fast);
       setCycleInfo(cycle);
+      setWaterTotal(water);
     } catch (error) {
       console.error("Error loading home data:", error);
     }
   };
 
+  const handleAddWater = async (amountOz: number) => {
+    await WaterStorage.add(amountOz);
+    setWaterTotal((prev) => prev + amountOz);
+  };
+
   useFocusEffect(
     useCallback(() => {
       loadData();
-    }, [settings.cycleTrackingEnabled])
+    }, [settings.cycleTrackingEnabled, settings.waterTrackingEnabled])
   );
 
   const onRefresh = async () => {
@@ -222,6 +235,49 @@ export default function HomeScreen() {
           color={theme.primary}
         />
       </AppCard>
+
+      {settings.waterTrackingEnabled ? (
+        <AppCard style={styles.waterCard}>
+          <View style={styles.waterRow}>
+            <View style={styles.waterInfo}>
+              <AppText type="caption" color="secondary">
+                Water today
+              </AppText>
+              <View style={styles.waterValueRow}>
+                <AppText type="h2">{waterTotal}</AppText>
+                <AppText type="body" color="secondary" style={styles.waterUnit}>
+                  oz
+                </AppText>
+                {settings.waterGoalOz ? (
+                  <AppText type="caption" color="secondary">
+                    {" / "}
+                    {settings.waterGoalOz} oz
+                  </AppText>
+                ) : null}
+              </View>
+              {settings.waterGoalOz ? (
+                <View style={[styles.waterProgress, { backgroundColor: theme.divider }]}>
+                  <View
+                    style={[
+                      styles.waterProgressFill,
+                      {
+                        backgroundColor: theme.primary,
+                        width: `${Math.min((waterTotal / settings.waterGoalOz) * 100, 100)}%`,
+                      },
+                    ]}
+                  />
+                </View>
+              ) : null}
+            </View>
+            <Pressable
+              onPress={() => setShowWaterModal(true)}
+              style={[styles.waterAddButton, { backgroundColor: theme.primary + "15" }]}
+            >
+              <Feather name="plus-circle" size={24} color={theme.primary} />
+            </Pressable>
+          </View>
+        </AppCard>
+      ) : null}
 
       {activeFast ? (
         <AppCard
@@ -394,6 +450,12 @@ export default function HomeScreen() {
           </View>
         </Pressable>
       </Modal>
+
+      <AddWaterModal
+        visible={showWaterModal}
+        onClose={() => setShowWaterModal(false)}
+        onAdd={handleAddWater}
+      />
     </ScrollView>
   );
 }
@@ -488,6 +550,43 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
   },
   actionText: {
+    marginLeft: Spacing.md,
+  },
+  waterCard: {
+    marginBottom: Spacing.lg,
+  },
+  waterRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  waterInfo: {
+    flex: 1,
+  },
+  waterValueRow: {
+    flexDirection: "row",
+    alignItems: "baseline",
+    marginTop: Spacing.xs,
+  },
+  waterUnit: {
+    marginLeft: Spacing.xs,
+  },
+  waterProgress: {
+    height: 4,
+    borderRadius: 2,
+    marginTop: Spacing.sm,
+    overflow: "hidden",
+  },
+  waterProgressFill: {
+    height: "100%",
+    borderRadius: 2,
+  },
+  waterAddButton: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    alignItems: "center",
+    justifyContent: "center",
     marginLeft: Spacing.md,
   },
 });
