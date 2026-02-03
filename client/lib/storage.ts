@@ -949,6 +949,22 @@ export const WaterStorage = {
     const filtered = all.filter((log) => log.date !== date);
     await AsyncStorage.setItem(STORAGE_KEYS.WATER_LOGS, JSON.stringify(filtered));
   },
+
+  async setTotal(newTotal: number, date?: string): Promise<void> {
+    const targetDate = date || new Date().toISOString().split("T")[0];
+    const all = await this.getAll();
+    const filtered = all.filter((log) => log.date !== targetDate);
+    if (newTotal > 0) {
+      const log: WaterLog = {
+        id: `water_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`,
+        date: targetDate,
+        amountOz: newTotal,
+        createdAt: new Date().toISOString(),
+      };
+      filtered.push(log);
+    }
+    await AsyncStorage.setItem(STORAGE_KEYS.WATER_LOGS, JSON.stringify(filtered));
+  },
 };
 
 export const clearAllData = async (): Promise<void> => {

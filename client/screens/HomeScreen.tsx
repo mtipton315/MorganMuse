@@ -23,6 +23,7 @@ import { QuickActionPill } from "@/components/QuickActionPill";
 import { IconButton } from "@/components/IconButton";
 import { EmptyState } from "@/components/EmptyState";
 import { AddWaterModal } from "@/components/AddWaterModal";
+import { EditWaterModal } from "@/components/EditWaterModal";
 import { useTheme } from "@/hooks/useTheme";
 import { useApp } from "@/contexts/AppContext";
 import { FoodStorage, FastStorage, CycleStorage, WaterStorage, FoodLog } from "@/lib/storage";
@@ -60,6 +61,7 @@ export default function HomeScreen() {
   const [showActionModal, setShowActionModal] = useState(false);
   const [waterTotal, setWaterTotal] = useState(0);
   const [showWaterModal, setShowWaterModal] = useState(false);
+  const [showEditWaterModal, setShowEditWaterModal] = useState(false);
 
   const loadData = async () => {
     try {
@@ -88,6 +90,11 @@ export default function HomeScreen() {
   const handleAddWater = async (amountOz: number) => {
     await WaterStorage.add(amountOz);
     setWaterTotal((prev) => prev + amountOz);
+  };
+
+  const handleEditWater = async (newTotal: number) => {
+    await WaterStorage.setTotal(newTotal);
+    setWaterTotal(newTotal);
   };
 
   useFocusEffect(
@@ -239,7 +246,10 @@ export default function HomeScreen() {
       {settings.waterTrackingEnabled ? (
         <AppCard style={styles.waterCard}>
           <View style={styles.waterRow}>
-            <View style={styles.waterInfo}>
+            <Pressable
+              style={styles.waterInfo}
+              onPress={() => setShowEditWaterModal(true)}
+            >
               <AppText type="caption" color="secondary">
                 Water today
               </AppText>
@@ -268,7 +278,10 @@ export default function HomeScreen() {
                   />
                 </View>
               ) : null}
-            </View>
+              <AppText type="caption" color="link" style={styles.editHint}>
+                Tap to edit
+              </AppText>
+            </Pressable>
             <Pressable
               onPress={() => setShowWaterModal(true)}
               style={[styles.waterAddButton, { backgroundColor: theme.primary + "15" }]}
@@ -456,6 +469,13 @@ export default function HomeScreen() {
         onClose={() => setShowWaterModal(false)}
         onAdd={handleAddWater}
       />
+
+      <EditWaterModal
+        visible={showEditWaterModal}
+        currentTotal={waterTotal}
+        onClose={() => setShowEditWaterModal(false)}
+        onSave={handleEditWater}
+      />
     </ScrollView>
   );
 }
@@ -588,5 +608,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     marginLeft: Spacing.md,
+  },
+  editHint: {
+    marginTop: Spacing.xs,
   },
 });

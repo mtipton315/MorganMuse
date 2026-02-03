@@ -19,6 +19,7 @@ type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 interface PlusMenuSheetProps {
   visible: boolean;
   onClose: () => void;
+  onWaterAdded?: () => void;
 }
 
 interface GridActionProps {
@@ -85,7 +86,7 @@ function SecondaryRow({ icon, label, onPress }: SecondaryRowProps) {
   );
 }
 
-export function PlusMenuSheet({ visible, onClose }: PlusMenuSheetProps) {
+export function PlusMenuSheet({ visible, onClose, onWaterAdded }: PlusMenuSheetProps) {
   const { theme } = useTheme();
   const { settings } = useApp();
   const { selectedDate } = useDiary();
@@ -141,6 +142,7 @@ export function PlusMenuSheet({ visible, onClose }: PlusMenuSheetProps) {
 
   const handleAddWater = async (amountOz: number) => {
     await WaterStorage.add(amountOz, getDateString());
+    onWaterAdded?.();
   };
 
   return (

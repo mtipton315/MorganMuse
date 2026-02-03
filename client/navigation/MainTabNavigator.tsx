@@ -1,6 +1,7 @@
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import { View, StyleSheet, Platform } from "react-native";
-import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
+import { createBottomTabNavigator, BottomTabNavigationProp } from "@react-navigation/bottom-tabs";
+import { useNavigation } from "@react-navigation/native";
 import { Feather } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -26,6 +27,7 @@ const Tab = createBottomTabNavigator<MainTabParamList>();
 export default function MainTabNavigator() {
   const { theme, isDark } = useTheme();
   const insets = useSafeAreaInsets();
+  const navigation = useNavigation<BottomTabNavigationProp<MainTabParamList>>();
   const [showPlusMenu, setShowPlusMenu] = useState(false);
 
   const tabBarHeight = Spacing.tabBarHeight + insets.bottom;
@@ -130,6 +132,9 @@ export default function MainTabNavigator() {
       <PlusMenuSheet
         visible={showPlusMenu}
         onClose={() => setShowPlusMenu(false)}
+        onWaterAdded={() => {
+          navigation.navigate("DashboardTab" as any);
+        }}
       />
     </View>
   );
