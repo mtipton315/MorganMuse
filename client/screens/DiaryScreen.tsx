@@ -130,26 +130,21 @@ export default function DiaryScreen() {
   };
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.background }]}>
-      <View
-        style={[
-          styles.dateHeader,
-          {
-            paddingTop: headerHeight + Spacing.sm,
-            backgroundColor: theme.background,
-          },
-        ]}
-      >
+    <ScrollView
+      style={[styles.container, { backgroundColor: theme.background }]}
+      contentContainerStyle={[
+        styles.content,
+        {
+          paddingTop: headerHeight + Spacing.lg,
+          paddingBottom: tabBarHeight + 80,
+        },
+      ]}
+    >
+      <View style={styles.header}>
+        <AppText type="titleLarge">Diary</AppText>
         <DateNavigator />
       </View>
 
-      <ScrollView
-        style={styles.scrollView}
-        contentContainerStyle={[
-          styles.content,
-          { paddingBottom: tabBarHeight + 80 },
-        ]}
-      >
         <AppCard style={styles.summaryCard}>
           <AppText type="sectionTitle" style={styles.summaryTitle}>
             Calories Remaining
@@ -296,9 +291,7 @@ export default function DiaryScreen() {
             </AppCard>
           );
         })}
-      </ScrollView>
 
-      
       <Modal
         visible={showActionModal}
         transparent
@@ -355,13 +348,16 @@ export default function DiaryScreen() {
         onScanLabel={handleScanLabel}
         onCreateCustomFood={handleCreateCustomFood}
       />
-    </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+  },
+  header: {
+    marginBottom: Spacing.lg,
   },
   dateHeader: {
     flexDirection: "row",
@@ -386,7 +382,6 @@ const styles = StyleSheet.create({
   },
   content: {
     paddingHorizontal: Spacing.screenPadding,
-    paddingTop: Spacing.lg,
   },
   summaryCard: {
     marginBottom: Spacing.lg,
