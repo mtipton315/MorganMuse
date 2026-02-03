@@ -1,0 +1,159 @@
+IMPLEMENT MEALS FEATURE AND REMOVE COMING SOON ON DASHBOARD
+
+PROBLEM
+The Dashboard quick action “Add Meal” currently shows “Coming soon.” Replace it with a fully working Meals feature.
+
+GOAL
+Users can create a reusable Meal template (named meal with multiple foods and servings) and later log the entire meal quickly by searching the meal name in Log Food.
+
+DEFINITIONS
+- Meal Template: A saved collection of foods with quantities (example: “Greek Yogurt Bowl” = 12 oz Greek yogurt + 1 serving granola).
+- Logged Meal: An entry for a specific date and meal time (Breakfast Lunch Dinner Snack) that adds nutrition totals to that day.
+
+PART 1 DASHBOARD QUICK ACTION FIX
+1 Replace the Dashboard “Add Meal” coming soon behavior.
+2 Tapping “Add Meal” should open a new screen: Meals Library.
+3 Add a second quick action “Create Meal” if needed, but minimum requirement is Dashboard button opens Meals Library.
+
+PART 2 MEALS LIBRARY SCREEN
+Create a screen accessible from:
+- Dashboard quick action “Add Meal”
+- More tab under Nutrition Library as “Meals”
+
+Meals Library layout:
+- Top title: Meals
+- Search bar: “Search meals”
+- Primary button: “Create Meal”
+- List of saved meals with:
+  - Meal name
+  - Number of items
+  - Calories per meal (computed)
+  - Macros per meal (computed)
+  - Tap row to open Meal Detail
+
+Empty state:
+- “No meals yet”
+- “Create a meal to log in one tap.”
+
+Actions on each meal row (swipe or menu):
+- Rename meal
+- Duplicate meal
+- Delete meal (confirm)
+
+PART 3 CREATE MEAL FLOW
+Create Meal screen fields:
+- Meal Name (required)
+- Optional note field
+- Add Items section
+
+Add Items behavior:
+- Button: “Add Food”
+- When tapped, open the existing food search modal or food search screen.
+- Selecting a food adds it to the meal items list.
+- For each item in the meal, allow user to set:
+  - Quantity (decimal supported like 0.5)
+  - Unit (serving grams ounces) using existing unit logic
+- Show a running total at bottom:
+  - Calories Protein Carbs Fat totals for the whole meal
+
+Buttons:
+- Save Meal (primary)
+- Cancel
+
+Validation:
+- Meal name cannot be blank
+- Must contain at least one item
+
+PART 4 MEAL DETAIL SCREEN
+When user taps a meal in Meals Library, show:
+- Meal name
+- Totals (Calories Protein Carbs Fat)
+- List of meal items with their quantities and macros
+- Buttons:
+  - Log This Meal
+  - Edit Meal
+
+Log This Meal behavior:
+- Opens a small modal:
+  - Date (defaults to selectedDate in the app)
+  - Meal time selector: Breakfast Lunch Dinner Snack (required)
+  - Button: Log Meal
+- When logged:
+  - Create food log entries for each item OR create a grouped entry that expands into items
+  - Diary should show the items under the selected meal time
+  - Totals update immediately
+  - Return user to Diary screen for that date
+
+PART 5 LOG FOOD SEARCH INTEGRATION
+Modify Log Food search so it searches:
+1 User Foods
+2 USDA or API foods
+3 Core foods list
+4 Meals (meal templates)
+
+When search results show a Meal template:
+- Display a meal card with:
+  - Meal name
+  - Total calories and macros
+  - A label “Meal”
+- Tapping the meal card should immediately open a Meal Quick Log screen (not the single food screen):
+  - Choose date (default selectedDate)
+  - Choose meal time (Breakfast Lunch Dinner Snack)
+  - Optional servings multiplier (default 1, allow 0.5, 1, 1.5, 2)
+  - Show updated totals based on multiplier
+  - Button: Log Meal
+- After logging, dismiss the modal automatically and update Diary totals
+
+IMPORTANT UX REQUIREMENT
+When user taps a meal search result, the pop up must dismiss immediately and navigate to the correct logging screen. No more requiring the user to drag down to see what they selected.
+
+PART 6 DATA MODEL AND STORAGE
+Store all meal templates locally.
+
+Create tables:
+meal_templates:
+- id (uuid)
+- name (string)
+- notes (string optional)
+- createdAt
+- updatedAt
+
+meal_template_items:
+- id (uuid)
+- mealId (foreign key)
+- foodId (references existing foods table if available)
+- foodName (string fallback)
+- brand (optional)
+- quantity (number)
+- unit (string: serving grams ounces)
+- caloriesPerUnit (number)
+- proteinPerUnit (number)
+- carbsPerUnit (number)
+- fatPerUnit (number)
+
+Logged meals should integrate with existing daily food logs.
+Option A (preferred):
+- When logging a meal, create individual food log entries for each item and include a groupId to tie them together.
+Option B:
+- Create a meal_log table plus meal_log_items and render in Diary. Use whichever is easiest given existing diary structure.
+
+PART 7 EXPORT AND DELETE ALL DATA SUPPORT
+Ensure meals are included in:
+- Export Data output
+- Delete All Data clears meals and meal items too
+
+PART 8 POLISH
+- Remove all “Coming soon” references related to meals.
+- Ensure meal totals are accurate and update when editing items.
+- Ensure theme styling matches the app (pink, blue, neutral luxe) and respects safe area.
+
+ACCEPTANCE TESTS
+1 Dashboard Add Meal no longer says Coming soon and opens Meals Library
+2 Create a meal with multiple items and save it
+3 Search the meal name in Log Food and see it in results
+4 Tap meal result → popup dismisses and opens Meal Quick Log
+5 Log meal → items appear in Diary under selected meal time and totals update
+6 Export Data includes meals
+7 Delete All Data removes meals
+
+END

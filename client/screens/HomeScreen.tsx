@@ -150,7 +150,7 @@ export default function HomeScreen() {
         navigation.navigate("ScanLabel");
         break;
       case "addMeal":
-        navigation.navigate("LogMeal");
+        navigation.navigate("Meals");
         break;
       case "copyYesterday":
         handleCopyYesterday();

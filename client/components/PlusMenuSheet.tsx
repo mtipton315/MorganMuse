@@ -121,7 +121,7 @@ export function PlusMenuSheet({ visible, onClose, onWaterAdded }: PlusMenuSheetP
 
   const handleLogMeal = () => {
     onClose();
-    navigation.navigate("LogMeal");
+    navigation.navigate("Meals");
   };
 
   const handleCopyYesterday = () => {

@@ -20,7 +20,7 @@ import { AppInput } from "@/components/AppInput";
 import { AppCard } from "@/components/AppCard";
 import { Badge } from "@/components/Badge";
 import { useTheme } from "@/hooks/useTheme";
-import { FoodStorage } from "@/lib/storage";
+import { FoodStorage, MealsStorage, MealItemsStorage, Meal, MealItem } from "@/lib/storage";
 import { getApiUrl } from "@/lib/query-client";
 import { Spacing, BorderRadius } from "@/constants/theme";
 import { RootStackParamList } from "@/navigation/RootStackNavigator";
@@ -155,10 +155,39 @@ export default function FoodSearchScreen() {
 
   const [searchQuery, setSearchQuery] = useState("");
   const [recentFoods, setRecentFoods] = useState<FoodItem[]>([]);
+  const [meals, setMeals] = useState<Array<Meal & { totalCalories: number; totalProtein: number; totalCarbs: number; totalFat: number; itemCount: number }>>([]);
 
   React.useEffect(() => {
     loadRecentFoods();
+    loadMeals();
   }, []);
+
+  const loadMeals = async () => {
+    const allMeals = await MealsStorage.getAll();
+    const mealsWithTotals = await Promise.all(
+      allMeals.map(async (meal) => {
+        const items = await MealItemsStorage.getByMealId(meal.id);
+        const totals = items.reduce(
+          (acc, item) => ({
+            calories: acc.calories + item.caloriesSnapshot * item.quantity,
+            protein: acc.protein + item.proteinSnapshot * item.quantity,
+            carbs: acc.carbs + item.carbsSnapshot * item.quantity,
+            fat: acc.fat + item.fatSnapshot * item.quantity,
+          }),
+          { calories: 0, protein: 0, carbs: 0, fat: 0 }
+        );
+        return {
+          ...meal,
+          totalCalories: Math.round(totals.calories / meal.defaultServings),
+          totalProtein: Math.round(totals.protein / meal.defaultServings),
+          totalCarbs: Math.round(totals.carbs / meal.defaultServings),
+          totalFat: Math.round(totals.fat / meal.defaultServings),
+          itemCount: items.length,
+        };
+      })
+    );
+    setMeals(mealsWithTotals);
+  };
 
   const loadRecentFoods = async () => {
     const logs = await FoodStorage.getRecentFoods(10);
@@ -211,6 +240,15 @@ export default function FoodSearchScreen() {
     return CORE_FOODS;
   }, [searchQuery, recentFoods, usdaResults]);
 
+  const getFilteredMeals = useCallback(() => {
+    if (searchQuery.length >= 2) {
+      return meals.filter((meal) =>
+        meal.name.toLowerCase().includes(searchQuery.toLowerCase())
+      );
+    }
+    return meals;
+  }, [searchQuery, meals]);
+
   const handleSelectFood = (food: FoodItem) => {
     if (Platform.OS !== "web") {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -230,6 +268,13 @@ export default function FoodSearchScreen() {
       mealType,
       date: selectedDate,
     });
+  };
+
+  const handleSelectMeal = (meal: typeof meals[0]) => {
+    if (Platform.OS !== "web") {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    }
+    navigation.replace("MealDetail", { mealId: meal.id });
   };
 
   const renderFoodItem = ({ item }: { item: FoodItem }) => (
@@ -280,9 +325,55 @@ export default function FoodSearchScreen() {
   );
 
   const foods = getDisplayedFoods();
+  const filteredMeals = getFilteredMeals();
   const showRecentsHeader =
     !searchQuery && recentFoods.length > 0 && foods.length > 0;
   const showCoreHeader = !searchQuery && recentFoods.length > 0;
+
+  const renderMealsSection = () => {
+    if (filteredMeals.length === 0) return null;
+    return (
+      <View style={styles.mealsSection}>
+        {renderSectionHeader("Meals")}
+        {filteredMeals.map((meal) => (
+          <Pressable
+            key={meal.id}
+            onPress={() => handleSelectMeal(meal)}
+            style={({ pressed }) => [
+              styles.foodItem,
+              { backgroundColor: pressed ? theme.divider : theme.card },
+            ]}
+          >
+            <View style={styles.foodInfo}>
+              <View style={styles.foodHeader}>
+                <AppText type="bodyMedium" style={styles.foodName} numberOfLines={1}>
+                  {meal.name}
+                </AppText>
+                <View style={[styles.mealBadge, { backgroundColor: theme.primary + "20" }]}>
+                  <AppText type="caption" style={{ color: theme.primary, fontSize: 10 }}>
+                    Meal
+                  </AppText>
+                </View>
+              </View>
+              <View style={styles.foodMeta}>
+                <AppText type="caption" color="secondary">
+                  {meal.itemCount} item{meal.itemCount !== 1 ? "s" : ""} · P: {meal.totalProtein}g · C: {meal.totalCarbs}g · F: {meal.totalFat}g
+                </AppText>
+              </View>
+            </View>
+            <View style={styles.foodMacros}>
+              <AppText type="bodyMedium">{meal.totalCalories}</AppText>
+              <AppText type="caption" color="secondary">
+                cal
+              </AppText>
+            </View>
+            <Feather name="chevron-right" size={20} color={theme.textSecondary} />
+          </Pressable>
+        ))}
+        <View style={[styles.separator, { backgroundColor: theme.divider, marginVertical: Spacing.md }]} />
+      </View>
+    );
+  };
 
   return (
     <View style={[styles.container, { backgroundColor: theme.background }]}>
@@ -347,7 +438,10 @@ export default function FoodSearchScreen() {
             { paddingBottom: insets.bottom + Spacing.xl },
           ]}
           ListHeaderComponent={
-            showRecentsHeader ? renderSectionHeader("Recent") : null
+            <>
+              {renderMealsSection()}
+              {showRecentsHeader ? renderSectionHeader("Recent") : renderSectionHeader("Foods")}
+            </>
           }
           ListEmptyComponent={
             <View style={styles.emptyContainer}>
@@ -431,6 +525,8 @@ const styles = StyleSheet.create({
     marginRight: Spacing.md,
   },
   foodHeader: {
+    flexDirection: "row",
+    alignItems: "center",
     marginBottom: 2,
   },
   foodName: {
@@ -451,6 +547,15 @@ const styles = StyleSheet.create({
   separator: {
     height: 1,
     marginLeft: Spacing.md,
+  },
+  mealsSection: {
+    marginBottom: Spacing.sm,
+  },
+  mealBadge: {
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: 2,
+    borderRadius: BorderRadius.sm,
+    marginLeft: Spacing.sm,
   },
   loadingContainer: {
     flex: 1,
