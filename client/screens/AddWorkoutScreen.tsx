@@ -23,7 +23,7 @@ import { KeyboardAwareScrollViewCompat } from "@/components/KeyboardAwareScrollV
 import { ExercisePicker } from "@/components/ExercisePicker";
 import { useTheme } from "@/hooks/useTheme";
 import { useApp } from "@/contexts/AppContext";
-import { WorkoutStorage, Workout } from "@/lib/storage";
+import { WorkoutStorage, Workout, WorkoutExercise } from "@/lib/storage";
 import { Spacing, BorderRadius } from "@/constants/theme";
 import { RootStackParamList } from "@/navigation/RootStackNavigator";
 import {
@@ -74,6 +74,39 @@ export default function AddWorkoutScreen() {
   const [workoutDate, setWorkoutDate] = useState(new Date());
   const [notes, setNotes] = useState("");
   const [saving, setSaving] = useState(false);
+  const [exercises, setExercises] = useState<WorkoutExercise[]>(
+    copyFromWorkout?.exercises || []
+  );
+
+  const isStrengthWorkout = selectedExercise?.category === "strength";
+
+  const addExercise = () => {
+    const newExercise: WorkoutExercise = {
+      id: Date.now().toString(),
+      name: "",
+      sets: 3,
+      reps: 10,
+      weight: 0,
+      weightUnit: profile?.weightUnit === "kg" ? "kg" : "lb",
+    };
+    setExercises([...exercises, newExercise]);
+  };
+
+  const updateExercise = (id: string, updates: Partial<WorkoutExercise>) => {
+    setExercises(exercises.map((ex) => (ex.id === id ? { ...ex, ...updates } : ex)));
+  };
+
+  const removeExercise = (id: string) => {
+    setExercises(exercises.filter((ex) => ex.id !== id));
+  };
+
+  const duplicateExercise = (exercise: WorkoutExercise) => {
+    const duplicated: WorkoutExercise = {
+      ...exercise,
+      id: Date.now().toString(),
+    };
+    setExercises([...exercises, duplicated]);
+  };
 
   const userWeightKg = useMemo(() => {
     if (!profile?.weight) {
@@ -117,7 +150,7 @@ export default function AddWorkoutScreen() {
 
       await WorkoutStorage.add({
         name: selectedExercise.name,
-        type: "other",
+        type: selectedExercise.category === "strength" ? "strength" : "other",
         exerciseId: selectedExercise.id,
         exerciseName: selectedExercise.name,
         category: selectedExercise.category,
@@ -128,6 +161,7 @@ export default function AddWorkoutScreen() {
         manualCalories: manualCaloriesEnabled,
         date: workoutDate.toISOString().split("T")[0],
         notes: notes.trim() || undefined,
+        exercises: isStrengthWorkout && exercises.length > 0 ? exercises : undefined,
       });
 
       if (Platform.OS !== "web") {
@@ -160,7 +194,7 @@ export default function AddWorkoutScreen() {
         </AppText>
 
         {!hasUserWeight ? (
-          <AppCard style={[styles.banner, { backgroundColor: theme.primary + "15" }]}>
+          <AppCard style={StyleSheet.flatten([styles.banner, { backgroundColor: theme.primary + "15" }])}>
             <Feather name="alert-circle" size={18} color={theme.primary} />
             <AppText type="caption" style={styles.bannerText}>
               Add your weight in Settings for more accurate calorie estimates. Using default 160 lb.
@@ -280,6 +314,101 @@ export default function AddWorkoutScreen() {
           </AppCard>
         ) : null}
 
+        {isStrengthWorkout ? (
+          <AppCard style={styles.card}>
+            <View style={styles.exercisesHeader}>
+              <AppText type="sectionTitle">Exercises</AppText>
+              <Pressable
+                style={[styles.addExerciseBtn, { backgroundColor: theme.primary + "15" }]}
+                onPress={addExercise}
+              >
+                <Feather name="plus" size={18} color={theme.primary} />
+                <AppText type="caption" style={{ color: theme.primary, marginLeft: Spacing.xs }}>
+                  Add Exercise
+                </AppText>
+              </Pressable>
+            </View>
+
+            {exercises.length === 0 ? (
+              <View style={styles.emptyExercises}>
+                <AppText type="caption" color="secondary">
+                  Tap "Add Exercise" to track individual moves like squats, deadlifts, etc.
+                </AppText>
+              </View>
+            ) : (
+              exercises.map((exercise, index) => (
+                <View
+                  key={exercise.id}
+                  style={[styles.exerciseRow, { borderTopColor: theme.divider }]}
+                >
+                  <View style={styles.exerciseRowHeader}>
+                    <AppText type="caption" color="secondary">
+                      Exercise {index + 1}
+                    </AppText>
+                    <View style={styles.exerciseActions}>
+                      <Pressable
+                        onPress={() => duplicateExercise(exercise)}
+                        style={styles.exerciseActionBtn}
+                      >
+                        <Feather name="copy" size={16} color={theme.textSecondary} />
+                      </Pressable>
+                      <Pressable
+                        onPress={() => removeExercise(exercise.id)}
+                        style={styles.exerciseActionBtn}
+                      >
+                        <Feather name="trash-2" size={16} color="#E53E3E" />
+                      </Pressable>
+                    </View>
+                  </View>
+                  <AppInput
+                    placeholder="Exercise name (e.g., Squats)"
+                    value={exercise.name}
+                    onChangeText={(text) => updateExercise(exercise.id, { name: text })}
+                    containerStyle={styles.exerciseInput}
+                  />
+                  <View style={styles.exerciseDetails}>
+                    <View style={styles.exerciseField}>
+                      <AppText type="caption" color="secondary">Sets</AppText>
+                      <AppInput
+                        placeholder="3"
+                        value={exercise.sets.toString()}
+                        onChangeText={(text) =>
+                          updateExercise(exercise.id, { sets: parseInt(text) || 0 })
+                        }
+                        keyboardType="number-pad"
+                      />
+                    </View>
+                    <View style={styles.exerciseField}>
+                      <AppText type="caption" color="secondary">Reps</AppText>
+                      <AppInput
+                        placeholder="10"
+                        value={exercise.reps.toString()}
+                        onChangeText={(text) =>
+                          updateExercise(exercise.id, { reps: parseInt(text) || 0 })
+                        }
+                        keyboardType="number-pad"
+                      />
+                    </View>
+                    <View style={styles.exerciseField}>
+                      <AppText type="caption" color="secondary">
+                        Weight ({exercise.weightUnit})
+                      </AppText>
+                      <AppInput
+                        placeholder="0"
+                        value={exercise.weight.toString()}
+                        onChangeText={(text) =>
+                          updateExercise(exercise.id, { weight: parseFloat(text) || 0 })
+                        }
+                        keyboardType="decimal-pad"
+                      />
+                    </View>
+                  </View>
+                </View>
+              ))
+            )}
+          </AppCard>
+        ) : null}
+
         <AppCard style={styles.card}>
           <AppInput
             label="Notes (optional)"
@@ -391,5 +520,50 @@ const styles = StyleSheet.create({
   },
   saveButton: {
     marginBottom: Spacing.xl,
+  },
+  exercisesHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: Spacing.md,
+  },
+  addExerciseBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.sm,
+    borderRadius: BorderRadius.md,
+  },
+  emptyExercises: {
+    paddingVertical: Spacing.lg,
+    alignItems: "center",
+  },
+  exerciseRow: {
+    paddingTop: Spacing.md,
+    marginTop: Spacing.md,
+    borderTopWidth: 1,
+  },
+  exerciseRowHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: Spacing.sm,
+  },
+  exerciseActions: {
+    flexDirection: "row",
+    gap: Spacing.sm,
+  },
+  exerciseActionBtn: {
+    padding: Spacing.xs,
+  },
+  exerciseInput: {
+    marginBottom: Spacing.sm,
+  },
+  exerciseDetails: {
+    flexDirection: "row",
+    gap: Spacing.sm,
+  },
+  exerciseField: {
+    flex: 1,
   },
 });

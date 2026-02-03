@@ -506,7 +506,7 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.xs,
   },
   addButton: {
-    alignSelf: "flex-start",
+    alignSelf: "center",
   },
   emptyContainer: {
     flex: 1,

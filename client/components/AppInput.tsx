@@ -27,10 +27,14 @@ export function AppInput({
   containerStyle,
   rightElement,
   style,
+  multiline,
+  numberOfLines,
   ...props
 }: AppInputProps) {
   const { theme } = useTheme();
   const [isFocused, setIsFocused] = useState(false);
+
+  const isMultiline = multiline || (numberOfLines && numberOfLines > 1);
 
   return (
     <View style={containerStyle}>
@@ -50,6 +54,12 @@ export function AppInput({
                 : theme.divider,
             backgroundColor: theme.card,
           },
+          isMultiline ? {
+            height: undefined,
+            minHeight: Spacing.inputHeight * (numberOfLines || 3),
+            alignItems: "flex-start" as const,
+            paddingVertical: Spacing.md,
+          } : null,
         ]}
       >
         {icon ? (
@@ -66,11 +76,17 @@ export function AppInput({
             {
               color: theme.textPrimary,
             },
+            isMultiline ? {
+              textAlignVertical: "top" as const,
+              paddingTop: 0,
+            } : null,
             style,
           ]}
           placeholderTextColor={theme.textSecondary}
           onFocus={() => setIsFocused(true)}
           onBlur={() => setIsFocused(false)}
+          multiline={multiline}
+          numberOfLines={numberOfLines}
           {...props}
         />
         {rightElement ? rightElement : null}
