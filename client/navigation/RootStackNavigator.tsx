@@ -25,6 +25,7 @@ import MealDetailScreen from "@/screens/MealDetailScreen";
 import EditMealScreen from "@/screens/EditMealScreen";
 import FavoritesScreen from "@/screens/FavoritesScreen";
 import DraftParserScreen from "@/screens/DraftParserScreen";
+import HelpScreen from "@/screens/HelpScreen";
 import { useScreenOptions } from "@/hooks/useScreenOptions";
 import { useApp } from "@/contexts/AppContext";
 import { Workout, FoodItem } from "@/lib/storage";
@@ -65,6 +66,7 @@ export type RootStackParamList = {
   AddPeriod: undefined;
   ExportData: undefined;
   ViewTerms: undefined;
+  Help: undefined;
   MyFoods: undefined;
   CreateCustomFood: { food?: FoodItem };
   FoodDetail: { food: FoodItem };
@@ -319,6 +321,14 @@ export default function RootStackNavigator() {
             component={ViewTermsScreen}
             options={{
               title: "Terms",
+              presentation: "card",
+            }}
+          />
+          <Stack.Screen
+            name="Help"
+            component={HelpScreen}
+            options={{
+              title: "Help",
               presentation: "card",
             }}
           />

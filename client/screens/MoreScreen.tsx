@@ -218,7 +218,7 @@ export default function MoreScreen() {
           <ListRow
             icon="help-circle"
             label="Help"
-            onPress={() => {}}
+            onPress={() => navigation.navigate("Help")}
           />
         </AppCard>
       </View>
