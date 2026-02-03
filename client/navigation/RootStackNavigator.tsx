@@ -26,6 +26,8 @@ import EditMealScreen from "@/screens/EditMealScreen";
 import FavoritesScreen from "@/screens/FavoritesScreen";
 import DraftParserScreen from "@/screens/DraftParserScreen";
 import HelpScreen from "@/screens/HelpScreen";
+import ExportDataScreen from "@/screens/ExportDataScreen";
+import DeleteAllDataScreen from "@/screens/DeleteAllDataScreen";
 import { useScreenOptions } from "@/hooks/useScreenOptions";
 import { useApp } from "@/contexts/AppContext";
 import { Workout, FoodItem } from "@/lib/storage";
@@ -65,6 +67,7 @@ export type RootStackParamList = {
   CycleOverview: undefined;
   AddPeriod: undefined;
   ExportData: undefined;
+  DeleteAllData: undefined;
   ViewTerms: undefined;
   Help: undefined;
   MyFoods: undefined;
@@ -310,9 +313,17 @@ export default function RootStackNavigator() {
           />
           <Stack.Screen
             name="ExportData"
-            component={PlaceholderScreen}
+            component={ExportDataScreen}
             options={{
               title: "Export Data",
+              presentation: "modal",
+            }}
+          />
+          <Stack.Screen
+            name="DeleteAllData"
+            component={DeleteAllDataScreen}
+            options={{
+              title: "Delete Data",
               presentation: "modal",
             }}
           />

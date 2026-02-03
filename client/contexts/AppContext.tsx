@@ -42,6 +42,7 @@ interface AppContextType {
   setMacroTargets: (targets: MacroTargets) => void;
   settings: AppSettings;
   updateSettings: (updates: Partial<AppSettings>) => void;
+  resetApp: () => Promise<void>;
   isLoading: boolean;
 }
 
@@ -146,6 +147,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const resetApp = async () => {
+    setProfileState(null);
+    setMacroTargetsState(null);
+    setSettingsState(defaultSettings);
+  };
+
   return (
     <AppContext.Provider
       value={{
@@ -159,6 +166,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         setMacroTargets,
         settings,
         updateSettings,
+        resetApp,
         isLoading,
       }}
     >

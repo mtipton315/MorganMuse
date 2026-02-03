@@ -1,0 +1,159 @@
+FINALIZE MORE TAB: IMPLEMENT EXPORT DATA AND DELETE ALL DATA WITH POLISHED UX
+Remove all "Coming soon" placeholders.
+
+GOALS
+1 Make Export Data fully functional and privacy forward
+2 Make Delete All Data safe, intentional, and final
+3 Match the app’s luxe calm motivation tone
+4 Use system native behaviors where possible
+
+GENERAL RULES
+- No cloud storage
+- No subscriptions
+- No custom email handling
+- Use system share sheet
+- Clear confirmations and success feedback
+
+--------------------
+FEATURE 1: EXPORT DATA
+--------------------
+
+LOCATION
+More > Privacy and Data > Export Data
+
+FLOW
+1 Tap Export Data
+2 Navigate to ExportDataScreen
+
+EXPORT DATA SCREEN CONTENT
+
+Title:
+Export your data
+
+Body copy:
+This creates a file containing your logged data. Nothing is uploaded or shared unless you choose to share it.
+
+Options (toggle list):
+Include food logs (default ON)
+Include workouts (default ON)
+Include fasting sessions (default ON)
+Include cycle data (default OFF unless cycle tracking is enabled)
+Include measurements (default ON)
+
+Export format selector:
+Segmented control:
+CSV
+JSON
+Default to CSV
+
+Primary button:
+Create export file
+
+SECONDARY COPY (small, muted):
+Your data stays on your device unless you choose to share it.
+
+EXPORT BEHAVIOR
+When Create export file is tapped:
+1 Show loading state:
+Preparing your export
+2 Gather local data from all relevant tables
+3 Generate file locally using expo-file-system
+4 Once file is ready, immediately open the system share sheet
+
+The share sheet allows:
+- Save to Files
+- Email to self
+- AirDrop
+- Other available share targets
+
+Do NOT build a custom email input.
+Do NOT upload anywhere automatically.
+
+SUCCESS STATE
+After share sheet is dismissed:
+Show a toast:
+Export ready
+
+If user cancels sharing:
+Still show:
+Export created
+
+ERROR STATE
+If no data exists:
+Show message:
+Nothing to export yet
+
+-------------------------
+FEATURE 2: DELETE ALL DATA
+-------------------------
+
+LOCATION
+More > Privacy and Data > Delete All Data
+
+FLOW
+1 Tap Delete All Data
+2 Show ConfirmDeleteModal
+
+CONFIRM DELETE MODAL
+
+Title:
+Delete all data
+
+Body:
+This permanently deletes all of your data on this device, including food logs, workouts, fasting history, and settings. This cannot be undone.
+
+Safety step:
+User must type DELETE to enable the delete button.
+
+Buttons:
+Cancel
+Delete everything (disabled until DELETE is typed)
+
+DELETE IMPLEMENTATION
+When confirmed:
+1 Run a database transaction that deletes all rows from:
+food logs
+custom foods
+meals
+meal items
+favorites
+workouts
+fasting sessions
+cycle data
+measurements
+cached results
+2 Clear local app storage and settings
+3 Reset theme to default
+4 Reset goals
+5 Reset onboarding state if applicable
+
+POST DELETE BEHAVIOR
+- Navigate user to Dashboard
+- Show toast:
+All data deleted
+- App behaves like a fresh install but without re-showing intro unless required
+
+FAIL SAFES
+- Delete cannot be undone
+- No silent deletes
+- No swipe delete
+- Must require typed confirmation
+
+-----------------
+POLISH REQUIREMENTS
+-----------------
+- Use calm, neutral copy
+- No warning emojis
+- No red panic UI, but Delete button can be destructive color
+- Match spacing and card style used elsewhere
+- Remove all "Coming soon" text
+
+TEST CHECKLIST
+1 Export creates a file
+2 Share sheet opens
+3 Email to self works via system share
+4 Delete requires typing DELETE
+5 Data is truly removed
+6 App does not crash after delete
+
+END

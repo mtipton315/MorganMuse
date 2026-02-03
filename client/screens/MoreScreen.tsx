@@ -200,7 +200,7 @@ export default function MoreScreen() {
           <ListRow
             icon="trash-2"
             label="Delete All Data"
-            onPress={() => {}}
+            onPress={() => navigation.navigate("DeleteAllData")}
           />
         </AppCard>
       </View>
