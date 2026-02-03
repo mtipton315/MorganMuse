@@ -1,6 +1,7 @@
 import type { Express, Request, Response } from "express";
 import { createServer, type Server } from "node:http";
 import multer from "multer";
+import Tesseract from "tesseract.js";
 
 const upload = multer({ storage: multer.memoryStorage() });
 
@@ -76,7 +77,6 @@ interface ParsedNutrition {
 
 function parseNutritionFromText(rawText: string): ParsedNutrition {
   const result: ParsedNutrition = {};
-  const text = rawText.toLowerCase();
 
   // Parse calories - look for various patterns
   const caloriesPatterns = [
@@ -156,53 +156,20 @@ function parseNutritionFromText(rawText: string): ParsedNutrition {
   return result;
 }
 
-async function performOCRWithGoogleVision(imageBuffer: Buffer, apiKey: string): Promise<string> {
-  const base64Image = imageBuffer.toString("base64");
-  
-  const requestBody = {
-    requests: [
-      {
-        image: {
-          content: base64Image,
-        },
-        features: [
-          {
-            type: "TEXT_DETECTION",
-            maxResults: 1,
-          },
-        ],
+async function performOCRWithTesseract(imageBuffer: Buffer): Promise<string> {
+  try {
+    const result = await Tesseract.recognize(imageBuffer, "eng", {
+      logger: (m) => {
+        if (process.env.NODE_ENV === "development" && m.status === "recognizing text") {
+          console.log(`OCR progress: ${Math.round((m.progress || 0) * 100)}%`);
+        }
       },
-    ],
-  };
-
-  const response = await fetch(
-    `https://vision.googleapis.com/v1/images:annotate?key=${apiKey}`,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(requestBody),
-    }
-  );
-
-  if (!response.ok) {
-    const errorText = await response.text();
-    console.error("Google Vision API error:", response.status, errorText);
-    throw new Error(`Google Vision API error: ${response.status}`);
+    });
+    return result.data.text;
+  } catch (error) {
+    console.error("Tesseract OCR error:", error);
+    throw error;
   }
-
-  const data = await response.json();
-  
-  if (data.responses && data.responses[0] && data.responses[0].fullTextAnnotation) {
-    return data.responses[0].fullTextAnnotation.text;
-  }
-  
-  if (data.responses && data.responses[0] && data.responses[0].textAnnotations && data.responses[0].textAnnotations[0]) {
-    return data.responses[0].textAnnotations[0].description;
-  }
-
-  return "";
 }
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -215,20 +182,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
           return res.status(400).json({ error: "No image provided", rawText: "" });
         }
 
-        const googleVisionApiKey = process.env.GOOGLE_CLOUD_VISION_API_KEY;
-        
-        if (!googleVisionApiKey) {
-          console.error("GOOGLE_CLOUD_VISION_API_KEY not configured");
-          return res.status(500).json({ 
-            error: "OCR service not configured", 
-            rawText: "",
-            ocrStatus: "failed",
-          });
-        }
-
         let rawText = "";
         try {
-          rawText = await performOCRWithGoogleVision(req.file.buffer, googleVisionApiKey);
+          rawText = await performOCRWithTesseract(req.file.buffer);
         } catch (ocrError) {
           console.error("OCR processing failed:", ocrError);
           return res.json({
