@@ -225,21 +225,8 @@ export default function ScanLabelScreen() {
       });
 
       if (photo?.uri) {
-        const cropped = await ImageManipulator.manipulateAsync(
-          photo.uri,
-          [
-            {
-              crop: {
-                originX: Spacing.xl,
-                originY: (screenHeight - headerHeight - FRAME_HEIGHT) / 2 - 50,
-                width: FRAME_WIDTH,
-                height: FRAME_HEIGHT,
-              },
-            },
-          ],
-          { compress: 0.9, format: ImageManipulator.SaveFormat.JPEG }
-        );
-        await performOCR(cropped.uri);
+        // Send full image - Tesseract handles the full frame better than incorrect cropping
+        await performOCR(photo.uri);
       }
     } catch (error) {
       console.error("Camera error:", error);
