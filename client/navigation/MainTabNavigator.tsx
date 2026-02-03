@@ -90,7 +90,6 @@ export default function MainTabNavigator() {
           component={DiaryScreen}
           options={{
             title: "Diary",
-            headerShown: false,
             tabBarIcon: ({ color }) => (
               <Feather name="book" size={24} color={color} />
             ),
