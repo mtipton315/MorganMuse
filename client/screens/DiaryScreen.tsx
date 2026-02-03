@@ -22,6 +22,7 @@ import { useTheme } from "@/hooks/useTheme";
 import { useApp } from "@/contexts/AppContext";
 import { useDate } from "@/contexts/DateContext";
 import { DateNavigator } from "@/components/DateNavigator";
+import { AdSlot } from "@/components/AdSlot";
 import { FoodStorage, WorkoutStorage, FoodLog } from "@/lib/storage";
 import { Spacing, BorderRadius } from "@/constants/theme";
 import { RootStackParamList } from "@/navigation/RootStackNavigator";
@@ -291,6 +292,8 @@ export default function DiaryScreen() {
             </AppCard>
           );
         })}
+
+      <AdSlot position="bottom" />
 
       <Modal
         visible={showActionModal}

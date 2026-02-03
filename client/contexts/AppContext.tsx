@@ -31,6 +31,7 @@ export interface AppSettings {
   cycleTipsEnabled: boolean;
   waterTrackingEnabled: boolean;
   waterGoalOz: number | null;
+  adsEnabled: boolean;
 }
 
 interface AppContextType {
@@ -58,6 +59,7 @@ const defaultSettings: AppSettings = {
   cycleTipsEnabled: false,
   waterTrackingEnabled: true,
   waterGoalOz: null,
+  adsEnabled: false,
 };
 
 const AppContext = createContext<AppContextType | undefined>(undefined);

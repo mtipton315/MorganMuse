@@ -25,6 +25,7 @@ import { KeyboardAwareScrollViewCompat } from "@/components/KeyboardAwareScrollV
 import { useTheme } from "@/hooks/useTheme";
 import { useDate } from "@/contexts/DateContext";
 import { DateNavigator } from "@/components/DateNavigator";
+import { AdSlot } from "@/components/AdSlot";
 import { WorkoutStorage, Workout } from "@/lib/storage";
 import { Spacing, BorderRadius } from "@/constants/theme";
 import { RootStackParamList } from "@/navigation/RootStackNavigator";
@@ -365,6 +366,7 @@ export default function MoveScreen() {
             />
           }
           stickySectionHeadersEnabled={false}
+          ListFooterComponent={<AdSlot position="bottom" />}
         />
       )}
 
