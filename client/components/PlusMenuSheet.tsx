@@ -9,7 +9,7 @@ import { AppText } from "@/components/AppText";
 import { AddWaterModal } from "@/components/AddWaterModal";
 import { useTheme } from "@/hooks/useTheme";
 import { useApp } from "@/contexts/AppContext";
-import { useDiary, getDefaultMealType } from "@/contexts/DiaryContext";
+import { useDate, getDefaultMealType } from "@/contexts/DateContext";
 import { WaterStorage } from "@/lib/storage";
 import { Spacing, BorderRadius } from "@/constants/theme";
 import { RootStackParamList } from "@/navigation/RootStackNavigator";
@@ -89,17 +89,15 @@ function SecondaryRow({ icon, label, onPress }: SecondaryRowProps) {
 export function PlusMenuSheet({ visible, onClose, onWaterAdded }: PlusMenuSheetProps) {
   const { theme } = useTheme();
   const { settings } = useApp();
-  const { selectedDate } = useDiary();
+  const { selectedDateStr } = useDate();
   const navigation = useNavigation<NavigationProp>();
   const [showWaterModal, setShowWaterModal] = useState(false);
-
-  const getDateString = () => selectedDate.toISOString().split("T")[0];
 
   const handleLogFood = () => {
     onClose();
     navigation.navigate("FoodSearch", {
       mealType: getDefaultMealType(),
-      date: getDateString(),
+      date: selectedDateStr,
     });
   };
 
@@ -107,7 +105,7 @@ export function PlusMenuSheet({ visible, onClose, onWaterAdded }: PlusMenuSheetP
     onClose();
     navigation.navigate("ScanLabel", {
       mealType: getDefaultMealType(),
-      date: getDateString(),
+      date: selectedDateStr,
     });
   };
 
@@ -141,7 +139,7 @@ export function PlusMenuSheet({ visible, onClose, onWaterAdded }: PlusMenuSheetP
   };
 
   const handleAddWater = async (amountOz: number) => {
-    await WaterStorage.add(amountOz, getDateString());
+    await WaterStorage.add(amountOz, selectedDateStr);
     onWaterAdded?.();
   };
 

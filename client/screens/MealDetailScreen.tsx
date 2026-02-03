@@ -24,7 +24,7 @@ import {
   Meal,
   MealItem,
 } from "@/lib/storage";
-import { useDiary, getDefaultMealType } from "@/contexts/DiaryContext";
+import { useDate, getDefaultMealType } from "@/contexts/DateContext";
 
 export default function MealDetailScreen() {
   const { theme } = useTheme();
@@ -32,7 +32,7 @@ export default function MealDetailScreen() {
   const headerHeight = useHeaderHeight();
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
-  const { selectedDate } = useDiary();
+  const { selectedDateStr } = useDate();
   const selectedMealType = getDefaultMealType();
 
   const mealId = route.params?.mealId as string;
@@ -98,7 +98,7 @@ export default function MealDetailScreen() {
         protein: item.proteinSnapshot * item.quantity * servings,
         carbs: item.carbsSnapshot * item.quantity * servings,
         fat: item.fatSnapshot * item.quantity * servings,
-        date: selectedDate.toISOString().split("T")[0],
+        date: selectedDateStr,
         time: timeStr,
       });
     }

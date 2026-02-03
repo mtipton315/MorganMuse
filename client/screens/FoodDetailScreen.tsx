@@ -21,7 +21,7 @@ import {
   MyFoodsStorage,
   RecentsStorage,
 } from "@/lib/storage";
-import { useDiary, getDefaultMealType } from "@/contexts/DiaryContext";
+import { useDate, getDefaultMealType } from "@/contexts/DateContext";
 
 export default function FoodDetailScreen() {
   const { theme } = useTheme();
@@ -29,7 +29,7 @@ export default function FoodDetailScreen() {
   const headerHeight = useHeaderHeight();
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
-  const { selectedDate } = useDiary();
+  const { selectedDateStr } = useDate();
 
   const food = route.params?.food as FoodItem;
   const [isFavorite, setIsFavorite] = useState(false);

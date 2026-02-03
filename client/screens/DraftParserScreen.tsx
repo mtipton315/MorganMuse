@@ -17,7 +17,7 @@ import * as Haptics from "expo-haptics";
 import { useTheme } from "@/hooks/useTheme";
 import { Spacing, BorderRadius, Typography } from "@/constants/theme";
 import { FoodStorage, FoodItem, RecentsStorage } from "@/lib/storage";
-import { useDiary, getDefaultMealType } from "@/contexts/DiaryContext";
+import { useDate, getDefaultMealType } from "@/contexts/DateContext";
 
 interface DraftItem {
   id: string;
@@ -60,7 +60,7 @@ export default function DraftParserScreen() {
   const headerHeight = useHeaderHeight();
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
-  const { selectedDate } = useDiary();
+  const { selectedDateStr } = useDate();
 
   const returnedFood = route.params?.selectedFood as FoodItem | undefined;
   const returnedItemId = route.params?.draftItemId as string | undefined;
@@ -117,7 +117,7 @@ export default function DraftParserScreen() {
 
     const now = new Date();
     const timeStr = now.toTimeString().slice(0, 5);
-    const dateStr = selectedDate.toISOString().split("T")[0];
+    const dateStr = selectedDateStr;
 
     await FoodStorage.addFoodLog({
       foodId: item.selectedFood.id,
@@ -154,7 +154,7 @@ export default function DraftParserScreen() {
 
     const now = new Date();
     const timeStr = now.toTimeString().slice(0, 5);
-    const dateStr = selectedDate.toISOString().split("T")[0];
+    const dateStr = selectedDateStr;
 
     for (const item of toLog) {
       if (!item.selectedFood) continue;
@@ -223,7 +223,7 @@ export default function DraftParserScreen() {
               Date:
             </Text>
             <Text style={[styles.contextValue, { color: theme.textPrimary }]}>
-              {selectedDate.toLocaleDateString()}
+              {new Date(selectedDateStr + "T00:00:00").toLocaleDateString()}
             </Text>
           </View>
           <View style={styles.contextRow}>
