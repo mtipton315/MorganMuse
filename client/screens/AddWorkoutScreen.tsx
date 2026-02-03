@@ -23,6 +23,7 @@ import { KeyboardAwareScrollViewCompat } from "@/components/KeyboardAwareScrollV
 import { ExercisePicker } from "@/components/ExercisePicker";
 import { useTheme } from "@/hooks/useTheme";
 import { useApp } from "@/contexts/AppContext";
+import { useDate } from "@/contexts/DateContext";
 import { WorkoutStorage, Workout, WorkoutExercise } from "@/lib/storage";
 import { Spacing, BorderRadius } from "@/constants/theme";
 import { RootStackParamList } from "@/navigation/RootStackNavigator";
@@ -51,6 +52,7 @@ function mapOldIntensityToNew(intensity: "light" | "moderate" | "hard"): Intensi
 export default function AddWorkoutScreen() {
   const { theme } = useTheme();
   const { profile } = useApp();
+  const { selectedDate: contextDate } = useDate();
   const insets = useSafeAreaInsets();
   const headerHeight = useHeaderHeight();
   const navigation = useNavigation<NavigationProp>();
@@ -71,7 +73,7 @@ export default function AddWorkoutScreen() {
   );
   const [manualCaloriesEnabled, setManualCaloriesEnabled] = useState(false);
   const [manualCalories, setManualCalories] = useState("");
-  const [workoutDate, setWorkoutDate] = useState(new Date());
+  const [workoutDate, setWorkoutDate] = useState(contextDate);
   const [notes, setNotes] = useState("");
   const [saving, setSaving] = useState(false);
   const [exercises, setExercises] = useState<WorkoutExercise[]>(
