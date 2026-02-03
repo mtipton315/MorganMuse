@@ -111,6 +111,7 @@ export function AppButton({
       onPressIn={handlePressIn}
       onPressOut={handlePressOut}
       disabled={disabled}
+      accessibilityState={{ disabled }}
       testID={testID}
       style={[
         styles.button,
