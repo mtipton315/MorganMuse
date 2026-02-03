@@ -1,0 +1,93 @@
+LABEL SCAN IS USING HARDCODED DEFAULT VALUES INSTEAD OF REAL OCR RESULTS
+Fix OCR pipeline and remove fake fallback values
+
+Observed behavior:
+No matter what label is scanned, Review Label screen always shows the same values:
+Calories 150, Protein 8, Carbs 20, Fat 5, name "Scanned Food Item", grams per serving 100.
+This proves OCR text is not being used and the UI is showing placeholder defaults.
+
+Goal:
+Make label scan actually read the label and populate real values, or clearly fail and require manual entry. Never show fake numbers.
+
+Requirements:
+
+1 REMOVE HARDCODED DEFAULTS
+- Search the label scan flow for any placeholder assignments like:
+  calories = 150
+  protein = 8
+  carbs = 20
+  fat = 5
+  gramsPerServing = 100
+  name = "Scanned Food Item"
+- Delete these defaults.
+- Review Label screen fields must start empty unless OCR + parser returns values.
+- If OCR fails or parser fails, show an error state instead of filling fake values.
+
+2 ADD A REAL OCR STEP
+- After capture or image pick, run OCR on the image (preferably on a crop of the frame area).
+- Show loading: "Reading label"
+- OCR must return rawText string.
+
+3 DEVELOPMENT MODE VISIBILITY
+In development builds only:
+- Display a small collapsible debug box on the Review Label screen showing:
+  OCR status: success or failed
+  rawText length
+  first 200 characters of OCR text (truncate)
+This is only for dev. Remove or hide in production. This is essential for troubleshooting.
+
+4 FAIL FAST IF OCR RETURNS EMPTY
+If rawText is empty or under a small threshold (example length < 30):
+- Show an error message:
+  "Could not read this label. Try better lighting or a closer photo."
+- Buttons:
+  Retake Photo
+  Choose Photo
+  Manual Entry
+Do not proceed to Review form with fake values.
+
+5 PARSER MUST USE OCR TEXT
+Create or update a labelParser that takes rawText and returns:
+- calories
+- protein
+- carbs
+- fat
+- servingSizeText
+- gramsPerServing optional
+
+Parsing rules:
+- Calories line: match "Calories" followed by a number
+- Protein line: match "Protein" then number
+- Total Carbohydrate line: match "Total Carbohydrate" or "Carbohydrate" then number
+- Total Fat line: match "Total Fat" then number
+- Allow grams with or without "g"
+- Handle uppercase or lowercase
+- Ignore %DV and micronutrients
+- Do not multiply by servings per container
+
+If parser cannot find at least calories OR at least two macros:
+- Treat as parse failure
+- Show the same error state with Retake, Choose Photo, Manual Entry
+- Allow user to proceed only via Manual Entry or by editing empty fields
+
+6 REVIEW LABEL SCREEN BEHAVIOR
+- If parser succeeds, prefill detected values
+- Any missing fields are highlighted
+- Food name can remain empty and user must fill it
+- Servings fields remain editable
+
+7 ADD A USER FRIENDLY TIP ON CAMERA SCREEN
+Under the instruction, add:
+"Make sure the words and numbers are sharp, not blurry."
+
+8 TESTING CHECKLIST
+- Scan 3 different labels
+- Confirm OCR debug box shows nonzero rawText length
+- Confirm values change per label and are not constant
+- Confirm if OCR fails, the app does not show fake values
+- Confirm Manual Entry works as a fallback
+
+Important:
+Do not ship a feature that pretends scanning worked. If scan fails, force a clear failure state and manual input. Accuracy over vibes.
+
+END
