@@ -18,6 +18,7 @@ import * as Haptics from "expo-haptics";
 import { AppText } from "@/components/AppText";
 import { AppCard } from "@/components/AppCard";
 import { FoodActionSheet } from "@/components/FoodActionSheet";
+import { IconButton } from "@/components/IconButton";
 import { useTheme } from "@/hooks/useTheme";
 import { useApp } from "@/contexts/AppContext";
 import { useDate } from "@/contexts/DateContext";
@@ -142,7 +143,23 @@ export default function DiaryScreen() {
       ]}
     >
       <View style={styles.header}>
-        <AppText type="titleLarge">Diary</AppText>
+        <View style={styles.headerTop}>
+          <AppText type="titleLarge">Diary</AppText>
+          <View style={styles.headerButtons}>
+            <IconButton
+              icon="camera"
+              onPress={() => navigation.navigate("ScanLabel")}
+              backgroundColor={theme.secondary + "12"}
+              color={theme.secondary}
+            />
+            <IconButton
+              icon="search"
+              onPress={() => navigation.navigate("FoodSearch", { mealType: activeMealType, date: selectedDateStr })}
+              backgroundColor={theme.primary + "12"}
+              color={theme.primary}
+            />
+          </View>
+        </View>
         <DateNavigator />
       </View>
 
@@ -361,6 +378,16 @@ const styles = StyleSheet.create({
   },
   header: {
     marginBottom: Spacing.lg,
+  },
+  headerTop: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: Spacing.md,
+  },
+  headerButtons: {
+    flexDirection: "row",
+    gap: Spacing.sm,
   },
   dateHeader: {
     flexDirection: "row",
