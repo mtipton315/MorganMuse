@@ -40,40 +40,10 @@ const FRAME_HEIGHT = (FRAME_WIDTH * 4) / 3;
 
 type ScanMode = "camera" | "review";
 
-interface ParsedNutrition {
-  name: string;
-  brand: string;
-  servingSize: string;
-  gramsPerServing: string;
-  calories: string;
-  protein: string;
-  carbs: string;
-  fat: string;
-}
-
-function parseNutritionText(text: string): Partial<ParsedNutrition> {
-  const result: Partial<ParsedNutrition> = {};
-  const lines = text.toLowerCase();
-
-  const caloriesMatch = lines.match(/calories\s*[:\s]*(\d+)/i);
-  if (caloriesMatch) result.calories = caloriesMatch[1];
-
-  const proteinMatch = lines.match(/protein\s*[:\s]*(\d+(?:\.\d+)?)\s*g?/i);
-  if (proteinMatch) result.protein = proteinMatch[1];
-
-  const fatMatch = lines.match(/(?:total\s+)?fat\s*[:\s]*(\d+(?:\.\d+)?)\s*g?/i);
-  if (fatMatch) result.fat = fatMatch[1];
-
-  const carbsMatch = lines.match(/(?:total\s+)?carb(?:ohydrate)?s?\s*[:\s]*(\d+(?:\.\d+)?)\s*g?/i);
-  if (carbsMatch) result.carbs = carbsMatch[1];
-
-  const servingMatch = lines.match(/serving\s+size\s*[:\s]*([^\n]+)/i);
-  if (servingMatch) result.servingSize = servingMatch[1].trim();
-
-  const gramsMatch = lines.match(/(\d+)\s*g(?:rams?)?\s*(?:per\s+serving)?/i);
-  if (gramsMatch) result.gramsPerServing = gramsMatch[1];
-
-  return result;
+interface OCRDebugInfo {
+  ocrStatus: string;
+  rawTextLength: number;
+  rawTextPreview: string;
 }
 
 export default function ScanLabelScreen() {
@@ -92,6 +62,8 @@ export default function ScanLabelScreen() {
   const [scanning, setScanning] = useState(false);
   const [ocrError, setOcrError] = useState<string | null>(null);
   const [missingFields, setMissingFields] = useState<string[]>([]);
+  const [debugInfo, setDebugInfo] = useState<OCRDebugInfo | null>(null);
+  const [showDebug, setShowDebug] = useState(false);
 
   const [name, setName] = useState("");
   const [brand, setBrand] = useState("");
@@ -101,6 +73,20 @@ export default function ScanLabelScreen() {
   const [protein, setProtein] = useState("");
   const [carbs, setCarbs] = useState("");
   const [fat, setFat] = useState("");
+  
+  const clearFormFields = () => {
+    setName("");
+    setBrand("");
+    setServingSize("");
+    setGramsPerServing("");
+    setCalories("");
+    setProtein("");
+    setCarbs("");
+    setFat("");
+    setMissingFields([]);
+    setDebugInfo(null);
+    setOcrError(null);
+  };
 
   const isValid =
     name.trim().length > 0 &&
@@ -113,6 +99,7 @@ export default function ScanLabelScreen() {
   const performOCR = async (imageUri: string) => {
     setScanning(true);
     setOcrError(null);
+    clearFormFields();
 
     try {
       const formData = new FormData();
@@ -138,32 +125,41 @@ export default function ScanLabelScreen() {
 
       if (__DEV__) {
         console.log("OCR result:", result);
+        setDebugInfo({
+          ocrStatus: result.ocrStatus || "unknown",
+          rawTextLength: result.rawText?.length || 0,
+          rawTextPreview: result.rawText?.substring(0, 200) || "",
+        });
       }
 
-      if (result.rawText) {
-        const parsed = parseNutritionText(result.rawText);
-        if (parsed.calories) setCalories(parsed.calories);
-        if (parsed.protein) setProtein(parsed.protein);
-        if (parsed.carbs) setCarbs(parsed.carbs);
-        if (parsed.fat) setFat(parsed.fat);
-        if (parsed.servingSize) setServingSize(parsed.servingSize);
-        if (parsed.gramsPerServing) setGramsPerServing(parsed.gramsPerServing);
-      } else {
-        if (result.name) setName(result.name);
-        if (result.brand) setBrand(result.brand);
-        if (result.servingSize) setServingSize(result.servingSize);
-        if (result.gramsPerServing) setGramsPerServing(result.gramsPerServing.toString());
-        if (result.calories !== undefined) setCalories(result.calories.toString());
-        if (result.protein !== undefined) setProtein(result.protein.toString());
-        if (result.carbs !== undefined) setCarbs(result.carbs.toString());
-        if (result.fat !== undefined) setFat(result.fat.toString());
+      // Check for OCR failures - fail fast
+      if (result.ocrStatus === "failed" || result.ocrStatus === "insufficient") {
+        const errorMsg = result.error || "Could not read this label. Try better lighting or a closer photo.";
+        showOCRErrorOptions(errorMsg);
+        return;
       }
 
+      // Check for parse failures
+      if (result.ocrStatus === "parse_failed") {
+        const errorMsg = result.error || "Could not find nutrition values in this image.";
+        showOCRErrorOptions(errorMsg);
+        return;
+      }
+
+      // Populate form fields from parsed values
+      if (result.calories !== undefined) setCalories(result.calories.toString());
+      if (result.protein !== undefined) setProtein(result.protein.toString());
+      if (result.carbs !== undefined) setCarbs(result.carbs.toString());
+      if (result.fat !== undefined) setFat(result.fat.toString());
+      if (result.servingSize) setServingSize(result.servingSize);
+      if (result.gramsPerServing !== undefined) setGramsPerServing(result.gramsPerServing.toString());
+
+      // Track which fields are missing
       const missing: string[] = [];
-      if (!calories && !result.calories) missing.push("calories");
-      if (!protein && result.protein === undefined) missing.push("protein");
-      if (!carbs && result.carbs === undefined) missing.push("carbs");
-      if (!fat && result.fat === undefined) missing.push("fat");
+      if (result.calories === undefined) missing.push("calories");
+      if (result.protein === undefined) missing.push("protein");
+      if (result.carbs === undefined) missing.push("carbs");
+      if (result.fat === undefined) missing.push("fat");
       setMissingFields(missing);
 
       if (Platform.OS !== "web") {
@@ -173,43 +169,44 @@ export default function ScanLabelScreen() {
       setMode("review");
     } catch (error) {
       console.error("OCR error:", error);
-      showOCRErrorOptions();
+      showOCRErrorOptions("Failed to process the image. Please try again.");
     } finally {
       setScanning(false);
     }
   };
 
-  const showOCRErrorOptions = () => {
+  const showOCRErrorOptions = (errorMessage: string = "Could not read nutrition label") => {
     if (Platform.OS === "ios") {
       ActionSheetIOS.showActionSheetWithOptions(
         {
-          title: "Could not read nutrition label",
+          title: errorMessage,
           message: "What would you like to do?",
           options: ["Retake Photo", "Choose from Photos", "Enter Manually", "Cancel"],
           cancelButtonIndex: 3,
         },
         (buttonIndex) => {
           if (buttonIndex === 0) {
+            clearFormFields();
             setMode("camera");
           } else if (buttonIndex === 1) {
             handlePickFromGallery();
           } else if (buttonIndex === 2) {
-            setOcrError("Could not read nutrition label. Please enter values manually.");
+            setOcrError(errorMessage + " Please enter values manually.");
             setMode("review");
           }
         }
       );
     } else {
       Alert.alert(
-        "Could not read nutrition label",
+        errorMessage,
         "What would you like to do?",
         [
-          { text: "Retake", onPress: () => setMode("camera") },
+          { text: "Retake", onPress: () => { clearFormFields(); setMode("camera"); } },
           { text: "Choose Photo", onPress: handlePickFromGallery },
           {
             text: "Enter Manually",
             onPress: () => {
-              setOcrError("Could not read nutrition label. Please enter values manually.");
+              setOcrError(errorMessage + " Please enter values manually.");
               setMode("review");
             },
           },
@@ -246,7 +243,7 @@ export default function ScanLabelScreen() {
       }
     } catch (error) {
       console.error("Camera error:", error);
-      showOCRErrorOptions();
+      showOCRErrorOptions("Camera error. Please try again.");
     }
   };
 
@@ -407,6 +404,9 @@ export default function ScanLabelScreen() {
               <AppText type="caption" style={styles.scanTip}>
                 Fill the frame. Keep label flat. Good lighting.
               </AppText>
+              <AppText type="caption" style={styles.scanTip}>
+                Make sure the words and numbers are sharp, not blurry.
+              </AppText>
             </View>
           </View>
         </CameraView>
@@ -487,13 +487,43 @@ export default function ScanLabelScreen() {
           </Pressable>
         </View>
 
+        {__DEV__ && debugInfo ? (
+          <Pressable
+            onPress={() => setShowDebug(!showDebug)}
+            style={[styles.debugBox, { backgroundColor: theme.card }]}
+          >
+            <View style={styles.debugHeader}>
+              <Feather name="code" size={14} color={theme.textSecondary} />
+              <AppText type="caption" color="secondary" style={styles.debugTitle}>
+                OCR Debug {showDebug ? "(tap to collapse)" : "(tap to expand)"}
+              </AppText>
+            </View>
+            {showDebug ? (
+              <View style={styles.debugContent}>
+                <AppText type="caption" color="secondary">
+                  Status: {debugInfo.ocrStatus}
+                </AppText>
+                <AppText type="caption" color="secondary">
+                  Raw text length: {debugInfo.rawTextLength} chars
+                </AppText>
+                {debugInfo.rawTextPreview.length > 0 ? (
+                  <AppText type="caption" color="secondary" style={styles.debugPreview}>
+                    Preview: {debugInfo.rawTextPreview}
+                    {debugInfo.rawTextLength > 200 ? "..." : ""}
+                  </AppText>
+                ) : null}
+              </View>
+            ) : null}
+          </Pressable>
+        ) : null}
+
         {ocrError ? (
-          <AppCard style={[styles.errorCard, { backgroundColor: theme.warning + "15" }]}>
+          <View style={[styles.errorCard, { backgroundColor: theme.warning + "15" }]}>
             <Feather name="alert-circle" size={18} color={theme.warning} />
             <AppText type="body" style={[styles.errorText, { color: theme.warning }]}>
               {ocrError}
             </AppText>
-          </AppCard>
+          </View>
         ) : null}
 
         <AppCard style={styles.formCard}>
@@ -776,6 +806,8 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     marginBottom: Spacing.lg,
+    padding: Spacing.md,
+    borderRadius: BorderRadius.md,
   },
   errorText: {
     flex: 1,
@@ -804,5 +836,27 @@ const styles = StyleSheet.create({
   },
   secondaryButton: {
     width: "100%",
+  },
+  debugBox: {
+    marginBottom: Spacing.md,
+    padding: Spacing.sm,
+    borderRadius: BorderRadius.sm,
+    borderWidth: 1,
+    borderColor: "rgba(128, 128, 128, 0.3)",
+  },
+  debugHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  debugTitle: {
+    marginLeft: Spacing.xs,
+  },
+  debugContent: {
+    marginTop: Spacing.xs,
+  },
+  debugPreview: {
+    marginTop: Spacing.xs,
+    fontFamily: "monospace",
+    fontSize: 10,
   },
 });
