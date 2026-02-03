@@ -14,28 +14,41 @@ interface AddWaterModalProps {
   onAdd: (amountOz: number) => void;
 }
 
+const PRESET_AMOUNTS = [8, 12, 16, 24];
+
 export function AddWaterModal({ visible, onClose, onAdd }: AddWaterModalProps) {
   const { theme } = useTheme();
-  const [amount, setAmount] = useState("");
+  const [showCustom, setShowCustom] = useState(false);
+  const [customAmount, setCustomAmount] = useState("");
 
-  const handleAdd = () => {
-    const oz = parseFloat(amount);
+  const handlePresetAdd = (oz: number) => {
+    if (Platform.OS !== "web") {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    }
+    onAdd(oz);
+    onClose();
+  };
+
+  const handleCustomAdd = () => {
+    const oz = parseFloat(customAmount);
     if (isNaN(oz) || oz <= 0) return;
 
     if (Platform.OS !== "web") {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     }
     onAdd(oz);
-    setAmount("");
+    setCustomAmount("");
+    setShowCustom(false);
     onClose();
   };
 
   const handleClose = () => {
-    setAmount("");
+    setCustomAmount("");
+    setShowCustom(false);
     onClose();
   };
 
-  const isValid = parseFloat(amount) > 0;
+  const isCustomValid = parseFloat(customAmount) > 0;
 
   return (
     <Modal
@@ -53,35 +66,71 @@ export function AddWaterModal({ visible, onClose, onAdd }: AddWaterModalProps) {
             Add water
           </AppText>
 
-          <AppInput
-            value={amount}
-            onChangeText={setAmount}
-            placeholder="Enter amount"
-            keyboardType="numeric"
-            containerStyle={styles.input}
-            autoFocus
-          />
+          {showCustom ? (
+            <>
+              <AppInput
+                value={customAmount}
+                onChangeText={setCustomAmount}
+                placeholder="Enter amount"
+                keyboardType="numeric"
+                containerStyle={styles.input}
+                autoFocus
+              />
 
-          <AppText type="caption" color="secondary" style={styles.unit}>
-            oz
-          </AppText>
+              <AppText type="caption" color="secondary" style={styles.unit}>
+                oz
+              </AppText>
 
-          <View style={styles.buttons}>
-            <AppButton
-              variant="secondary"
-              onPress={handleClose}
-              style={styles.button}
-            >
-              Cancel
-            </AppButton>
-            <AppButton
-              onPress={handleAdd}
-              disabled={!isValid}
-              style={styles.button}
-            >
-              Add
-            </AppButton>
-          </View>
+              <View style={styles.buttons}>
+                <AppButton
+                  variant="secondary"
+                  onPress={() => setShowCustom(false)}
+                  style={styles.button}
+                >
+                  Back
+                </AppButton>
+                <AppButton
+                  onPress={handleCustomAdd}
+                  disabled={!isCustomValid}
+                  style={styles.button}
+                >
+                  Add
+                </AppButton>
+              </View>
+            </>
+          ) : (
+            <>
+              <View style={styles.presets}>
+                {PRESET_AMOUNTS.map((oz) => (
+                  <Pressable
+                    key={oz}
+                    style={[styles.presetButton, { backgroundColor: theme.primary }]}
+                    onPress={() => handlePresetAdd(oz)}
+                    testID={`water-preset-${oz}`}
+                  >
+                    <AppText type="bodyMedium" style={{ color: theme.buttonText }}>
+                      {oz} oz
+                    </AppText>
+                  </Pressable>
+                ))}
+              </View>
+
+              <AppButton
+                variant="secondary"
+                onPress={() => setShowCustom(true)}
+                style={styles.customButton}
+              >
+                Custom amount
+              </AppButton>
+
+              <AppButton
+                variant="ghost"
+                onPress={handleClose}
+              >
+                Cancel
+              </AppButton>
+            </>
+          )}
         </Pressable>
       </Pressable>
     </Modal>
@@ -105,6 +154,24 @@ const styles = StyleSheet.create({
   title: {
     textAlign: "center",
     marginBottom: Spacing.lg,
+  },
+  presets: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: Spacing.sm,
+    marginBottom: Spacing.lg,
+  },
+  presetButton: {
+    flex: 1,
+    minWidth: 70,
+    paddingVertical: Spacing.md,
+    paddingHorizontal: Spacing.sm,
+    borderRadius: BorderRadius.md,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  customButton: {
+    marginBottom: Spacing.sm,
   },
   input: {
     marginBottom: Spacing.xs,
