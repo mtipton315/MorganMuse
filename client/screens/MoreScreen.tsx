@@ -76,17 +76,17 @@ export default function MoreScreen() {
           <ListRow
             icon="book-open"
             label="My Foods"
-            onPress={() => navigation.navigate("Main", { screen: "FoodTab" } as any)}
+            onPress={() => navigation.navigate("MyFoods")}
           />
           <ListRow
             icon="layers"
             label="Meals"
-            onPress={() => navigation.navigate("LogMeal")}
+            onPress={() => navigation.navigate("Meals")}
           />
           <ListRow
             icon="heart"
             label="Favorites"
-            onPress={() => navigation.navigate("Main", { screen: "FoodTab" } as any)}
+            onPress={() => navigation.navigate("Favorites")}
           />
         </AppCard>
       </View>

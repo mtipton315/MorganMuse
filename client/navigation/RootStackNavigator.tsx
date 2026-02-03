@@ -17,9 +17,17 @@ import MeasurementsScreen from "@/screens/MeasurementsScreen";
 import FastScreen from "@/screens/FastScreen";
 import ProgressPhotosScreen from "@/screens/ProgressPhotosScreen";
 import WeightGoalScreen from "@/screens/WeightGoalScreen";
+import MyFoodsScreen from "@/screens/MyFoodsScreen";
+import CreateCustomFoodScreen from "@/screens/CreateCustomFoodScreen";
+import FoodDetailScreen from "@/screens/FoodDetailScreen";
+import MealsScreen from "@/screens/MealsScreen";
+import MealDetailScreen from "@/screens/MealDetailScreen";
+import EditMealScreen from "@/screens/EditMealScreen";
+import FavoritesScreen from "@/screens/FavoritesScreen";
+import DraftParserScreen from "@/screens/DraftParserScreen";
 import { useScreenOptions } from "@/hooks/useScreenOptions";
 import { useApp } from "@/contexts/AppContext";
-import { Workout } from "@/lib/storage";
+import { Workout, FoodItem } from "@/lib/storage";
 
 type FoodParams = {
   name: string;
@@ -38,7 +46,7 @@ export type RootStackParamList = {
   Terms: undefined;
   Onboarding: undefined;
   Main: { screen?: keyof MainTabParamList };
-  FoodSearch: { mealType?: MealType; date?: string };
+  FoodSearch: { mealType?: MealType; date?: string; returnTo?: string; prefillQuery?: string; draftItemId?: string; mealId?: string };
   LogFood: { food?: FoodParams; mealType?: MealType; date?: string };
   LogMeal: undefined;
   LogMealEntry: { meal: any };
@@ -57,6 +65,14 @@ export type RootStackParamList = {
   AddPeriod: undefined;
   ExportData: undefined;
   ViewTerms: undefined;
+  MyFoods: undefined;
+  CreateCustomFood: { food?: FoodItem };
+  FoodDetail: { food: FoodItem };
+  Meals: undefined;
+  MealDetail: { mealId: string };
+  EditMeal: { mealId?: string; isNew?: boolean; selectedFood?: FoodItem };
+  Favorites: undefined;
+  DraftParser: { selectedFood?: FoodItem; draftItemId?: string };
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -132,7 +148,7 @@ export default function RootStackNavigator() {
           />
           <Stack.Screen
             name="VoiceDraft"
-            component={VoiceDraftPlaceholder}
+            component={DraftParserScreen}
             options={{
               title: "Voice Draft",
               presentation: "modal",
@@ -156,7 +172,7 @@ export default function RootStackNavigator() {
           />
           <Stack.Screen
             name="CreateMeal"
-            component={PlaceholderScreen}
+            component={EditMealScreen}
             options={{
               title: "Create Meal",
               presentation: "modal",
@@ -223,6 +239,70 @@ export default function RootStackNavigator() {
             component={AddPeriodScreen}
             options={{
               title: "Add Period",
+              presentation: "modal",
+            }}
+          />
+          <Stack.Screen
+            name="MyFoods"
+            component={MyFoodsScreen}
+            options={{
+              title: "My Foods",
+              presentation: "card",
+            }}
+          />
+          <Stack.Screen
+            name="CreateCustomFood"
+            component={CreateCustomFoodScreen}
+            options={{
+              title: "Add Custom Food",
+              presentation: "modal",
+            }}
+          />
+          <Stack.Screen
+            name="FoodDetail"
+            component={FoodDetailScreen}
+            options={{
+              title: "Food Details",
+              presentation: "card",
+            }}
+          />
+          <Stack.Screen
+            name="Meals"
+            component={MealsScreen}
+            options={{
+              title: "Meals",
+              presentation: "card",
+            }}
+          />
+          <Stack.Screen
+            name="MealDetail"
+            component={MealDetailScreen}
+            options={{
+              title: "Meal Details",
+              presentation: "card",
+            }}
+          />
+          <Stack.Screen
+            name="EditMeal"
+            component={EditMealScreen}
+            options={{
+              title: "Edit Meal",
+              presentation: "modal",
+            }}
+          />
+          <Stack.Screen
+            name="Favorites"
+            component={FavoritesScreen}
+            options={{
+              title: "Favorites",
+              presentation: "card",
+            }}
+          />
+          <Stack.Screen
+            name="DraftParser"
+            component={DraftParserScreen}
+            options={{
+              title: "Review Items",
               presentation: "modal",
             }}
           />

@@ -47,6 +47,17 @@ Modal screens for: Terms acceptance, Onboarding flow, Food Search, Log Food, Add
 - **Progress Photos**: Camera/gallery integration with date tagging, side-by-side comparison mode, and long-press to delete
 - **Cycle Overview**: Percentage-based cycle tracking with 7 character-themed phases (Cozy Hermit, Curious Fawn, Capable Main Character, Social Sunbeam, Productive Goblin, Hungry Little Gremlin, Sleepy Little Potato). Shows phase insights and optional "What helps today" tips. Tap period history entries to delete them.
 
+### Nutrition Library Screens
+
+- **My Foods (MyFoodsScreen)**: Browse and manage custom foods plus core foods database. Features search bar, source filter chips (All, Custom, Core, USDA, OFF), pull-to-refresh. Tap food to view details, create new custom foods.
+- **Create Custom Food (CreateCustomFoodScreen)**: Form to add/edit custom foods with name, brand, serving info, and macros. Validates required fields.
+- **Food Detail (FoodDetailScreen)**: View food nutrition details, toggle favorite status, log to diary with serving adjustment.
+- **Meals (MealsScreen)**: Browse saved meal templates showing name, item count, and total macros per serving. Empty state prompts to create first meal.
+- **Meal Detail (MealDetailScreen)**: View meal composition with servings selector, total nutrition, and item breakdown. Actions: log meal to diary, edit meal, delete meal, toggle favorite.
+- **Edit Meal (EditMealScreen)**: Create or modify meal templates. Add/remove foods, adjust quantities, set default servings. Navigates to FoodSearch to add items.
+- **Favorites (FavoritesScreen)**: Quick access to favorited foods and meals. Filter tabs (All, Foods, Meals). Tap item to view details.
+- **Draft Parser (DraftParserScreen)**: Parse multi-line text input (comma/newline separated) into individual food entries. Match each to foods from database, log all resolved items at once.
+
 ### Data Edit/Delete Capabilities
 
 All logged data can be edited or deleted by tapping on the item to open an action modal:
