@@ -31,7 +31,7 @@ Four-tab bottom navigation with centered floating action button (FAB):
 4. More - Settings hub with all preferences, features, and data management
 
 **Floating Action Button (FAB)**: Centered 56px button overlapping tab bar by 28px, triggers PlusMenuSheet
-**PlusMenuSheet**: Bottom sheet with 2x2 grid (Log Food, Scan Label, Voice Log, Log Workout) and secondary rows (Log Meal, Copy Yesterday, Start Fast)
+**PlusMenuSheet**: Bottom sheet with 2x2 grid (Log Food, Scan Label, Voice Log, Log Workout) and secondary rows (Log Meal, Copy Yesterday, Start Fast, Log Water when water tracking enabled)
 
 Modal screens for: Terms acceptance, Onboarding flow, Food Search, Log Food, Add Workout (with exercise builder), Scan Label, Theme Picker, Edit Profile, Edit Macros
 
@@ -46,6 +46,8 @@ Modal screens for: Terms acceptance, Onboarding flow, Food Search, Log Food, Add
 - **Measurements**: Track 9 body measurements (weight, waist, hips, chest, neck, left/right arms, left/right thighs) with history and loss calculations per body part. Tap individual history entries to edit or delete them.
 - **Progress Photos**: Camera/gallery integration with date tagging, side-by-side comparison mode, and long-press to delete
 - **Cycle Overview**: Percentage-based cycle tracking with 7 character-themed phases (Cozy Hermit, Curious Fawn, Capable Main Character, Social Sunbeam, Productive Goblin, Hungry Little Gremlin, Sleepy Little Potato). Shows phase insights and optional "What helps today" tips. Tap period history entries to delete them.
+- **Water Tracking**: Track daily water intake in ounces. Enabled by default. Dashboard shows Water card with daily total and optional progress bar when goal is set. Quick-add presets (8, 12, 16, 24 oz) plus custom amount input. Set optional daily goal (common goals: 64, 80, 96, 128 oz) in More > Features > Daily Water Goal.
+- **Edit Water Goal**: Modal screen to set or remove daily water goal. Quick select buttons for common goals plus custom input.
 
 ### Nutrition Library Screens
 
