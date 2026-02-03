@@ -1,0 +1,188 @@
+Absolutely. Below is **polished, on brand, human help copy** that matches your privacy first, non preachy, slightly warm but still clean aesthetic. This is written so it can be dropped directly into the Help screen with minimal editing.
+
+You can paste this straight into Replit or hand it to the app builder.
+
+---
+
+## Help
+
+### Welcome
+
+This app is designed to be simple, private, and flexible. You do not need to log perfectly for it to work for you. Use what helps. Ignore what doesn’t.
+
+---
+
+## Quick Start
+
+### Logging Food
+
+You can log food in a few different ways. Use whichever is fastest for you.
+
+• Search for a food
+• Scan a nutrition label
+• Use voice logging
+• Manually add a custom food or recipe
+
+Food can be logged from:
+• The + button
+• The Diary screen
+• A specific meal like Breakfast, Lunch, Dinner, or Snack
+
+Once logged, your macros and calories update automatically.
+
+---
+
+### Scanning a Nutrition Label
+
+Use **Scan Label** to log packaged foods quickly.
+
+Tips for best results:
+• Hold the label flat
+• Use bright lighting
+• Fill the frame with the nutrition facts panel
+• Avoid glare or shadows
+
+After scanning, you’ll see a review screen where you can:
+• Edit values if needed
+• Save the food to My Foods
+• Save and log it immediately
+
+If scanning doesn’t work, you can always switch to manual entry.
+
+---
+
+### Voice Logging
+
+Voice logging is meant for brain dump style logging.
+
+Example:
+“One Greek yogurt, twelve ounces. One handful of granola.”
+
+The app will separate items into individual entries so you can review and log them one by one.
+
+You are always in control before anything is saved.
+
+---
+
+### Recipes and Meals
+
+You can save meals and recipes you eat often.
+
+Recipes can include:
+• Multiple ingredients
+• Individual ingredient macros
+• Custom serving sizes
+
+When logging a recipe, you can log one serving or adjust portions easily.
+
+---
+
+## Fasting
+
+If fasting is enabled, you can:
+• Start and stop fasts manually
+• Set a specific fasting duration
+• Track elapsed or remaining time
+
+Fasting is optional and can be turned off at any time in settings.
+
+---
+
+## Cycle Tracking
+
+Cycle tracking is optional and fully private.
+
+If enabled, the app can:
+• Track cycle length
+• Predict upcoming phases
+• Show gentle daily insights on the home screen
+
+Cycle information is based on percentages of your unique cycle length and does not require a fixed number of days.
+
+You can toggle this feature on or off in settings at any time.
+
+---
+
+## Goals and Progress
+
+You can set goals for:
+• Calories
+• Protein, carbs, and fat
+• Weight change
+
+Progress indicators are optional and can be hidden if you prefer a less visual experience.
+
+---
+
+## Privacy and Your Data
+
+Your data belongs to you.
+
+• All data is stored locally on your device
+• Nothing is uploaded to the cloud without your action
+• Photos used for label scanning are not saved unless you choose to save them
+• You can export your data at any time
+• You can delete all data at any time
+
+If you delete your data, it is permanently removed from your device.
+
+---
+
+## Troubleshooting
+
+### Food Search Is Empty
+
+If a food doesn’t appear in search:
+• Try a simpler name
+• Check My Foods or Favorites
+• Add it manually or scan the label
+
+Not every food exists in the database yet.
+
+---
+
+### Label Scan Isn’t Working
+
+If scanning fails:
+• Improve lighting
+• Fill the frame with the label
+• Try choosing a photo instead of the camera
+• Use manual entry if needed
+
+Label scan accuracy depends on image clarity.
+
+---
+
+### Data Isn’t Saving
+
+If something doesn’t appear after logging:
+• Confirm you tapped Log Food
+• Check the correct date and meal
+• Restart the app if needed
+
+If issues persist, reach out to support.
+
+---
+
+## Contact Support
+
+Need help or found a bug?
+
+Email us at
+**[support@macromuse.app](mailto:support@macromuse.app)**
+
+When possible, include:
+• What you were trying to do
+• What happened instead
+• Your device type
+
+We read every message.
+
+---
+
+If you want, next we can:
+• Rewrite this copy to be more playful or more clinical
+• Add tiny microcopy tooltips throughout the app
+• Create a “first week guide” that appears once and never again
+
+Just tell me the vibe.
