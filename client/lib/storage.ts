@@ -98,11 +98,17 @@ export interface Workout {
   id: string;
   name?: string;
   type: "walking" | "running" | "strength" | "yoga" | "cycling" | "other";
+  exerciseId?: string;
+  exerciseName?: string;
+  category?: string;
   duration: number;
   intensity: "light" | "moderate" | "hard";
+  metUsed?: number;
   caloriesBurned: number;
+  manualCalories?: boolean;
   date: string;
   exercises?: WorkoutExercise[];
+  notes?: string;
   createdAt: string;
 }
 

@@ -1,0 +1,166 @@
+BUILD MOVE EXERCISE SEARCH WITH RESEARCH BASED CALORIE ESTIMATES
+Do not use any external APIs for v1.
+Use MET values and compute calories based on user weight and minutes.
+
+WHY
+Calories burned depends on exercise intensity, duration, and body weight.
+We will use MET values from the Compendium of Physical Activities as the baseline. Use Harvard calorie tables as a sanity check. For HIIT and CrossFit intensity, use Compendium style values and a CrossFit MET reference that aligns with HIIT levels.
+
+CITATION SOURCES FOR YOUR OWN REFERENCE
+Compendium MET values PDF
+Harvard Health calories table
+HIIT MET values from the Compendium website
+CrossFit MET reference paper excerpt
+
+IMPLEMENTATION OVERVIEW
+1 Add a searchable ExercisePicker modal.
+2 Store a built in dataset of 50 exercises with 3 intensity MET values.
+3 Compute calories using user weight and duration.
+4 Save workouts and show totals on Move screen.
+
+CALORIE FORMULA
+Calories per minute = (MET * 3.5 * weightKg) / 200
+Total calories = calories per minute * minutes
+Round to nearest whole calorie.
+
+WEIGHT RULES
+User weight drives the math.
+Store weight in Profile or Settings.
+If missing, use default 160 lb and show a banner asking the user to add weight for better estimates.
+Convert pounds to kg: kg = lb / 2.20462
+
+INTENSITY LABELS
+Use these three labels in the UI:
+Light
+Medium
+Hard
+
+These map to the MET values in the dataset per activity.
+Hard CrossFit must estimate higher than Hard Yoga because MET is higher.
+
+UI CHANGES
+
+A MOVE SCREEN
+1 Header: Move
+2 Summary cards: minutes moved today, estimated calories today, workouts logged today
+3 Primary button: Log Workout
+4 List today’s workouts with name, duration, intensity, calories
+5 Tap workout opens edit screen
+6 Delete workout updates totals instantly
+
+B ADD WORKOUT SCREEN
+Fields:
+1 Exercise field with search
+Tap opens ExercisePicker modal:
+- Search bar
+- Popular list at top
+- Tapping exercise selects it and closes modal immediately
+2 Duration minutes input, default 30
+3 Intensity segmented control, Light Medium Hard
+4 Estimated calories card that updates live
+5 Toggle for manual calories override
+6 Save button
+
+DATABASE
+Create or confirm workouts table:
+id
+date (YYYY-MM-DD)
+exerciseId
+exerciseName
+category
+durationMinutes
+intensity (light, medium, hard)
+metUsed
+estimatedCalories
+manualCalories optional
+notes optional
+createdAt
+
+DATASET REQUIREMENT
+Create a constant EXERCISE_MET_DATA in code.
+Each item has:
+id
+name
+category
+metLight
+metMedium
+metHard
+
+Use the following 50 exercises and MET values.
+These are research based approximations aligned with the Compendium of Physical Activities.
+Walking values are directly from the Compendium.
+HIIT values are aligned to Compendium style HIIT entries.
+CrossFit values align to HIIT level estimates and CrossFit literature describing MET like HIIT.
+
+EXERCISE LIST WITH MET VALUES
+1 Walking easy (2.5 mph), cardio, 2.5, 3.0, 3.5
+2 Walking moderate (2.8 to 3.2 mph), cardio, 3.0, 3.5, 4.0
+3 Walking brisk (3.5 mph), cardio, 3.5, 4.3, 5.0
+4 Treadmill incline walk, cardio, 4.0, 6.0, 8.0
+5 Jogging, cardio, 6.0, 7.0, 8.0
+6 Running (6 mph), cardio, 8.0, 9.8, 11.5
+7 Cycling leisure (10 to 12 mph), cardio, 4.0, 6.0, 8.0
+8 Cycling vigorous (14 to 16 mph), cardio, 6.0, 8.0, 10.0
+9 Stationary bike, cardio, 4.8, 6.8, 8.8
+10 Elliptical, cardio, 4.8, 5.5, 6.5
+11 Stair stepper, cardio, 5.0, 8.8, 9.5
+12 Rowing machine, cardio, 4.8, 7.0, 8.5
+13 Rowing on water, outdoor, 5.0, 7.0, 8.5
+14 Jump rope, cardio, 8.0, 10.0, 12.3
+15 Swimming laps, cardio, 5.8, 7.0, 9.8
+16 Aqua aerobics, studio, 4.0, 5.5, 7.0
+17 Yoga gentle, studio, 2.0, 2.5, 3.0
+18 Yoga power, studio, 3.0, 4.0, 5.5
+19 Pilates, studio, 2.8, 3.5, 4.5
+20 Barre, studio, 3.0, 3.8, 5.0
+21 Stretching, recovery, 2.0, 2.3, 3.0
+22 Mobility session, recovery, 2.0, 2.5, 3.5
+23 Strength training general, strength, 3.0, 4.0, 6.0
+24 Weight lifting vigorous, strength, 5.0, 6.0, 6.5
+25 Bodyweight circuit, strength, 4.0, 6.0, 8.0
+26 Kettlebell workout, strength, 5.0, 7.0, 9.0
+27 HIIT, cardio, 7.0, 9.0, 11.0
+28 CrossFit, cardio, 8.0, 10.0, 12.0
+29 Bootcamp class, studio, 6.0, 8.0, 10.0
+30 Aerobics low impact, studio, 4.5, 5.0, 6.0
+31 Aerobics high impact, studio, 6.0, 7.3, 8.5
+32 Zumba, studio, 5.0, 6.5, 8.0
+33 Dance workout, studio, 4.0, 6.0, 7.5
+34 Hiking, outdoor, 5.0, 6.0, 7.5
+35 Hiking uphill, outdoor, 6.0, 7.5, 9.0
+36 Rucking, outdoor, 6.0, 7.0, 8.5
+37 Basketball, sport, 6.0, 8.0, 9.5
+38 Soccer, sport, 7.0, 8.5, 10.0
+39 Tennis, sport, 5.0, 7.3, 8.5
+40 Pickleball, sport, 4.0, 5.5, 7.0
+41 Volleyball, sport, 3.0, 4.0, 6.0
+42 Boxing drills or bag, sport, 6.0, 7.8, 10.0
+43 Kickboxing, sport, 7.0, 9.0, 10.5
+44 Martial arts, sport, 6.0, 8.0, 10.3
+45 Skating, sport, 4.0, 6.0, 8.0
+46 Skiing downhill, sport, 5.0, 6.8, 8.0
+47 Snowboarding, sport, 4.5, 5.5, 7.0
+48 Kayaking, outdoor, 3.5, 5.0, 6.5
+49 Paddleboarding, outdoor, 3.0, 4.0, 6.0
+50 Indoor rock climbing, sport, 5.0, 7.5, 9.0
+
+BEHAVIOR RULES
+1 When a user selects exercise, intensity, duration, and weight exists, show estimated calories.
+2 If weight missing, compute using default 160 lb but show banner to add weight.
+3 Allow manual calories override toggle.
+4 Save workout stores metUsed and estimatedCalories.
+5 Move screen totals sum workouts for selected date.
+
+TESTS
+A Verify weight scaling:
+Same workout, same duration, higher weight must produce higher calories.
+B Verify exercise differences:
+Hard CrossFit must produce higher calories than Hard Yoga at the same weight and duration.
+C Verify Harvard sanity check:
+For 155 lb user, 30 min moderate stationary cycling should be in the same range as Harvard’s chart, not wildly off.
+
+Do not add an API for this feature.
+Do not output large data dumps in chat.
+Implement the dataset in code and wire into UI.
+
+END
