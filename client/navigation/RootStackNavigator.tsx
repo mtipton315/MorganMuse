@@ -51,7 +51,7 @@ export type RootStackParamList = {
   Onboarding: undefined;
   Main: { screen?: keyof MainTabParamList };
   FoodSearch: { mealType?: MealType; date?: string; returnTo?: string; prefillQuery?: string; draftItemId?: string; mealId?: string };
-  LogFood: { food?: FoodParams; mealType?: MealType; date?: string };
+  LogFood: { food?: FoodParams; mealType?: MealType; date?: string; returnTo?: string; mealId?: string };
   LogMeal: undefined;
   LogMealEntry: { meal: any };
   CreateMeal: undefined;

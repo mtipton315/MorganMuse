@@ -150,7 +150,7 @@ export default function FoodSearchScreen() {
   const navigation = useNavigation<NavigationProp>();
   const route = useRoute<FoodSearchRouteProp>();
 
-  const { mealType = "lunch", date } = route.params || {};
+  const { mealType = "lunch", date, returnTo, mealId } = route.params || {};
   const selectedDate = date || new Date().toISOString().split("T")[0];
 
   const [searchQuery, setSearchQuery] = useState("");
@@ -254,20 +254,27 @@ export default function FoodSearchScreen() {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     }
 
-    navigation.replace("LogFood", {
-      food: {
-        name: food.name,
-        servingLabel: food.servingLabel,
-        gramsPerServing: food.gramsPerServing,
-        calories: food.calories,
-        protein: food.protein,
-        carbs: food.carbs,
-        fat: food.fat,
-        confidence: food.confidence,
-      },
-      mealType,
-      date: selectedDate,
-    });
+    if (returnTo === "EditMeal" && mealId) {
+      navigation.navigate("EditMeal", {
+        mealId,
+        selectedFood: food,
+      });
+    } else {
+      navigation.replace("LogFood", {
+        food: {
+          name: food.name,
+          servingLabel: food.servingLabel,
+          gramsPerServing: food.gramsPerServing,
+          calories: food.calories,
+          protein: food.protein,
+          carbs: food.carbs,
+          fat: food.fat,
+          confidence: food.confidence,
+        },
+        mealType,
+        date: selectedDate,
+      });
+    }
   };
 
   const handleSelectMeal = (meal: typeof meals[0]) => {
