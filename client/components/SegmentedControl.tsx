@@ -1,9 +1,11 @@
-import React from "react";
-import { StyleSheet, View, Pressable } from "react-native";
+import React, { useState, useCallback } from "react";
+import { StyleSheet, View, Pressable, LayoutChangeEvent } from "react-native";
 import Animated, {
   useAnimatedStyle,
   withTiming,
   Easing,
+  useSharedValue,
+  runOnJS,
 } from "react-native-reanimated";
 import * as Haptics from "expo-haptics";
 
@@ -17,6 +19,8 @@ interface SegmentedControlProps<T extends string> {
   onChange: (value: T) => void;
 }
 
+const CONTAINER_PADDING = 3;
+
 export function SegmentedControl<T extends string>({
   options,
   value,
@@ -24,6 +28,13 @@ export function SegmentedControl<T extends string>({
 }: SegmentedControlProps<T>) {
   const { theme } = useTheme();
   const selectedIndex = options.findIndex((opt) => opt.value === value);
+  
+  const [containerWidth, setContainerWidth] = useState(0);
+  
+  const handleLayout = useCallback((event: LayoutChangeEvent) => {
+    const { width } = event.nativeEvent.layout;
+    setContainerWidth(width);
+  }, []);
 
   const handlePress = (newValue: T) => {
     if (newValue !== value) {
@@ -32,17 +43,28 @@ export function SegmentedControl<T extends string>({
     }
   };
 
-  const indicatorStyle = useAnimatedStyle(() => ({
-    transform: [
-      {
-        translateX: withTiming(selectedIndex * (100 / options.length), {
-          duration: 200,
-          easing: Easing.out(Easing.cubic),
-        }),
-      },
-    ],
-    width: `${100 / options.length}%`,
-  }));
+  const innerWidth = containerWidth - (CONTAINER_PADDING * 2);
+  const segmentWidth = innerWidth / options.length;
+  const pillOffset = CONTAINER_PADDING + (selectedIndex * segmentWidth);
+
+  const indicatorStyle = useAnimatedStyle(() => {
+    if (containerWidth === 0) {
+      return { opacity: 0 };
+    }
+    
+    return {
+      opacity: 1,
+      width: segmentWidth,
+      transform: [
+        {
+          translateX: withTiming(pillOffset, {
+            duration: 200,
+            easing: Easing.out(Easing.cubic),
+          }),
+        },
+      ],
+    };
+  }, [containerWidth, selectedIndex, segmentWidth, pillOffset]);
 
   return (
     <View
@@ -50,6 +72,7 @@ export function SegmentedControl<T extends string>({
         styles.container,
         { backgroundColor: theme.divider },
       ]}
+      onLayout={handleLayout}
     >
       <Animated.View
         style={[
@@ -87,14 +110,14 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     height: 36,
     borderRadius: BorderRadius.xs,
-    padding: 3,
+    padding: CONTAINER_PADDING,
     position: "relative",
   },
   indicator: {
     position: "absolute",
-    top: 3,
-    bottom: 3,
-    left: 3,
+    top: CONTAINER_PADDING,
+    bottom: CONTAINER_PADDING,
+    left: 0,
     borderRadius: BorderRadius.xs - 2,
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 1 },

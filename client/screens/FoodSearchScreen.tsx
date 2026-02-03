@@ -340,6 +340,8 @@ export default function FoodSearchScreen() {
           data={foods}
           keyExtractor={(item) => item.id}
           renderItem={renderFoodItem}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
           contentContainerStyle={[
             styles.listContent,
             { paddingBottom: insets.bottom + Spacing.xl },

@@ -1,0 +1,76 @@
+FIX UI BUGS: SEGMENTED CONTROL HIGHLIGHT MISALIGNMENT + FOOD PICKER TAP TO SELECT
+
+Problem A: Segmented control highlight pill misalignment
+On LogFood screen, the segmented controls for Unit (Serving, Grams, Ounces) and Meal (Breakfast, Lunch, Dinner, Snack) have a white highlight pill that does not align with the selected option. The selected state updates logically, but the pill stops short and does not fully cover the selected button.
+
+Goal A:
+Make the highlight pill always align exactly with the selected segment, including on different screen sizes and themes.
+
+Requirements A:
+1. Replace any hard coded translateX values with dynamic measurement based on actual segment widths.
+2. Use onLayout to measure the container width and segment widths, then compute pill width and X offset.
+3. Account for container padding and border radius so the pill sits perfectly inside the control.
+4. Add a smooth animation for pill movement that remains accurate.
+5. Ensure the selected label text color updates correctly and consistently.
+6. Must work for both segmented controls:
+   Unit: Serving, Grams, Ounces
+   Meal: Breakfast, Lunch, Dinner, Snack
+
+Implementation suggestion A:
+Create a reusable SegmentedControl component:
+Props:
+- options array of { key, label }
+- value selected key
+- onChange
+- style overrides
+Component internally measures layout and animates pill translateX.
+Use flex row with equal width segments or measured widths, but pill must match exactly.
+
+Problem B: Food picker does not select on tap and does not dismiss
+When user searches and taps a food result on phone, it does not immediately select. User must drag the screen down to see selection feedback. Desired behavior is:
+Tap a food result, it highlights briefly if needed, then the picker closes automatically and LogFood screen shows the selected food.
+
+Goal B:
+Make food selection a single tap action:
+Tap a food item row, immediately navigate back or dismiss the modal and pass the selected food. No dragging required.
+
+Requirements B:
+1. Identify the screen or bottom sheet used for food search and selection (FoodSearchScreen, FoodPicker, or similar).
+2. Ensure each food row is a proper pressable:
+   Pressable or TouchableOpacity with onPress.
+3. Ensure parent scroll views or gesture handlers do not block taps:
+   - If using react-native-gesture-handler, ensure correct wrappers
+   - If using a bottom sheet, set enableContentPanningGesture and keyboard behaviors appropriately
+   - Set keyboardShouldPersistTaps="handled" (or always) on FlatList or ScrollView to allow taps while keyboard is open
+4. On food item press:
+   - Immediately call the selection callback
+   - Close the modal or navigate back
+   - Update the LogFood screen state so the selected food name and macros display instantly
+
+5. Add a visual press feedback:
+   - Brief highlight on press, then dismiss
+   - No requirement for a persistent selection screen
+
+6. If the food picker is a bottom sheet, implement dismiss on selection:
+   - If using a bottom sheet ref, call dismiss or close
+   - If using navigation, call navigation.goBack with params or navigation.navigate to LogFood with the selected food
+
+7. Confirm the selected food is passed as an object with consistent shape:
+id, name, brand optional, servingLabel, gramsPerServing optional, calories, protein, carbs, fat, source
+
+Files to check and update:
+- The reusable SegmentedControl component or the LogFood screen unit and meal selectors
+- Food search results list component using FlatList
+- Navigation wiring between FoodSearch and LogFood
+- Any bottom sheet wrapper components
+
+Testing checklist:
+1. On LogFood, select Unit Ounces. White pill must fully align over Ounces.
+2. On LogFood, select Meal Snack. White pill must fully align over Snack.
+3. Rotate or test on different screen sizes. Alignment must remain correct.
+4. In food search, tap a food result. It must immediately select and dismiss the picker.
+5. LogFood should show the selected food name and macros without needing to drag anything.
+
+Do not change the overall layout design, only fix the interaction and alignment issues.
+After implementing, confirm with a quick screen recording or description of the interaction flow.
+END
