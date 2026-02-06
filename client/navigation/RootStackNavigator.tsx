@@ -480,7 +480,7 @@ const TERMS_CONTENT = [
   {
     title: "8. Contact",
     content:
-      "Questions? Contact us at support@macromuse.app",
+      "Questions? Contact us at morganapps.co@gmail.com",
   },
 ];
 

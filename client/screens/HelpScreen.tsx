@@ -16,7 +16,7 @@ export default function HelpScreen() {
   const headerHeight = useHeaderHeight();
 
   const handleContactSupport = () => {
-    Linking.openURL("mailto:support@macromuse.app");
+    Linking.openURL("mailto:morganapps.co@gmail.com");
   };
 
   return (
@@ -245,7 +245,7 @@ export default function HelpScreen() {
           Need help or found a bug?
         </AppText>
         <AppButton onPress={handleContactSupport} style={styles.emailButton}>
-          Email support@macromuse.app
+          Email morganapps.co@gmail.com
         </AppButton>
         <AppText type="body" color="secondary" style={styles.paragraph}>
           When possible, include what you were trying to do, what happened

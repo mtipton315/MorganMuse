@@ -58,7 +58,7 @@ const TERMS_CONTENT = [
   {
     title: "8. Contact",
     content:
-      "If you have any questions about these terms or the app, please contact us at support@macromuse.app",
+      "If you have any questions about these terms or the app, please contact us at morganapps.co@gmail.com",
   },
 ];
 
