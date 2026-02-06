@@ -169,7 +169,11 @@ export default function ScanLabelScreen() {
       setMode("review");
     } catch (error) {
       console.error("OCR error:", error);
-      showOCRErrorOptions("Failed to process the image. Please try again.");
+      const isNetworkError = error instanceof TypeError && error.message?.includes("Network");
+      const errorMsg = isNetworkError
+        ? "Unable to connect. Check your connection and try again."
+        : "Failed to process the image. Please try again.";
+      showOCRErrorOptions(errorMsg);
     } finally {
       setScanning(false);
     }

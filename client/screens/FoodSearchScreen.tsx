@@ -18,6 +18,7 @@ import { useQuery } from "@tanstack/react-query";
 import { AppText } from "@/components/AppText";
 import { AppInput } from "@/components/AppInput";
 import { AppCard } from "@/components/AppCard";
+import { AppButton } from "@/components/AppButton";
 import { Badge } from "@/components/Badge";
 import { useTheme } from "@/hooks/useTheme";
 import { FoodStorage, MealsStorage, MealItemsStorage, Meal, MealItem } from "@/lib/storage";
@@ -206,14 +207,16 @@ export default function FoodSearchScreen() {
     setRecentFoods(recent);
   };
 
-  const { data: usdaResults = [], isLoading: isSearching } = useQuery({
+  const { data: usdaResults = [], isLoading: isSearching, error: searchError, refetch } = useQuery({
     queryKey: ["/api/search/usda", searchQuery],
     queryFn: async () => {
       if (!searchQuery.trim() || searchQuery.length < 2) return [];
       const url = new URL("/api/search/usda", getApiUrl());
       url.searchParams.set("q", searchQuery.trim());
       const response = await fetch(url.toString());
-      if (!response.ok) return [];
+      if (!response.ok) {
+        throw new Error("Server returned an error");
+      }
       const data = await response.json();
       return data.map((item: any) => ({
         ...item,
@@ -223,6 +226,7 @@ export default function FoodSearchScreen() {
     },
     enabled: searchQuery.length >= 2,
     staleTime: 60000,
+    retry: 1,
   });
 
   const getDisplayedFoods = useCallback((): FoodItem[] => {
@@ -433,6 +437,23 @@ export default function FoodSearchScreen() {
             Searching...
           </AppText>
         </View>
+      ) : searchError && searchQuery.length >= 2 ? (
+        <View style={styles.errorContainer}>
+          <Feather name="wifi-off" size={48} color={theme.textSecondary} />
+          <AppText
+            type="body"
+            color="secondary"
+            style={styles.errorText}
+          >
+            Unable to connect. Check your connection and try again.
+          </AppText>
+          <AppButton
+            onPress={() => refetch()}
+            style={styles.retryButton}
+          >
+            Retry
+          </AppButton>
+        </View>
       ) : (
         <FlatList
           data={foods}
@@ -582,5 +603,20 @@ const styles = StyleSheet.create({
   emptyText: {
     marginTop: Spacing.lg,
     textAlign: "center",
+  },
+  errorContainer: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingBottom: 100,
+    paddingHorizontal: Spacing.xl,
+  },
+  errorText: {
+    marginTop: Spacing.lg,
+    marginBottom: Spacing.lg,
+    textAlign: "center",
+  },
+  retryButton: {
+    paddingHorizontal: Spacing["2xl"],
   },
 });
