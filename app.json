@@ -9,7 +9,7 @@
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {
-      "supportsTablet": true,
+      "supportsTablet": false,
       "bundleIdentifier": "app.macromuse",
       "infoPlist": {
         "NSCameraUsageDescription": "MacroMuse uses your camera so you can take a photo of a meal and attach it to a food entry. Example: take a photo of your lunch to save with today's log.",
