@@ -36,9 +36,9 @@ const TERMS_CONTENT = [
       "If you choose to contribute to our Community Food Library, we may store anonymized food metadata (nutritional information only) to help improve the shared library. This is completely optional and off by default. No personal information or usage patterns are ever uploaded.",
   },
   {
-    title: "4. Ads Disclosure",
+    title: "4. Ad-Free Experience",
     content:
-      "MacroMuse displays minimal banner ads to support free access to all features. Ads are non-intrusive and only appear at the bottom of select screens. We do not use your health data for ad targeting.",
+      "MacroMuse is currently ad-free. We do not display any advertisements within the app and we do not use your health data for ad targeting. If this ever changes, we will update these terms in advance.",
   },
   {
     title: "5. No Medical Advice Disclaimer",

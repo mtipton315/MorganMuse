@@ -458,9 +458,9 @@ const TERMS_CONTENT = [
       "If you choose to contribute, we may store anonymized food metadata. This is completely optional and off by default.",
   },
   {
-    title: "4. Ads Disclosure",
+    title: "4. Ad-Free Experience",
     content:
-      "MacroMuse displays minimal banner ads to support free access. Ads are non-intrusive and we do not use your health data for ad targeting.",
+      "MacroMuse is currently ad-free. We do not display any advertisements within the app and we do not use your health data for ad targeting. If this ever changes, we will update these terms in advance.",
   },
   {
     title: "5. No Medical Advice Disclaimer",
