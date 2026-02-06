@@ -10,7 +10,13 @@
     "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "app.macromuse"
+      "bundleIdentifier": "app.macromuse",
+      "infoPlist": {
+        "NSCameraUsageDescription": "MacroMuse uses your camera so you can take a photo of a meal and attach it to a food entry. Example: take a photo of your lunch to save with today's log.",
+        "NSPhotoLibraryUsageDescription": "MacroMuse accesses your photo library so you can choose an existing photo to attach to a meal or progress entry. Example: select a photo of your dinner to add to today's log.",
+        "NSPhotoLibraryAddUsageDescription": "MacroMuse can save images to your photo library only when you choose to export or save a photo from the app. Example: save an image of your progress log to Photos.",
+        "NSMicrophoneUsageDescription": "MacroMuse uses the microphone only if you choose voice input to dictate notes. Example: dictate a meal note hands-free."
+      }
     },
     "android": {
       "adaptiveIcon": {
