@@ -8,6 +8,7 @@ import {
   Pressable,
   Alert,
   Platform,
+  Modal,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHeaderHeight } from "@react-navigation/elements";
@@ -16,7 +17,7 @@ import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { useTheme } from "@/hooks/useTheme";
 import { Spacing, BorderRadius, Typography } from "@/constants/theme";
-import { FoodStorage, FoodItem, RecentsStorage } from "@/lib/storage";
+import { FoodStorage, FoodItem, RecentsStorage, MealsStorage, MealItemsStorage } from "@/lib/storage";
 import { useDate, getDefaultMealType } from "@/contexts/DateContext";
 import { DatePicker } from "@/components/DatePicker";
 
@@ -73,6 +74,9 @@ export default function DraftParserScreen() {
   );
   const [showInput, setShowInput] = useState(true);
   const [logDate, setLogDate] = useState(new Date(selectedDateStr + "T12:00:00"));
+  const [showSaveMealModal, setShowSaveMealModal] = useState(false);
+  const [mealName, setMealName] = useState("");
+  const [savedFoods, setSavedFoods] = useState<FoodItem[]>([]);
 
   React.useEffect(() => {
     if (returnedFood && returnedItemId) {
@@ -143,7 +147,7 @@ export default function DraftParserScreen() {
     );
   };
 
-  const handleLogAllResolved = async () => {
+  const handleSave = async () => {
     const toLog = items.filter((i) => i.selectedFood && i.status === "unlogged");
     if (toLog.length === 0) {
       Alert.alert("Nothing to Log", "Select foods for items first.");
@@ -157,6 +161,8 @@ export default function DraftParserScreen() {
     const now = new Date();
     const timeStr = now.toTimeString().slice(0, 5);
     const dateStr = logDate.toISOString().split("T")[0];
+
+    const loggedFoods: FoodItem[] = [];
 
     for (const item of toLog) {
       if (!item.selectedFood) continue;
@@ -177,6 +183,7 @@ export default function DraftParserScreen() {
       });
 
       await RecentsStorage.addOrUpdate("food", item.selectedFood.id, item.selectedFood);
+      loggedFoods.push(item.selectedFood);
     }
 
     setItems((prev) =>
@@ -185,7 +192,50 @@ export default function DraftParserScreen() {
       )
     );
 
-    Alert.alert("Logged!", `${toLog.length} item(s) have been logged.`);
+    setSavedFoods(loggedFoods);
+    setMealName("");
+    setShowSaveMealModal(true);
+  };
+
+  const handleSaveAsMeal = async () => {
+    if (!mealName.trim()) return;
+
+    const meal = await MealsStorage.add({
+      name: mealName.trim(),
+      defaultServings: 1,
+    });
+
+    for (let i = 0; i < savedFoods.length; i++) {
+      const food = savedFoods[i];
+      await MealItemsStorage.add({
+        mealId: meal.id,
+        foodSource: food.source,
+        foodId: food.id,
+        foodNameSnapshot: food.name,
+        brandSnapshot: food.brand || "",
+        servingLabelSnapshot: food.servingLabel || "1 serving",
+        gramsPerServingSnapshot: food.gramsPerServing,
+        caloriesSnapshot: food.calories,
+        proteinSnapshot: food.protein,
+        carbsSnapshot: food.carbs,
+        fatSnapshot: food.fat,
+        quantity: 1,
+        unitLabel: "serving",
+        sortIndex: i,
+      });
+    }
+
+    setShowSaveMealModal(false);
+
+    if (Platform.OS !== "web") {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    }
+
+    navigation.goBack();
+  };
+
+  const handleSkipSaveMeal = () => {
+    setShowSaveMealModal(false);
   };
 
   const handleReset = () => {
@@ -405,14 +455,84 @@ export default function DraftParserScreen() {
         >
           <Pressable
             style={[styles.logAllButton, { backgroundColor: theme.primary }]}
-            onPress={handleLogAllResolved}
+            onPress={handleSave}
+            testID="button-save-draft"
           >
+            <Feather name="check" size={20} color={theme.buttonText} />
             <Text style={[styles.logAllButtonText, { color: theme.buttonText }]}>
-              Log All Resolved
+              Save
             </Text>
           </Pressable>
         </View>
       ) : null}
+
+      <Modal
+        visible={showSaveMealModal}
+        transparent
+        animationType="fade"
+        onRequestClose={handleSkipSaveMeal}
+      >
+        <Pressable
+          style={styles.modalOverlay}
+          onPress={handleSkipSaveMeal}
+        >
+          <Pressable
+            style={[styles.modalContent, { backgroundColor: theme.card }]}
+            onPress={() => {}}
+          >
+            <Feather name="layers" size={32} color={theme.primary} />
+            <Text style={[styles.modalTitle, { color: theme.textPrimary }]}>
+              Save as Meal?
+            </Text>
+            <Text style={[styles.modalBody, { color: theme.textSecondary }]}>
+              Save these {savedFoods.length} food{savedFoods.length !== 1 ? "s" : ""} as a reusable meal so you can log them all in one tap next time.
+            </Text>
+            <TextInput
+              style={[
+                styles.mealNameInput,
+                {
+                  backgroundColor: theme.backgroundSecondary,
+                  borderColor: theme.divider,
+                  color: theme.textPrimary,
+                },
+              ]}
+              placeholder="Meal name (e.g. Morning Bowl)"
+              placeholderTextColor={theme.textSecondary}
+              value={mealName}
+              onChangeText={setMealName}
+              autoFocus
+              testID="input-meal-name"
+            />
+            <View style={styles.modalActions}>
+              <Pressable
+                style={[styles.modalSecondaryButton, { borderColor: theme.divider }]}
+                onPress={handleSkipSaveMeal}
+                testID="button-skip-save-meal"
+              >
+                <Text style={[styles.modalSecondaryText, { color: theme.textSecondary }]}>
+                  No Thanks
+                </Text>
+              </Pressable>
+              <Pressable
+                style={[
+                  styles.modalPrimaryButton,
+                  {
+                    backgroundColor: theme.primary,
+                    opacity: mealName.trim() ? 1 : 0.5,
+                  },
+                ]}
+                onPress={handleSaveAsMeal}
+                disabled={!mealName.trim()}
+                testID="button-confirm-save-meal"
+              >
+                <Text style={[styles.modalPrimaryText, { color: theme.buttonText }]}>
+                  Save Meal
+                </Text>
+              </Pressable>
+            </View>
+          </Pressable>
+        </Pressable>
+      </Modal>
     </View>
   );
 }
@@ -587,8 +707,67 @@ const styles = StyleSheet.create({
     borderRadius: BorderRadius.md,
     justifyContent: "center",
     alignItems: "center",
+    flexDirection: "row" as const,
+    gap: Spacing.sm,
   },
   logAllButtonText: {
+    ...Typography.button,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.5)",
+    justifyContent: "center",
+    alignItems: "center",
+    padding: Spacing.xl,
+  },
+  modalContent: {
+    width: "100%" as any,
+    borderRadius: BorderRadius.lg,
+    padding: Spacing.xl,
+    alignItems: "center",
+    gap: Spacing.md,
+  },
+  modalTitle: {
+    ...Typography.sectionTitle,
+    textAlign: "center",
+  },
+  modalBody: {
+    ...Typography.body,
+    textAlign: "center",
+  },
+  mealNameInput: {
+    width: "100%" as any,
+    height: 48,
+    borderRadius: BorderRadius.md,
+    borderWidth: 1,
+    paddingHorizontal: Spacing.md,
+    ...Typography.body,
+  },
+  modalActions: {
+    flexDirection: "row" as const,
+    gap: Spacing.sm,
+    width: "100%" as any,
+    marginTop: Spacing.sm,
+  },
+  modalSecondaryButton: {
+    flex: 1,
+    height: 48,
+    borderRadius: BorderRadius.md,
+    borderWidth: 1,
+    justifyContent: "center" as const,
+    alignItems: "center" as const,
+  },
+  modalSecondaryText: {
+    ...Typography.button,
+  },
+  modalPrimaryButton: {
+    flex: 1,
+    height: 48,
+    borderRadius: BorderRadius.md,
+    justifyContent: "center" as const,
+    alignItems: "center" as const,
+  },
+  modalPrimaryText: {
     ...Typography.button,
   },
 });
