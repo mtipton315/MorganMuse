@@ -100,8 +100,8 @@ export function AddWaterModal({ visible, onClose, onAdd }: AddWaterModalProps) {
             </>
           ) : (
             <>
-              <View style={styles.presets}>
-                {PRESET_AMOUNTS.map((oz) => (
+              <View style={styles.presetRow}>
+                {[8, 12, 16].map((oz) => (
                   <Pressable
                     key={oz}
                     style={[styles.presetButton, { backgroundColor: theme.primary }]}
@@ -114,14 +114,25 @@ export function AddWaterModal({ visible, onClose, onAdd }: AddWaterModalProps) {
                   </Pressable>
                 ))}
               </View>
-
-              <AppButton
-                variant="secondary"
-                onPress={() => setShowCustom(true)}
-                style={styles.customButton}
-              >
-                Custom amount
-              </AppButton>
+              <View style={styles.presetRow}>
+                <Pressable
+                  style={[styles.presetButton, { backgroundColor: theme.primary }]}
+                  onPress={() => handlePresetAdd(24)}
+                  testID="water-preset-24"
+                >
+                  <AppText type="bodyMedium" style={{ color: theme.buttonText }}>
+                    24 oz
+                  </AppText>
+                </Pressable>
+                <Pressable
+                  style={[styles.presetButton, { borderWidth: 1, borderColor: theme.primary }]}
+                  onPress={() => setShowCustom(true)}
+                >
+                  <AppText type="bodyMedium" style={{ color: theme.primary }}>
+                    Custom
+                  </AppText>
+                </Pressable>
+              </View>
 
               <AppButton
                 variant="ghost"
@@ -155,23 +166,18 @@ const styles = StyleSheet.create({
     textAlign: "center",
     marginBottom: Spacing.lg,
   },
-  presets: {
+  presetRow: {
     flexDirection: "row",
-    flexWrap: "wrap",
     gap: Spacing.sm,
-    marginBottom: Spacing.lg,
+    marginBottom: Spacing.sm,
   },
   presetButton: {
     flex: 1,
-    minWidth: 70,
     paddingVertical: Spacing.md,
     paddingHorizontal: Spacing.sm,
     borderRadius: BorderRadius.md,
     alignItems: "center",
     justifyContent: "center",
-  },
-  customButton: {
-    marginBottom: Spacing.sm,
   },
   input: {
     marginBottom: Spacing.xs,
