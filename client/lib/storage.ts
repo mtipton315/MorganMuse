@@ -716,6 +716,15 @@ export const ProgressPhotoStorage = {
     return newPhoto;
   },
 
+  async update(id: string, updates: Partial<Pick<ProgressPhoto, "date" | "notes">>): Promise<void> {
+    const photos = await getArray<ProgressPhoto>(STORAGE_KEYS.PROGRESS_PHOTOS);
+    const index = photos.findIndex((p) => p.id === id);
+    if (index !== -1) {
+      photos[index] = { ...photos[index], ...updates };
+      await setArray(STORAGE_KEYS.PROGRESS_PHOTOS, photos);
+    }
+  },
+
   async delete(id: string): Promise<void> {
     const photos = await getArray<ProgressPhoto>(STORAGE_KEYS.PROGRESS_PHOTOS);
     await setArray(
