@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useCallback } from "react";
 import {
   View,
   Text,
@@ -12,7 +12,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHeaderHeight } from "@react-navigation/elements";
-import { useNavigation, useRoute } from "@react-navigation/native";
+import { useNavigation, useRoute, useFocusEffect } from "@react-navigation/native";
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { useTheme } from "@/hooks/useTheme";
@@ -29,6 +29,20 @@ interface DraftItem {
   status: "unlogged" | "logged" | "skipped";
   selectedFood?: FoodItem;
 }
+
+let pendingFoodSelection: { food: FoodItem; draftItemId: string } | null = null;
+
+export function setPendingFoodSelection(food: FoodItem, draftItemId: string) {
+  pendingFoodSelection = { food, draftItemId };
+}
+
+let persistedDraftState: {
+  items: DraftItem[];
+  inputText: string;
+  showInput: boolean;
+  mealType: "breakfast" | "lunch" | "dinner" | "snack";
+  logDate: string;
+} | null = null;
 
 function parseDraftText(text: string): DraftItem[] {
   const lines = text
@@ -64,32 +78,43 @@ export default function DraftParserScreen() {
   const route = useRoute<any>();
   const { selectedDateStr } = useDate();
 
-  const returnedFood = route.params?.selectedFood as FoodItem | undefined;
-  const returnedItemId = route.params?.draftItemId as string | undefined;
-
-  const [inputText, setInputText] = useState("");
-  const [items, setItems] = useState<DraftItem[]>([]);
+  const restored = persistedDraftState;
+  const [inputText, setInputText] = useState(restored?.inputText || "");
+  const [items, setItems] = useState<DraftItem[]>(restored?.items || []);
   const [mealType, setMealType] = useState<"breakfast" | "lunch" | "dinner" | "snack">(
-    getDefaultMealType()
+    restored?.mealType || getDefaultMealType()
   );
-  const [showInput, setShowInput] = useState(true);
-  const [logDate, setLogDate] = useState(new Date(selectedDateStr + "T12:00:00"));
+  const [showInput, setShowInput] = useState(restored ? restored.showInput : true);
+  const [logDate, setLogDate] = useState(
+    restored?.logDate
+      ? new Date(restored.logDate)
+      : new Date(selectedDateStr + "T12:00:00")
+  );
   const [showSaveMealModal, setShowSaveMealModal] = useState(false);
   const [mealName, setMealName] = useState("");
   const [savedFoods, setSavedFoods] = useState<FoodItem[]>([]);
 
   React.useEffect(() => {
-    if (returnedFood && returnedItemId) {
-      setItems((prev) =>
-        prev.map((item) =>
-          item.id === returnedItemId
-            ? { ...item, selectedFood: returnedFood }
-            : item
-        )
-      );
-      navigation.setParams({ selectedFood: undefined, draftItemId: undefined });
+    if (restored) {
+      persistedDraftState = null;
     }
-  }, [returnedFood, returnedItemId, navigation]);
+  }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      if (pendingFoodSelection) {
+        const { food, draftItemId } = pendingFoodSelection;
+        pendingFoodSelection = null;
+        setItems((prev) =>
+          prev.map((item) =>
+            item.id === draftItemId
+              ? { ...item, selectedFood: food }
+              : item
+          )
+        );
+      }
+    }, [])
+  );
 
   const handleParse = () => {
     if (!inputText.trim()) return;
@@ -101,6 +126,13 @@ export default function DraftParserScreen() {
   const currentScreenName = route.name;
 
   const handleFindFood = (item: DraftItem) => {
+    persistedDraftState = {
+      items,
+      inputText,
+      showInput,
+      mealType,
+      logDate: logDate.toISOString(),
+    };
     navigation.navigate("FoodSearch", {
       returnTo: currentScreenName,
       prefillQuery: item.suggestedName,
@@ -244,6 +276,7 @@ export default function DraftParserScreen() {
     setItems([]);
     setInputText("");
     setShowInput(true);
+    persistedDraftState = null;
   };
 
   const mealTypes = ["breakfast", "lunch", "dinner", "snack"] as const;

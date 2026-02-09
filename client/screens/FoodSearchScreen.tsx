@@ -259,10 +259,10 @@ export default function FoodSearchScreen() {
     }
 
     if ((returnTo === "DraftParser" || returnTo === "VoiceDraft") && draftItemId) {
-      navigation.navigate(returnTo as any, {
-        selectedFood: food,
-        draftItemId,
-      });
+      const { setPendingFoodSelection } = require("@/screens/DraftParserScreen");
+      setPendingFoodSelection(food, draftItemId);
+      navigation.goBack();
+      return;
     } else if (returnTo === "EditMeal" && mealId) {
       navigation.navigate("EditMeal", {
         mealId,
