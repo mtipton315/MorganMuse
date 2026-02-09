@@ -1,11 +1,12 @@
-import React, { useEffect, useCallback } from "react";
-import { StyleSheet, View, ActivityIndicator } from "react-native";
+import React, { useEffect, useCallback, Component, PropsWithChildren } from "react";
+import { StyleSheet, View, ActivityIndicator, Text, Pressable } from "react-native";
 import { NavigationContainer } from "@react-navigation/native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import * as SplashScreen from "expo-splash-screen";
+import { reloadAppAsync } from "expo";
 import {
   useFonts,
   Inter_400Regular,
@@ -24,6 +25,34 @@ import { AppProvider } from "@/contexts/AppContext";
 import { DateProvider } from "@/contexts/DateContext";
 
 SplashScreen.preventAutoHideAsync();
+
+function SimpleErrorFallback() {
+  return (
+    <View style={styles.errorContainer}>
+      <Text style={styles.errorTitle}>Something went wrong</Text>
+      <Text style={styles.errorMessage}>Please reload the app to continue.</Text>
+      <Pressable
+        style={styles.errorButton}
+        onPress={() => reloadAppAsync().catch(() => {})}
+      >
+        <Text style={styles.errorButtonText}>Try Again</Text>
+      </Pressable>
+    </View>
+  );
+}
+
+class OuterErrorBoundary extends Component<PropsWithChildren, { hasError: boolean }> {
+  state = { hasError: false };
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+  render() {
+    if (this.state.hasError) {
+      return <SimpleErrorFallback />;
+    }
+    return this.props.children;
+  }
+}
 
 function AppContent() {
   const { theme } = useAppTheme();
@@ -71,23 +100,25 @@ export default function App() {
   }
 
   return (
-    <ErrorBoundary>
+    <OuterErrorBoundary>
       <QueryClientProvider client={queryClient}>
         <SafeAreaProvider>
           <GestureHandlerRootView style={styles.root}>
             <KeyboardProvider>
               <ThemeProvider>
-                <AppProvider>
-                  <DateProvider>
-                    <AppContent />
-                  </DateProvider>
-                </AppProvider>
+                <ErrorBoundary>
+                  <AppProvider>
+                    <DateProvider>
+                      <AppContent />
+                    </DateProvider>
+                  </AppProvider>
+                </ErrorBoundary>
               </ThemeProvider>
             </KeyboardProvider>
           </GestureHandlerRootView>
         </SafeAreaProvider>
       </QueryClientProvider>
-    </ErrorBoundary>
+    </OuterErrorBoundary>
   );
 }
 
@@ -100,5 +131,38 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     backgroundColor: "#F6F8FC",
+  },
+  errorContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "#F6F8FC",
+    padding: 32,
+  },
+  errorTitle: {
+    fontSize: 22,
+    fontWeight: "700",
+    color: "#1A1A2E",
+    marginBottom: 12,
+    textAlign: "center",
+  },
+  errorMessage: {
+    fontSize: 16,
+    color: "#666",
+    marginBottom: 24,
+    textAlign: "center",
+  },
+  errorButton: {
+    backgroundColor: "#C74B7A",
+    paddingVertical: 14,
+    paddingHorizontal: 32,
+    borderRadius: 12,
+    minWidth: 200,
+    alignItems: "center",
+  },
+  errorButtonText: {
+    fontSize: 16,
+    fontWeight: "600",
+    color: "#FFFFFF",
   },
 });

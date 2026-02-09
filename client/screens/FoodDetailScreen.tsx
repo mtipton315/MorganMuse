@@ -31,16 +31,22 @@ export default function FoodDetailScreen() {
   const route = useRoute<any>();
   const { selectedDateStr } = useDate();
 
-  const food = route.params?.food as FoodItem;
+  const food = route.params?.food as FoodItem | undefined;
   const [isFavorite, setIsFavorite] = useState(false);
 
   useEffect(() => {
+    if (!food?.id) return;
     const checkFavorite = async () => {
       const fav = await FavoritesStorage.isFavorite("food", food.id);
       setIsFavorite(fav);
     };
     checkFavorite();
-  }, [food.id]);
+  }, [food?.id]);
+
+  if (!food) {
+    navigation.goBack();
+    return null;
+  }
 
   const handleLogFood = async () => {
     if (Platform.OS !== "web") {

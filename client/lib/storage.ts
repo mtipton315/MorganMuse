@@ -18,7 +18,7 @@ const STORAGE_KEYS = {
   WATER_LOGS: "@macromuse_water_logs",
 };
 
-export type FoodSource = "custom" | "core" | "usda" | "off" | "community";
+export type FoodSource = "custom" | "core" | "usda" | "off" | "community" | "openfoodfacts" | "recent";
 
 export interface FoodItem {
   id: string;
@@ -31,7 +31,8 @@ export interface FoodItem {
   carbs: number;
   fat: number;
   source: FoodSource;
-  createdAt: string;
+  confidence?: string;
+  createdAt?: string;
   updatedAt?: string;
 }
 
