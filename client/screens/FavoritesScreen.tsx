@@ -157,6 +157,17 @@ export default function FavoritesScreen() {
           />
         }
       >
+        <Pressable
+          style={[styles.addButton, { backgroundColor: theme.primary }]}
+          onPress={() => navigation.navigate("MyFoods")}
+          testID="button-add-favorites"
+        >
+          <Feather name="plus" size={20} color={theme.buttonText} />
+          <Text style={[styles.addButtonText, { color: theme.buttonText }]}>
+            Add Favorites
+          </Text>
+        </Pressable>
+
         <View style={styles.filterRow}>
           {(["all", "foods", "meals"] as FilterType[]).map((f) => (
             <Pressable
@@ -418,6 +429,18 @@ const styles = StyleSheet.create({
     marginTop: Spacing.sm,
   },
   secondaryCtaText: {
+    ...Typography.button,
+  },
+  addButton: {
+    flexDirection: "row" as const,
+    alignItems: "center" as const,
+    justifyContent: "center" as const,
+    gap: Spacing.sm,
+    paddingVertical: Spacing.md,
+    borderRadius: BorderRadius.md,
+    marginBottom: Spacing.lg,
+  },
+  addButtonText: {
     ...Typography.button,
   },
 });
