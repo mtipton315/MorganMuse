@@ -989,6 +989,7 @@ export interface Vitamin {
   dosage?: string;
   icon?: string;
   color: string;
+  scheduledDays?: number[];
   reminders: VitaminReminder[];
   createdAt: string;
 }

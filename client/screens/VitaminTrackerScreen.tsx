@@ -41,6 +41,24 @@ function getTodayStr(): string {
   return new Date().toISOString().split("T")[0];
 }
 
+function getTodayDayOfWeek(): number {
+  return new Date().getDay();
+}
+
+const DAY_LABELS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+function isScheduledForToday(vitamin: Vitamin): boolean {
+  if (!vitamin.scheduledDays || vitamin.scheduledDays.length === 0) return true;
+  return vitamin.scheduledDays.includes(getTodayDayOfWeek());
+}
+
+function formatSchedule(days?: number[]): string | null {
+  if (!days || days.length === 0 || days.length === 7) return null;
+  if (days.length === 5 && !days.includes(0) && !days.includes(6)) return "Weekdays";
+  if (days.length === 2 && days.includes(0) && days.includes(6)) return "Weekends";
+  return days.map((d) => DAY_LABELS[d]).join(", ");
+}
+
 export default function VitaminTrackerScreen() {
   const { theme } = useTheme();
   const insets = useSafeAreaInsets();
@@ -143,8 +161,10 @@ export default function VitaminTrackerScreen() {
     await loadData();
   };
 
-  const takenCount = vitamins.filter((v) => isAllTakenForVitamin(v)).length;
-  const totalCount = vitamins.length;
+  const todayVitamins = vitamins.filter(isScheduledForToday);
+  const offDayVitamins = vitamins.filter((v) => !isScheduledForToday(v));
+  const takenCount = todayVitamins.filter((v) => isAllTakenForVitamin(v)).length;
+  const totalCount = todayVitamins.length;
 
   if (loading) {
     return (
@@ -222,7 +242,16 @@ export default function VitaminTrackerScreen() {
         Today's Vitamins
       </AppText>
 
-      {vitamins.map((vitamin) => {
+      {todayVitamins.length === 0 ? (
+        <AppCard style={{ marginBottom: Spacing.md, alignItems: "center", paddingVertical: Spacing.xl }}>
+          <Feather name="calendar" size={32} color={theme.textSecondary} />
+          <AppText type="body" color="secondary" style={{ marginTop: Spacing.sm, textAlign: "center" }}>
+            No vitamins scheduled for today
+          </AppText>
+        </AppCard>
+      ) : null}
+
+      {todayVitamins.map((vitamin) => {
         const allTaken = isAllTakenForVitamin(vitamin);
         const streak = streaks[vitamin.id] || 0;
 
@@ -250,6 +279,11 @@ export default function VitaminTrackerScreen() {
                   {vitamin.dosage ? (
                     <AppText type="caption" color="secondary">
                       {vitamin.dosage}
+                    </AppText>
+                  ) : null}
+                  {formatSchedule(vitamin.scheduledDays) ? (
+                    <AppText type="micro" color="secondary">
+                      {formatSchedule(vitamin.scheduledDays)}
                     </AppText>
                   ) : null}
                 </View>
@@ -355,6 +389,53 @@ export default function VitaminTrackerScreen() {
           </Pressable>
         );
       })}
+
+      {offDayVitamins.length > 0 ? (
+        <>
+          <AppText type="sectionTitle" style={[styles.sectionTitle, { marginTop: Spacing.md }]}>
+            Not Scheduled Today
+          </AppText>
+          {offDayVitamins.map((vitamin) => (
+            <Pressable
+              key={vitamin.id}
+              onLongPress={() => handleVitaminPress(vitamin)}
+              testID={`vitamin-card-off-${vitamin.id}`}
+            >
+              <AppCard
+                style={StyleSheet.flatten([
+                  styles.vitaminCard,
+                  { borderLeftColor: vitamin.color, borderLeftWidth: 4, opacity: 0.5 },
+                ])}
+              >
+                <View style={styles.vitaminHeader}>
+                  <View style={[styles.vitaminIconContainer, { backgroundColor: vitamin.color + "20" }]}>
+                    <Feather name="heart" size={20} color={vitamin.color} />
+                  </View>
+                  <View style={styles.vitaminInfo}>
+                    <AppText type="bodyMedium">{vitamin.name}</AppText>
+                    {vitamin.dosage ? (
+                      <AppText type="caption" color="secondary">{vitamin.dosage}</AppText>
+                    ) : null}
+                    {formatSchedule(vitamin.scheduledDays) ? (
+                      <AppText type="micro" color="secondary">
+                        {formatSchedule(vitamin.scheduledDays)}
+                      </AppText>
+                    ) : null}
+                  </View>
+                  <Pressable
+                    style={styles.editButton}
+                    onPress={() => handleVitaminPress(vitamin)}
+                    testID={`vitamin-options-off-${vitamin.id}`}
+                    hitSlop={12}
+                  >
+                    <Feather name="more-vertical" size={18} color={theme.textSecondary} />
+                  </Pressable>
+                </View>
+              </AppCard>
+            </Pressable>
+          ))}
+        </>
+      ) : null}
 
       <AppButton
         onPress={() => navigation.navigate("AddVitamin")}

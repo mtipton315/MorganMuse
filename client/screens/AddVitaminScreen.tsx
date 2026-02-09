@@ -90,6 +90,9 @@ export default function AddVitaminScreen() {
   const [reminders, setReminders] = useState<VitaminReminder[]>(
     existingVitamin?.reminders || []
   );
+  const [scheduledDays, setScheduledDays] = useState<number[]>(
+    existingVitamin?.scheduledDays || [0, 1, 2, 3, 4, 5, 6]
+  );
   const [saving, setSaving] = useState(false);
   const [showTimePicker, setShowTimePicker] = useState(false);
   const [customHour, setCustomHour] = useState("8");
@@ -177,6 +180,7 @@ export default function AddVitaminScreen() {
           name: name.trim(),
           dosage: dosage.trim() || undefined,
           color: selectedColor,
+          scheduledDays: scheduledDays.length === 7 ? undefined : scheduledDays,
           reminders: remindersList,
         });
       } else {
@@ -184,6 +188,7 @@ export default function AddVitaminScreen() {
           name: name.trim(),
           dosage: dosage.trim() || undefined,
           color: selectedColor,
+          scheduledDays: scheduledDays.length === 7 ? undefined : scheduledDays,
           reminders: remindersList,
         });
       }
@@ -250,6 +255,105 @@ export default function AddVitaminScreen() {
               testID={`color-${color}`}
             />
           ))}
+        </View>
+      </AppCard>
+
+      <AppCard style={styles.formCard}>
+        <AppText type="sectionTitle" style={styles.sectionTitle}>
+          Schedule
+        </AppText>
+        <AppText type="caption" color="secondary" style={styles.reminderHint}>
+          Which days do you take this? Tap to select or deselect days.
+        </AppText>
+        <View style={styles.daysRow}>
+          {[
+            { label: "S", day: 0 },
+            { label: "M", day: 1 },
+            { label: "T", day: 2 },
+            { label: "W", day: 3 },
+            { label: "T", day: 4 },
+            { label: "F", day: 5 },
+            { label: "S", day: 6 },
+          ].map((item) => {
+            const active = scheduledDays.includes(item.day);
+            return (
+              <Pressable
+                key={item.day}
+                style={[
+                  styles.dayButton,
+                  {
+                    backgroundColor: active ? selectedColor : theme.backgroundRoot,
+                    borderColor: active ? selectedColor : theme.divider,
+                  },
+                ]}
+                onPress={() => {
+                  if (Platform.OS !== "web") {
+                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                  }
+                  setScheduledDays((prev) =>
+                    prev.includes(item.day)
+                      ? prev.filter((d) => d !== item.day)
+                      : [...prev, item.day].sort()
+                  );
+                }}
+                testID={`day-${item.day}`}
+              >
+                <AppText
+                  type="bodyMedium"
+                  style={{ color: active ? "#FFFFFF" : theme.text }}
+                >
+                  {item.label}
+                </AppText>
+              </Pressable>
+            );
+          })}
+        </View>
+        <View style={styles.daysShortcuts}>
+          <Pressable
+            style={[styles.dayShortcut, { borderColor: theme.divider }]}
+            onPress={() => {
+              if (Platform.OS !== "web") {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              }
+              setScheduledDays([0, 1, 2, 3, 4, 5, 6]);
+            }}
+          >
+            <AppText type="caption" style={{ color: scheduledDays.length === 7 ? selectedColor : theme.textSecondary }}>
+              Every Day
+            </AppText>
+          </Pressable>
+          <Pressable
+            style={[styles.dayShortcut, { borderColor: theme.divider }]}
+            onPress={() => {
+              if (Platform.OS !== "web") {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              }
+              setScheduledDays([1, 2, 3, 4, 5]);
+            }}
+          >
+            <AppText type="caption" style={{
+              color: scheduledDays.length === 5 && !scheduledDays.includes(0) && !scheduledDays.includes(6)
+                ? selectedColor : theme.textSecondary
+            }}>
+              Weekdays
+            </AppText>
+          </Pressable>
+          <Pressable
+            style={[styles.dayShortcut, { borderColor: theme.divider }]}
+            onPress={() => {
+              if (Platform.OS !== "web") {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              }
+              setScheduledDays([0, 6]);
+            }}
+          >
+            <AppText type="caption" style={{
+              color: scheduledDays.length === 2 && scheduledDays.includes(0) && scheduledDays.includes(6)
+                ? selectedColor : theme.textSecondary
+            }}>
+              Weekends
+            </AppText>
+          </Pressable>
         </View>
       </AppCard>
 
@@ -517,6 +621,30 @@ const styles = StyleSheet.create({
   reminderItemInfo: {
     flex: 1,
     marginLeft: Spacing.md,
+  },
+  daysRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    gap: Spacing.xs,
+    marginBottom: Spacing.md,
+  },
+  dayButton: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    borderWidth: 2,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  daysShortcuts: {
+    flexDirection: "row",
+    gap: Spacing.sm,
+  },
+  dayShortcut: {
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.xs,
+    borderRadius: BorderRadius.sm,
+    borderWidth: 1,
   },
   saveButton: {
     marginTop: Spacing.sm,
