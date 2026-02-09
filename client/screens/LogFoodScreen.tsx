@@ -37,9 +37,13 @@ export default function LogFoodScreen() {
   const food = route.params?.food;
   const passedMealType = route.params?.mealType;
   const passedDate = route.params?.date;
+  const editLogId = route.params?.editLogId;
+  const editQuantity = route.params?.editQuantity;
+  const editUnit = route.params?.editUnit;
+  const isEditing = !!editLogId;
 
-  const [quantity, setQuantity] = useState("1");
-  const [unit, setUnit] = useState<Unit>("serving");
+  const [quantity, setQuantity] = useState(editQuantity ? String(editQuantity) : "1");
+  const [unit, setUnit] = useState<Unit>((editUnit as Unit) || "serving");
   const [mealType, setMealType] = useState<MealType>(passedMealType || "lunch");
 
   useEffect(() => {
@@ -78,22 +82,34 @@ export default function LogFoodScreen() {
     const qty = parseFloat(quantity) || 0;
     const logDate = passedDate || new Date().toISOString().split("T")[0];
 
-    await FoodStorage.addFoodLog({
-      foodId: Date.now().toString(),
-      foodName: food.name,
-      quantity: qty,
-      unit,
-      mealType,
-      calories: macros.calories,
-      protein: macros.protein,
-      carbs: macros.carbs,
-      fat: macros.fat,
-      date: logDate,
-      time: new Date().toLocaleTimeString([], {
-        hour: "2-digit",
-        minute: "2-digit",
-      }),
-    });
+    if (isEditing && editLogId) {
+      await FoodStorage.updateFoodLog(editLogId, {
+        quantity: qty,
+        unit,
+        mealType,
+        calories: macros.calories,
+        protein: macros.protein,
+        carbs: macros.carbs,
+        fat: macros.fat,
+      });
+    } else {
+      await FoodStorage.addFoodLog({
+        foodId: Date.now().toString(),
+        foodName: food.name,
+        quantity: qty,
+        unit,
+        mealType,
+        calories: macros.calories,
+        protein: macros.protein,
+        carbs: macros.carbs,
+        fat: macros.fat,
+        date: logDate,
+        time: new Date().toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit",
+        }),
+      });
+    }
 
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     
@@ -284,7 +300,7 @@ export default function LogFoodScreen() {
           disabled={!isValid}
           style={styles.saveButton}
         >
-          Log Food
+          {isEditing ? "Update Food" : "Log Food"}
         </AppButton>
       </View>
     </View>

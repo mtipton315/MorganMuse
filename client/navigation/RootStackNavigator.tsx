@@ -51,7 +51,7 @@ export type RootStackParamList = {
   Onboarding: undefined;
   Main: { screen?: keyof MainTabParamList };
   FoodSearch: { mealType?: MealType; date?: string; returnTo?: string; prefillQuery?: string; draftItemId?: string; mealId?: string };
-  LogFood: { food?: FoodParams; mealType?: MealType; date?: string; returnTo?: string; mealId?: string };
+  LogFood: { food?: FoodParams; mealType?: MealType; date?: string; returnTo?: string; mealId?: string; editLogId?: string; editQuantity?: number; editUnit?: string };
   LogMeal: undefined;
   LogMealEntry: { meal: any };
   CreateMeal: undefined;
@@ -124,10 +124,10 @@ export default function RootStackNavigator() {
           <Stack.Screen
             name="LogFood"
             component={LogFoodScreen}
-            options={{
-              title: "Log Food",
+            options={({ route }) => ({
+              title: (route.params as any)?.editLogId ? "Edit Food" : "Log Food",
               presentation: "card",
-            }}
+            })}
           />
           <Stack.Screen
             name="AddWorkout"

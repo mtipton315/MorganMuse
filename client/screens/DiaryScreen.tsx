@@ -131,6 +131,29 @@ export default function DiaryScreen() {
     await loadData();
   };
 
+  const handleEditFood = () => {
+    if (!selectedFood) return;
+    setShowActionModal(false);
+    const qty = selectedFood.quantity > 0 ? selectedFood.quantity : 1;
+    navigation.navigate("LogFood", {
+      food: {
+        name: selectedFood.foodName,
+        servingLabel: selectedFood.unit === "serving" ? "1 serving" : `1 ${selectedFood.unit}`,
+        calories: Math.round(selectedFood.calories / qty),
+        protein: Math.round((selectedFood.protein / qty) * 10) / 10,
+        carbs: Math.round((selectedFood.carbs / qty) * 10) / 10,
+        fat: Math.round((selectedFood.fat / qty) * 10) / 10,
+        confidence: "manual",
+      },
+      mealType: selectedFood.mealType,
+      date: selectedFood.date,
+      editLogId: selectedFood.id,
+      editQuantity: selectedFood.quantity,
+      editUnit: selectedFood.unit,
+    });
+    setSelectedFood(null);
+  };
+
   return (
     <ScrollView
       style={[styles.container, { backgroundColor: theme.background }]}
@@ -336,6 +359,18 @@ export default function DiaryScreen() {
                 {selectedFood.calories} cal
               </AppText>
             ) : null}
+            <Pressable
+              style={[styles.actionItem, { borderBottomColor: theme.divider }]}
+              onPress={handleEditFood}
+            >
+              <Feather name="edit-2" size={20} color={theme.primary} />
+              <AppText
+                type="body"
+                style={[styles.actionText, { color: theme.primary }]}
+              >
+                Edit
+              </AppText>
+            </Pressable>
             <Pressable
               style={[styles.actionItem, { borderBottomColor: theme.divider }]}
               onPress={handleDeleteFood}
