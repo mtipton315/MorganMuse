@@ -159,12 +159,11 @@ const styles = StyleSheet.create({
   },
   quickButtons: {
     flexDirection: "row",
-    flexWrap: "wrap",
     gap: Spacing.sm,
+    marginBottom: Spacing.sm,
   },
   quickButton: {
     flex: 1,
-    minWidth: 70,
   },
   actions: {
     gap: Spacing.md,
