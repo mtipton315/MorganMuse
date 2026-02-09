@@ -12,10 +12,10 @@
       "supportsTablet": false,
       "bundleIdentifier": "app.macromuse",
       "infoPlist": {
-        "NSCameraUsageDescription": "MacroMuse uses the camera so users can take progress photos to track changes over time.",
-        "NSPhotoLibraryUsageDescription": "MacroMuse allows users to select photos from their library to add progress photos and track changes over time.",
-        "NSPhotoLibraryAddUsageDescription": "MacroMuse allows users to select photos from their library to add progress photos and track changes over time.",
-        "NSMicrophoneUsageDescription": "MacroMuse uses the microphone to let users dictate notes instead of typing."
+        "NSCameraUsageDescription": "MacroMuse needs camera access to scan nutrition labels and take progress photos.",
+        "NSPhotoLibraryUsageDescription": "MacroMuse needs access to your photos to add progress photos.",
+        "NSPhotoLibraryAddUsageDescription": "MacroMuse needs access to your photos to save progress photos.",
+        "NSMicrophoneUsageDescription": "MacroMuse needs microphone access to dictate notes."
       }
     },
     "android": {
@@ -39,6 +39,20 @@
           "imageWidth": 200,
           "resizeMode": "contain",
           "backgroundColor": "#F6F8FC"
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "MacroMuse needs camera access to scan nutrition labels and take progress photos.",
+          "microphonePermission": "MacroMuse needs microphone access to dictate notes."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "MacroMuse needs access to your photos to add progress photos.",
+          "cameraPermission": "MacroMuse needs camera access to take progress photos."
         }
       ],
       "expo-web-browser",
