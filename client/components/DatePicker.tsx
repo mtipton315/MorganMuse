@@ -18,6 +18,8 @@ interface DatePickerProps {
   onChange: (date: Date) => void;
   maximumDate?: Date;
   minimumDate?: Date;
+  label?: string;
+  containerStyle?: any;
 }
 
 export function DatePicker({
@@ -25,6 +27,8 @@ export function DatePicker({
   onChange,
   maximumDate,
   minimumDate,
+  label,
+  containerStyle,
 }: DatePickerProps) {
   const { theme } = useTheme();
   const [showPicker, setShowPicker] = useState(false);
@@ -58,20 +62,32 @@ export function DatePicker({
   if (Platform.OS === "web") {
     const dateValue = value.toISOString().split("T")[0];
     return (
-      <View style={styles.webContainer}>
-        <Feather name="calendar" size={18} color={theme.primary} />
-        <TextInput
-          style={[styles.webInput, { color: theme.textPrimary }]}
-          value={dateValue}
-          onChange={handleWebDateChange}
-          placeholder="YYYY-MM-DD"
-        />
+      <View style={[styles.webContainer, containerStyle]}>
+        {label ? (
+          <AppText type="caption" style={{ color: theme.textSecondary, marginBottom: Spacing.xs }}>
+            {label}
+          </AppText>
+        ) : null}
+        <View style={{ flexDirection: "row", alignItems: "center", gap: Spacing.sm }}>
+          <Feather name="calendar" size={18} color={theme.primary} />
+          <TextInput
+            style={[styles.webInput, { color: theme.textPrimary }]}
+            value={dateValue}
+            onChange={handleWebDateChange}
+            placeholder="YYYY-MM-DD"
+          />
+        </View>
       </View>
     );
   }
 
   return (
-    <>
+    <View style={containerStyle}>
+      {label ? (
+        <AppText type="caption" style={{ color: theme.textSecondary, marginBottom: Spacing.xs }}>
+          {label}
+        </AppText>
+      ) : null}
       <Pressable
         style={[styles.button, { backgroundColor: theme.primary + "12" }]}
         onPress={() => setShowPicker(true)}
@@ -125,7 +141,7 @@ export function DatePicker({
           minimumDate={minimumDate}
         />
       ) : null}
-    </>
+    </View>
   );
 }
 

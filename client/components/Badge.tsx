@@ -8,7 +8,7 @@ import { Spacing, BorderRadius } from "@/constants/theme";
 type BadgeVariant = "label" | "community" | "api" | "common" | "manual";
 
 interface BadgeProps {
-  variant: BadgeVariant;
+  variant: BadgeVariant | string | undefined;
   style?: ViewStyle;
 }
 
@@ -25,7 +25,8 @@ const badgeConfig: Record<
 
 export function Badge({ variant, style }: BadgeProps) {
   const { theme } = useTheme();
-  const config = badgeConfig[variant];
+  const safeVariant = (variant && variant in badgeConfig ? variant : "common") as BadgeVariant;
+  const config = badgeConfig[safeVariant];
 
   const getBadgeColor = () => {
     switch (variant) {
