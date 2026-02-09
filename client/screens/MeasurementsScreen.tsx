@@ -82,7 +82,11 @@ export default function MeasurementsScreen() {
   const getLatestMeasurement = (type: string): Measurement | undefined => {
     return measurements
       .filter((m) => m.type === type)
-      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())[0];
+      .sort((a, b) => {
+        const dateDiff = new Date(b.date).getTime() - new Date(a.date).getTime();
+        if (dateDiff !== 0) return dateDiff;
+        return b.id.localeCompare(a.id);
+      })[0];
   };
 
   const getEntryCount = (type: string): number => {

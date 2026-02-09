@@ -56,7 +56,11 @@ export default function MeasurementDetailScreen() {
     try {
       const byType = await MeasurementStorage.getByType(measurementType);
       const sorted = byType.sort(
-        (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
+        (a, b) => {
+          const dateDiff = new Date(b.date).getTime() - new Date(a.date).getTime();
+          if (dateDiff !== 0) return dateDiff;
+          return b.id.localeCompare(a.id);
+        }
       );
       setHistory(sorted);
     } catch (error) {
