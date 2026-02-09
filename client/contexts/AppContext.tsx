@@ -31,6 +31,7 @@ export interface AppSettings {
   cycleTipsEnabled: boolean;
   waterTrackingEnabled: boolean;
   waterGoalOz: number | null;
+  vitaminTrackingEnabled: boolean;
   adsEnabled: boolean;
 }
 
@@ -59,6 +60,7 @@ const defaultSettings: AppSettings = {
   cycleTipsEnabled: false,
   waterTrackingEnabled: true,
   waterGoalOz: null,
+  vitaminTrackingEnabled: false,
   adsEnabled: false,
 };
 

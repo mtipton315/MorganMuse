@@ -99,6 +99,13 @@ export default function MoreScreen() {
               onPress={() => navigation.navigate("CycleOverview")}
             />
           ) : null}
+          {settings.vitaminTrackingEnabled ? (
+            <ListRow
+              icon="heart"
+              label="Vitamins"
+              onPress={() => navigation.navigate("Vitamins")}
+            />
+          ) : null}
           <ListRow
             icon="clock"
             label="Fasting"
@@ -143,6 +150,15 @@ export default function MoreScreen() {
               }}
             />
           ) : null}
+          <ListRow
+            icon="heart"
+            label="Vitamin Tracking"
+            toggle={{
+              value: settings.vitaminTrackingEnabled,
+              onValueChange: (value) =>
+                updateSettings({ vitaminTrackingEnabled: value }),
+            }}
+          />
           <ListRow
             icon="bell"
             label="Fasting Reminders"

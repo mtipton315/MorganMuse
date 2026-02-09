@@ -27,6 +27,8 @@ import EditMealScreen from "@/screens/EditMealScreen";
 import FavoritesScreen from "@/screens/FavoritesScreen";
 import DraftParserScreen from "@/screens/DraftParserScreen";
 import EditWaterGoalScreen from "@/screens/EditWaterGoalScreen";
+import VitaminTrackerScreen from "@/screens/VitaminTrackerScreen";
+import AddVitaminScreen from "@/screens/AddVitaminScreen";
 import HelpScreen from "@/screens/HelpScreen";
 import ExportDataScreen from "@/screens/ExportDataScreen";
 import DeleteAllDataScreen from "@/screens/DeleteAllDataScreen";
@@ -82,6 +84,8 @@ export type RootStackParamList = {
   Favorites: undefined;
   DraftParser: { selectedFood?: FoodItem; draftItemId?: string };
   EditWaterGoal: undefined;
+  Vitamins: undefined;
+  AddVitamin: { vitamin?: any } | undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -210,6 +214,22 @@ export default function RootStackNavigator() {
               title: "Water Goal",
               presentation: "modal",
             }}
+          />
+          <Stack.Screen
+            name="Vitamins"
+            component={VitaminTrackerScreen}
+            options={{
+              title: "Vitamins",
+              presentation: "card",
+            }}
+          />
+          <Stack.Screen
+            name="AddVitamin"
+            component={AddVitaminScreen}
+            options={({ route }) => ({
+              title: (route.params as any)?.vitamin ? "Edit Vitamin" : "Add Vitamin",
+              presentation: "modal",
+            })}
           />
           <Stack.Screen
             name="Measurements"

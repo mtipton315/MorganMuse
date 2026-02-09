@@ -55,6 +55,13 @@
           "cameraPermission": "MacroMuse needs camera access to take progress photos."
         }
       ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/images/icon.png",
+          "color": "#0A2A66"
+        }
+      ],
       "expo-web-browser",
       "expo-sqlite",
       "expo-secure-store"

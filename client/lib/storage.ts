@@ -16,6 +16,8 @@ const STORAGE_KEYS = {
   WEIGHT_GOAL: "@macromuse_weight_goal",
   TRACKING_START_DATE: "@macromuse_start_date",
   WATER_LOGS: "@macromuse_water_logs",
+  VITAMINS: "@macromuse_vitamins",
+  VITAMIN_LOGS: "@macromuse_vitamin_logs",
 };
 
 export type FoodSource = "custom" | "core" | "usda" | "off" | "community" | "openfoodfacts" | "recent";
@@ -978,6 +980,120 @@ export const WaterStorage = {
       filtered.push(log);
     }
     await AsyncStorage.setItem(STORAGE_KEYS.WATER_LOGS, JSON.stringify(filtered));
+  },
+};
+
+export interface Vitamin {
+  id: string;
+  name: string;
+  dosage?: string;
+  icon?: string;
+  color: string;
+  reminders: VitaminReminder[];
+  createdAt: string;
+}
+
+export interface VitaminReminder {
+  id: string;
+  hour: number;
+  minute: number;
+  label: string;
+  enabled: boolean;
+  notificationId?: string;
+}
+
+export interface VitaminLog {
+  id: string;
+  vitaminId: string;
+  date: string;
+  reminderId?: string;
+  takenAt: string;
+}
+
+export const VitaminStorage = {
+  async getAll(): Promise<Vitamin[]> {
+    return getArray<Vitamin>(STORAGE_KEYS.VITAMINS);
+  },
+
+  async save(vitamin: Omit<Vitamin, "id" | "createdAt">): Promise<Vitamin> {
+    const vitamins = await getArray<Vitamin>(STORAGE_KEYS.VITAMINS);
+    const newVitamin: Vitamin = {
+      ...vitamin,
+      id: generateId(),
+      createdAt: new Date().toISOString(),
+    };
+    vitamins.push(newVitamin);
+    await setArray(STORAGE_KEYS.VITAMINS, vitamins);
+    return newVitamin;
+  },
+
+  async update(id: string, updates: Partial<Vitamin>): Promise<void> {
+    const vitamins = await getArray<Vitamin>(STORAGE_KEYS.VITAMINS);
+    const updated = vitamins.map((v) =>
+      v.id === id ? { ...v, ...updates } : v
+    );
+    await setArray(STORAGE_KEYS.VITAMINS, updated);
+  },
+
+  async delete(id: string): Promise<void> {
+    const vitamins = await getArray<Vitamin>(STORAGE_KEYS.VITAMINS);
+    await setArray(
+      STORAGE_KEYS.VITAMINS,
+      vitamins.filter((v) => v.id !== id)
+    );
+    const logs = await getArray<VitaminLog>(STORAGE_KEYS.VITAMIN_LOGS);
+    await setArray(
+      STORAGE_KEYS.VITAMIN_LOGS,
+      logs.filter((l) => l.vitaminId !== id)
+    );
+  },
+
+  async logTaken(vitaminId: string, date: string, reminderId?: string): Promise<VitaminLog> {
+    const logs = await getArray<VitaminLog>(STORAGE_KEYS.VITAMIN_LOGS);
+    const newLog: VitaminLog = {
+      id: generateId(),
+      vitaminId,
+      date,
+      reminderId,
+      takenAt: new Date().toISOString(),
+    };
+    logs.push(newLog);
+    await setArray(STORAGE_KEYS.VITAMIN_LOGS, logs);
+    return newLog;
+  },
+
+  async unlogTaken(vitaminId: string, date: string, reminderId?: string): Promise<void> {
+    const logs = await getArray<VitaminLog>(STORAGE_KEYS.VITAMIN_LOGS);
+    const filtered = logs.filter((l) => {
+      if (l.vitaminId !== vitaminId || l.date !== date) return true;
+      if (reminderId && l.reminderId !== reminderId) return true;
+      return false;
+    });
+    await setArray(STORAGE_KEYS.VITAMIN_LOGS, filtered);
+  },
+
+  async getLogsByDate(date: string): Promise<VitaminLog[]> {
+    const logs = await getArray<VitaminLog>(STORAGE_KEYS.VITAMIN_LOGS);
+    return logs.filter((l) => l.date === date);
+  },
+
+  async getStreak(vitaminId: string): Promise<number> {
+    const logs = await getArray<VitaminLog>(STORAGE_KEYS.VITAMIN_LOGS);
+    const vitaminLogs = logs.filter((l) => l.vitaminId === vitaminId);
+    const dates = [...new Set(vitaminLogs.map((l) => l.date))].sort().reverse();
+    let streak = 0;
+    const today = new Date();
+    for (let i = 0; i < dates.length; i++) {
+      const expected = new Date(today);
+      expected.setDate(expected.getDate() - i);
+      const expectedStr = expected.toISOString().split("T")[0];
+      if (dates[i] === expectedStr) {
+        streak++;
+      } else {
+        break;
+      }
+    }
+    return streak;
   },
 };
 
