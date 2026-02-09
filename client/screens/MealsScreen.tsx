@@ -97,16 +97,28 @@ export default function MealsScreen() {
           />
         }
       >
-        <Pressable
-          style={[styles.addButton, { backgroundColor: theme.primary }]}
-          onPress={handleCreateMeal}
-          testID="button-add-meal"
-        >
-          <Feather name="plus" size={20} color={theme.buttonText} />
-          <Text style={[styles.addButtonText, { color: theme.buttonText }]}>
-            Add Meal
-          </Text>
-        </Pressable>
+        <View style={styles.actionButtons}>
+          <Pressable
+            style={[styles.addButton, { backgroundColor: theme.primary }]}
+            onPress={handleCreateMeal}
+            testID="button-add-meal"
+          >
+            <Feather name="plus" size={20} color={theme.buttonText} />
+            <Text style={[styles.addButtonText, { color: theme.buttonText }]}>
+              Add Meal
+            </Text>
+          </Pressable>
+          <Pressable
+            style={[styles.voiceButton, { borderColor: theme.primary }]}
+            onPress={() => navigation.navigate("VoiceDraft")}
+            testID="button-voice-log"
+          >
+            <Feather name="mic" size={20} color={theme.primary} />
+            <Text style={[styles.voiceButtonText, { color: theme.primary }]}>
+              Voice Log
+            </Text>
+          </Pressable>
+        </View>
 
         {meals.length === 0 ? (
           <View style={styles.emptyState}>
@@ -233,16 +245,34 @@ const styles = StyleSheet.create({
   secondaryCtaText: {
     ...Typography.button,
   },
+  actionButtons: {
+    flexDirection: "row" as const,
+    gap: Spacing.sm,
+    marginBottom: Spacing.lg,
+  },
   addButton: {
+    flex: 1,
     flexDirection: "row" as const,
     alignItems: "center" as const,
     justifyContent: "center" as const,
     gap: Spacing.sm,
     paddingVertical: Spacing.md,
     borderRadius: BorderRadius.md,
-    marginBottom: Spacing.lg,
   },
   addButtonText: {
+    ...Typography.button,
+  },
+  voiceButton: {
+    flex: 1,
+    flexDirection: "row" as const,
+    alignItems: "center" as const,
+    justifyContent: "center" as const,
+    gap: Spacing.sm,
+    paddingVertical: Spacing.md,
+    borderRadius: BorderRadius.md,
+    borderWidth: 1.5,
+  },
+  voiceButtonText: {
     ...Typography.button,
   },
 });
