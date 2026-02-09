@@ -491,6 +491,7 @@ const styles = StyleSheet.create({
   timerValue: {
     fontSize: 48,
     fontWeight: "700",
+    lineHeight: 58,
     marginBottom: Spacing.xl,
   },
   progressBar: {
