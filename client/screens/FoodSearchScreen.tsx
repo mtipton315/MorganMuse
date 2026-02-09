@@ -151,7 +151,7 @@ export default function FoodSearchScreen() {
   const navigation = useNavigation<NavigationProp>();
   const route = useRoute<FoodSearchRouteProp>();
 
-  const { mealType = "lunch", date, returnTo, prefillQuery, mealId } = route.params || {};
+  const { mealType = "lunch", date, returnTo, prefillQuery, mealId, draftItemId } = route.params || {};
   const selectedDate = date || new Date().toISOString().split("T")[0];
 
   const [searchQuery, setSearchQuery] = useState(prefillQuery || "");
@@ -258,7 +258,12 @@ export default function FoodSearchScreen() {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     }
 
-    if (returnTo === "EditMeal" && mealId) {
+    if ((returnTo === "DraftParser" || returnTo === "VoiceDraft") && draftItemId) {
+      navigation.navigate(returnTo as any, {
+        selectedFood: food,
+        draftItemId,
+      });
+    } else if (returnTo === "EditMeal" && mealId) {
       navigation.navigate("EditMeal", {
         mealId,
         selectedFood: food,

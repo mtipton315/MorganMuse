@@ -98,9 +98,11 @@ export default function DraftParserScreen() {
     setShowInput(false);
   };
 
+  const currentScreenName = route.name;
+
   const handleFindFood = (item: DraftItem) => {
     navigation.navigate("FoodSearch", {
-      returnTo: "DraftParser",
+      returnTo: currentScreenName,
       prefillQuery: item.suggestedName,
       draftItemId: item.id,
     });
