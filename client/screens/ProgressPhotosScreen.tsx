@@ -7,6 +7,8 @@ import {
   Platform,
   Modal,
   Dimensions,
+  Alert,
+  Linking,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHeaderHeight } from "@react-navigation/elements";
@@ -56,10 +58,32 @@ export default function ProgressPhotosScreen() {
     }, [loadPhotos])
   );
 
+  const showPermissionAlert = (type: "camera" | "photos") => {
+    const title = type === "camera" ? "Camera Access Needed" : "Photo Access Needed";
+    const message =
+      type === "camera"
+        ? "MacroMuse needs camera access to take progress photos. Please allow access in Settings."
+        : "MacroMuse needs access to your photos to add progress photos. Please allow access in Settings.";
+
+    const buttons: any[] = [{ text: "Not Now", style: "cancel" }];
+    if (Platform.OS !== "web") {
+      buttons.push({
+        text: "Open Settings",
+        onPress: () => {
+          try {
+            Linking.openSettings();
+          } catch (e) {}
+        },
+      });
+    }
+    Alert.alert(title, message, buttons);
+  };
+
   const handleTakePhoto = async () => {
     const permissionResult = await ImagePicker.requestCameraPermissionsAsync();
-    
+
     if (!permissionResult.granted) {
+      showPermissionAlert("camera");
       return;
     }
 
@@ -77,8 +101,9 @@ export default function ProgressPhotosScreen() {
 
   const handlePickPhoto = async () => {
     const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    
+
     if (!permissionResult.granted) {
+      showPermissionAlert("photos");
       return;
     }
 
