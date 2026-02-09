@@ -14,6 +14,7 @@ import AddPeriodScreen from "@/screens/AddPeriodScreen";
 import EditMacrosScreen from "@/screens/EditMacrosScreen";
 import EditProfileScreen from "@/screens/EditProfileScreen";
 import MeasurementsScreen from "@/screens/MeasurementsScreen";
+import MeasurementDetailScreen from "@/screens/MeasurementDetailScreen";
 import FastScreen from "@/screens/FastScreen";
 import ProgressPhotosScreen from "@/screens/ProgressPhotosScreen";
 import WeightGoalScreen from "@/screens/WeightGoalScreen";
@@ -62,6 +63,7 @@ export type RootStackParamList = {
   EditProfile: undefined;
   EditMacros: undefined;
   Measurements: undefined;
+  MeasurementDetail: { measurementType: string; label: string; unit: string };
   ProgressPhotos: undefined;
   WeightGoal: undefined;
   Fasting: undefined;
@@ -216,6 +218,14 @@ export default function RootStackNavigator() {
               title: "Measurements",
               presentation: "card",
             }}
+          />
+          <Stack.Screen
+            name="MeasurementDetail"
+            component={MeasurementDetailScreen}
+            options={({ route }) => ({
+              title: (route.params as any)?.label || "Details",
+              presentation: "card",
+            })}
           />
           <Stack.Screen
             name="ProgressPhotos"

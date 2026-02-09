@@ -9,7 +9,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHeaderHeight } from "@react-navigation/elements";
-import { useFocusEffect } from "@react-navigation/native";
+import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 
@@ -45,6 +45,7 @@ export default function MeasurementsScreen() {
   const { theme } = useTheme();
   const insets = useSafeAreaInsets();
   const headerHeight = useHeaderHeight();
+  const navigation = useNavigation<any>();
 
   const [measurements, setMeasurements] = useState<Measurement[]>([]);
   const [losses, setLosses] = useState<MeasurementLoss[]>([]);
@@ -53,10 +54,6 @@ export default function MeasurementsScreen() {
   const [value, setValue] = useState("");
   const [measurementDate, setMeasurementDate] = useState(new Date());
   const [saving, setSaving] = useState(false);
-  const [selectedMeasurement, setSelectedMeasurement] = useState<Measurement | null>(null);
-  const [showActionModal, setShowActionModal] = useState(false);
-  const [showEditModal, setShowEditModal] = useState(false);
-  const [editValue, setEditValue] = useState("");
 
   const loadData = useCallback(async () => {
     try {
@@ -88,10 +85,8 @@ export default function MeasurementsScreen() {
       .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())[0];
   };
 
-  const getMeasurementHistory = (type: string): Measurement[] => {
-    return measurements
-      .filter((m) => m.type === type)
-      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+  const getEntryCount = (type: string): number => {
+    return measurements.filter((m) => m.type === type).length;
   };
 
   const getLossForType = (type: string): MeasurementLoss | undefined => {
@@ -112,51 +107,12 @@ export default function MeasurementsScreen() {
     setShowAddModal(true);
   };
 
-  const handleMeasurementPress = (measurement: Measurement) => {
-    setSelectedMeasurement(measurement);
-    setShowActionModal(true);
-    if (Platform.OS !== "web") {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    }
-  };
-
-  const handleEditMeasurement = () => {
-    if (!selectedMeasurement) return;
-    setEditValue(selectedMeasurement.value.toString());
-    setShowActionModal(false);
-    setShowEditModal(true);
-  };
-
-  const handleDeleteMeasurement = async () => {
-    if (!selectedMeasurement) return;
-    if (Platform.OS !== "web") {
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
-    }
-    await MeasurementStorage.delete(selectedMeasurement.id);
-    setShowActionModal(false);
-    setSelectedMeasurement(null);
-    await loadData();
-  };
-
-  const handleSaveEdit = async () => {
-    if (!selectedMeasurement || saving) return;
-    setSaving(true);
-
-    try {
-      await MeasurementStorage.update(selectedMeasurement.id, {
-        value: parseFloat(editValue) || selectedMeasurement.value,
-      });
-      if (Platform.OS !== "web") {
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      }
-      setShowEditModal(false);
-      setSelectedMeasurement(null);
-      await loadData();
-    } catch (error) {
-      console.error("Error updating measurement:", error);
-    } finally {
-      setSaving(false);
-    }
+  const handleCardPress = (mt: typeof MEASUREMENT_TYPES[0]) => {
+    navigation.navigate("MeasurementDetail", {
+      measurementType: mt.type,
+      label: mt.label,
+      unit: mt.unit,
+    });
   };
 
   const handleSave = async () => {
@@ -233,100 +189,84 @@ export default function MeasurementsScreen() {
 
         {MEASUREMENT_TYPES.map((mt) => {
           const latest = getLatestMeasurement(mt.type);
-          const history = getMeasurementHistory(mt.type);
           const loss = getLossForType(mt.type);
+          const count = getEntryCount(mt.type);
 
           return (
-            <AppCard key={mt.type} style={styles.measurementCard}>
-              <View style={styles.measurementHeader}>
-                <View style={styles.measurementInfo}>
-                  <AppText type="bodyMedium">{mt.label}</AppText>
-                  {latest ? (
-                    <AppText type="caption" color="secondary">
-                      Last: {formatDate(latest.date)}
-                    </AppText>
-                  ) : null}
-                </View>
-                <View style={styles.measurementRight}>
-                  {latest ? (
-                    <AppText type="bodyMedium">
-                      {latest.value} {mt.unit}
-                    </AppText>
-                  ) : (
-                    <AppText type="body" color="secondary">
-                      Not logged
-                    </AppText>
-                  )}
-                  <Pressable
-                    onPress={() => handleAddMeasurement(mt.type)}
-                    style={[
-                      styles.addButton,
-                      { backgroundColor: theme.primary + "15" },
-                    ]}
-                  >
-                    <Feather name="plus" size={18} color={theme.primary} />
-                  </Pressable>
-                </View>
-              </View>
-
-              {loss ? (
-                <View
-                  style={[styles.lossRow, { backgroundColor: theme.background }]}
-                >
-                  <Feather
-                    name={loss.total > 0 ? "arrow-down" : "arrow-up"}
-                    size={16}
-                    color={loss.total > 0 ? theme.success : theme.warning}
-                  />
-                  <AppText
-                    type="bodyMedium"
-                    style={{
-                      color: loss.total > 0 ? theme.success : theme.warning,
-                      marginLeft: Spacing.xs,
-                    }}
-                  >
-                    {Math.abs(loss.total).toFixed(1)} {loss.unit}{" "}
-                    {loss.total > 0 ? "lost" : "gained"}
-                  </AppText>
-                </View>
-              ) : null}
-
-              {history.length > 1 ? (
-                <View style={styles.historySection}>
-                  <AppText
-                    type="caption"
-                    color="secondary"
-                    style={styles.historyTitle}
-                  >
-                    History
-                  </AppText>
-                  {history.slice(0, 5).map((m, index) => (
-                    <Pressable
-                      key={m.id}
-                      style={[
-                        styles.historyItem,
-                        {
-                          borderBottomColor: theme.divider,
-                          borderBottomWidth:
-                            index < Math.min(history.length, 5) - 1 ? 1 : 0,
-                        },
-                      ]}
-                      onPress={() => handleMeasurementPress(m)}
-                    >
+            <Pressable
+              key={mt.type}
+              onPress={() => handleCardPress(mt)}
+              testID={`card-measurement-${mt.type}`}
+            >
+              <AppCard style={styles.measurementCard}>
+                <View style={styles.measurementHeader}>
+                  <View style={styles.measurementInfo}>
+                    <AppText type="bodyMedium">{mt.label}</AppText>
+                    {latest ? (
                       <AppText type="caption" color="secondary">
-                        {formatDate(m.date)}
+                        Last: {formatDate(latest.date)}
+                        {count > 1 ? ` \u00B7 ${count} entries` : ""}
                       </AppText>
-                      <View style={styles.historyValueRow}>
-                        <AppText type="body">
-                          {m.value} {m.unit}
-                        </AppText>
-                        <Feather name="chevron-right" size={16} color={theme.textSecondary} />
-                      </View>
+                    ) : null}
+                  </View>
+                  <View style={styles.measurementRight}>
+                    {latest ? (
+                      <AppText type="bodyMedium">
+                        {latest.value} {mt.unit}
+                      </AppText>
+                    ) : (
+                      <AppText type="body" color="secondary">
+                        Not logged
+                      </AppText>
+                    )}
+                    <Pressable
+                      onPress={(e) => {
+                        e.stopPropagation();
+                        handleAddMeasurement(mt.type);
+                      }}
+                      style={[
+                        styles.addButton,
+                        { backgroundColor: theme.primary + "15" },
+                      ]}
+                      hitSlop={8}
+                    >
+                      <Feather name="plus" size={18} color={theme.primary} />
                     </Pressable>
-                  ))}
+                  </View>
                 </View>
-              ) : null}
-            </AppCard>
+
+                {loss ? (
+                  <View
+                    style={[styles.lossRow, { backgroundColor: theme.background }]}
+                  >
+                    <Feather
+                      name={loss.total > 0 ? "arrow-down" : "arrow-up"}
+                      size={16}
+                      color={loss.total > 0 ? theme.success : theme.warning}
+                    />
+                    <AppText
+                      type="bodyMedium"
+                      style={{
+                        color: loss.total > 0 ? theme.success : theme.warning,
+                        marginLeft: Spacing.xs,
+                      }}
+                    >
+                      {Math.abs(loss.total).toFixed(1)} {loss.unit}{" "}
+                      {loss.total > 0 ? "lost" : "gained"}
+                    </AppText>
+                  </View>
+                ) : null}
+
+                {latest ? (
+                  <View style={styles.tapHint}>
+                    <AppText type="micro" color="secondary">
+                      Tap for details
+                    </AppText>
+                    <Feather name="chevron-right" size={14} color={theme.textSecondary} />
+                  </View>
+                ) : null}
+              </AppCard>
+            </Pressable>
           );
         })}
       </ScrollView>
@@ -396,102 +336,6 @@ export default function MeasurementsScreen() {
           </View>
         </View>
       </Modal>
-
-      <Modal
-        visible={showActionModal}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setShowActionModal(false)}
-      >
-        <Pressable
-          style={styles.actionOverlay}
-          onPress={() => setShowActionModal(false)}
-        >
-          <View style={[styles.actionSheet, { backgroundColor: theme.card }]}>
-            <AppText type="sectionTitle" style={styles.actionTitle}>
-              {selectedMeasurement
-                ? `${MEASUREMENT_TYPES.find((t) => t.type === selectedMeasurement.type)?.label} - ${formatDate(selectedMeasurement.date)}`
-                : "Measurement"}
-            </AppText>
-            {selectedMeasurement ? (
-              <AppText
-                type="body"
-                color="secondary"
-                style={styles.actionValue}
-              >
-                {selectedMeasurement.value} {selectedMeasurement.unit}
-              </AppText>
-            ) : null}
-            <Pressable
-              style={[styles.actionItem, { borderBottomColor: theme.divider }]}
-              onPress={handleEditMeasurement}
-            >
-              <Feather name="edit-2" size={20} color={theme.primary} />
-              <AppText type="body" style={styles.actionText}>
-                Edit
-              </AppText>
-            </Pressable>
-            <Pressable
-              style={[styles.actionItem, { borderBottomColor: theme.divider }]}
-              onPress={handleDeleteMeasurement}
-            >
-              <Feather name="trash-2" size={20} color="#E53E3E" />
-              <AppText
-                type="body"
-                style={[styles.actionText, { color: "#E53E3E" }]}
-              >
-                Delete
-              </AppText>
-            </Pressable>
-            <Pressable
-              style={styles.actionItem}
-              onPress={() => setShowActionModal(false)}
-            >
-              <Feather name="x" size={20} color={theme.textSecondary} />
-              <AppText type="body" color="secondary" style={styles.actionText}>
-                Cancel
-              </AppText>
-            </Pressable>
-          </View>
-        </Pressable>
-      </Modal>
-
-      <Modal
-        visible={showEditModal}
-        transparent
-        animationType="slide"
-        onRequestClose={() => setShowEditModal(false)}
-      >
-        <View style={styles.modalOverlay}>
-          <KeyboardAwareScrollViewCompat
-            style={[styles.editModal, { backgroundColor: theme.card }]}
-            contentContainerStyle={styles.editContent}
-          >
-            <View style={styles.modalHeader}>
-              <AppText type="sectionTitle">Edit Measurement</AppText>
-              <Pressable onPress={() => setShowEditModal(false)}>
-                <Feather name="x" size={24} color={theme.text} />
-              </Pressable>
-            </View>
-
-            <AppInput
-              label={`Value (${selectedMeasurement?.unit || ""})`}
-              value={editValue}
-              onChangeText={setEditValue}
-              keyboardType="decimal-pad"
-              containerStyle={styles.modalInput}
-            />
-
-            <AppButton
-              onPress={handleSaveEdit}
-              disabled={saving}
-              style={styles.modalSaveButton}
-            >
-              {saving ? "Saving..." : "Save Changes"}
-            </AppButton>
-          </KeyboardAwareScrollViewCompat>
-        </View>
-      </Modal>
     </View>
   );
 }
@@ -556,59 +400,12 @@ const styles = StyleSheet.create({
     padding: Spacing.sm,
     borderRadius: BorderRadius.sm,
   },
-  historySection: {
-    marginTop: Spacing.md,
-    paddingTop: Spacing.md,
-  },
-  historyTitle: {
-    marginBottom: Spacing.sm,
-  },
-  historyItem: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    paddingVertical: Spacing.sm,
-  },
-  historyValueRow: {
+  tapHint: {
     flexDirection: "row",
     alignItems: "center",
-    gap: Spacing.sm,
-  },
-  actionOverlay: {
-    flex: 1,
-    backgroundColor: "rgba(0,0,0,0.5)",
     justifyContent: "flex-end",
-  },
-  actionSheet: {
-    borderTopLeftRadius: BorderRadius.xl,
-    borderTopRightRadius: BorderRadius.xl,
-    padding: Spacing.xl,
-  },
-  actionTitle: {
-    textAlign: "center",
-    marginBottom: Spacing.xs,
-  },
-  actionValue: {
-    textAlign: "center",
-    marginBottom: Spacing.lg,
-  },
-  actionItem: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingVertical: Spacing.lg,
-    borderBottomWidth: 1,
-  },
-  actionText: {
-    marginLeft: Spacing.md,
-  },
-  editModal: {
-    marginTop: "auto",
-    borderTopLeftRadius: BorderRadius.xl,
-    borderTopRightRadius: BorderRadius.xl,
-    maxHeight: "80%",
-  },
-  editContent: {
-    padding: Spacing.xl,
+    marginTop: Spacing.sm,
+    gap: 2,
   },
   modalOverlay: {
     flex: 1,
