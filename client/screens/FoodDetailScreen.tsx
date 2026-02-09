@@ -53,7 +53,18 @@ export default function FoodDetailScreen() {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     }
     await RecentsStorage.addOrUpdate("food", food.id, food);
-    navigation.navigate("LogFood", { food });
+    navigation.navigate("LogFood", {
+      food: {
+        name: food.name,
+        servingLabel: food.servingLabel,
+        gramsPerServing: food.gramsPerServing,
+        calories: food.calories,
+        protein: food.protein,
+        carbs: food.carbs,
+        fat: food.fat,
+        confidence: (food.confidence as any) || "common",
+      },
+    });
   };
 
   const handleEditFood = () => {
