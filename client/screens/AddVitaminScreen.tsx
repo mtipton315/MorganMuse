@@ -12,7 +12,11 @@ import { useHeaderHeight } from "@react-navigation/elements";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
-import * as Notifications from "expo-notifications";
+import {
+  requestNotificationPermissions,
+  scheduleNotification,
+  cancelNotification,
+} from "@/lib/notifications";
 
 import { AppText } from "@/components/AppText";
 import { AppCard } from "@/components/AppCard";
@@ -50,39 +54,22 @@ async function scheduleVitaminReminder(
   vitaminName: string,
   reminder: VitaminReminder
 ): Promise<string | undefined> {
-  try {
-    const { status } = await Notifications.getPermissionsAsync();
-    if (status !== "granted") {
-      const { status: newStatus } = await Notifications.requestPermissionsAsync();
-      if (newStatus !== "granted") return undefined;
-    }
+  const granted = await requestNotificationPermissions();
+  if (!granted) return undefined;
 
-    const id = await Notifications.scheduleNotificationAsync({
-      content: {
-        title: "Vitamin Reminder",
-        body: `Time to take your ${vitaminName}`,
-        sound: true,
-      },
-      trigger: {
-        type: Notifications.SchedulableTriggerInputTypes.DAILY,
-        hour: reminder.hour,
-        minute: reminder.minute,
-      },
-    });
-    return id;
-  } catch (error) {
-    console.error("Error scheduling notification:", error);
-    return undefined;
-  }
+  const id = await scheduleNotification({
+    title: "Vitamin Reminder",
+    body: `Time to take your ${vitaminName}`,
+    hour: reminder.hour,
+    minute: reminder.minute,
+    identifier: reminder.id,
+  });
+  return id || undefined;
 }
 
 async function cancelVitaminReminder(notificationId?: string) {
   if (!notificationId) return;
-  try {
-    await Notifications.cancelScheduledNotificationAsync(notificationId);
-  } catch (error) {
-    console.error("Error cancelling notification:", error);
-  }
+  await cancelNotification(notificationId);
 }
 
 export default function AddVitaminScreen() {

@@ -6,8 +6,8 @@ import { KeyboardProvider } from "react-native-keyboard-controller";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import * as SplashScreen from "expo-splash-screen";
-import * as Notifications from "expo-notifications";
 import { reloadAppAsync } from "expo";
+import { setupNotificationHandler } from "@/lib/notifications";
 import {
   useFonts,
   Inter_400Regular,
@@ -27,15 +27,7 @@ import { DateProvider } from "@/contexts/DateContext";
 
 SplashScreen.preventAutoHideAsync();
 
-Notifications.setNotificationHandler({
-  handleNotification: async () => ({
-    shouldShowAlert: true,
-    shouldPlaySound: true,
-    shouldSetBadge: false,
-    shouldShowBanner: true,
-    shouldShowList: true,
-  }),
-});
+setupNotificationHandler();
 
 function SimpleErrorFallback() {
   return (
