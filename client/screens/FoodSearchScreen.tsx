@@ -151,10 +151,10 @@ export default function FoodSearchScreen() {
   const navigation = useNavigation<NavigationProp>();
   const route = useRoute<FoodSearchRouteProp>();
 
-  const { mealType = "lunch", date, returnTo, mealId } = route.params || {};
+  const { mealType = "lunch", date, returnTo, prefillQuery, mealId } = route.params || {};
   const selectedDate = date || new Date().toISOString().split("T")[0];
 
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchQuery, setSearchQuery] = useState(prefillQuery || "");
   const [recentFoods, setRecentFoods] = useState<FoodItem[]>([]);
   const [meals, setMeals] = useState<Array<Meal & { totalCalories: number; totalProtein: number; totalCarbs: number; totalFat: number; itemCount: number }>>([]);
 
