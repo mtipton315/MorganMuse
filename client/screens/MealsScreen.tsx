@@ -97,6 +97,17 @@ export default function MealsScreen() {
           />
         }
       >
+        <Pressable
+          style={[styles.addButton, { backgroundColor: theme.primary }]}
+          onPress={handleCreateMeal}
+          testID="button-add-meal"
+        >
+          <Feather name="plus" size={20} color={theme.buttonText} />
+          <Text style={[styles.addButtonText, { color: theme.buttonText }]}>
+            Add Meal
+          </Text>
+        </Pressable>
+
         {meals.length === 0 ? (
           <View style={styles.emptyState}>
             <Feather name="layers" size={48} color={theme.textSecondary} />
@@ -106,22 +117,6 @@ export default function MealsScreen() {
             <Text style={[styles.emptyBody, { color: theme.textSecondary }]}>
               Save your go-to recipes so you can log them in one tap.
             </Text>
-            <Pressable
-              style={[styles.ctaButton, { backgroundColor: theme.primary }]}
-              onPress={handleCreateMeal}
-            >
-              <Text style={[styles.ctaText, { color: theme.buttonText }]}>
-                Create a Meal
-              </Text>
-            </Pressable>
-            <Pressable
-              style={[styles.secondaryCta, { borderColor: theme.primary }]}
-              onPress={() => navigation.navigate("DraftParser")}
-            >
-              <Text style={[styles.secondaryCtaText, { color: theme.primary }]}>
-                Build from voice draft
-              </Text>
-            </Pressable>
           </View>
         ) : (
           <View style={styles.list}>
@@ -130,6 +125,7 @@ export default function MealsScreen() {
                 key={meal.id}
                 style={[styles.mealRow, { backgroundColor: theme.card }]}
                 onPress={() => handleMealPress(meal)}
+                testID={`card-meal-${meal.id}`}
               >
                 <View style={styles.mealInfo}>
                   <Text
@@ -235,6 +231,18 @@ const styles = StyleSheet.create({
     marginTop: Spacing.sm,
   },
   secondaryCtaText: {
+    ...Typography.button,
+  },
+  addButton: {
+    flexDirection: "row" as const,
+    alignItems: "center" as const,
+    justifyContent: "center" as const,
+    gap: Spacing.sm,
+    paddingVertical: Spacing.md,
+    borderRadius: BorderRadius.md,
+    marginBottom: Spacing.lg,
+  },
+  addButtonText: {
     ...Typography.button,
   },
 });
