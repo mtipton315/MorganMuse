@@ -62,10 +62,17 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   );
 }
 
+const defaultThemeContext: ThemeContextType = {
+  themeName: "midnight",
+  theme: Themes.midnight,
+  setThemeName: () => {},
+  isDark: false,
+};
+
 export function useAppTheme() {
   const context = useContext(ThemeContext);
   if (context === undefined) {
-    throw new Error("useAppTheme must be used within a ThemeProvider");
+    return defaultThemeContext;
   }
   return context;
 }
