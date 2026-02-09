@@ -10,7 +10,7 @@ import { AddWaterModal } from "@/components/AddWaterModal";
 import { useTheme } from "@/hooks/useTheme";
 import { useApp } from "@/contexts/AppContext";
 import { useDate, getDefaultMealType } from "@/contexts/DateContext";
-import { WaterStorage } from "@/lib/storage";
+import { WaterStorage, FoodStorage } from "@/lib/storage";
 import { Spacing, BorderRadius } from "@/constants/theme";
 import { RootStackParamList } from "@/navigation/RootStackNavigator";
 
@@ -124,8 +124,20 @@ export function PlusMenuSheet({ visible, onClose, onWaterAdded }: PlusMenuSheetP
     navigation.navigate("Meals");
   };
 
-  const handleCopyYesterday = () => {
+  const handleCopyYesterday = async () => {
     onClose();
+    try {
+      const copied = await FoodStorage.copyYesterday();
+      if (Platform.OS !== "web") {
+        Haptics.notificationAsync(
+          copied.length > 0
+            ? Haptics.NotificationFeedbackType.Success
+            : Haptics.NotificationFeedbackType.Warning
+        );
+      }
+    } catch (error) {
+      console.error("Copy yesterday error:", error);
+    }
   };
 
   const handleStartFast = () => {

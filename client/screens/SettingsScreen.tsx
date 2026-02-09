@@ -169,26 +169,6 @@ export default function SettingsScreen() {
         </AppText>
         <AppCard noPadding>
           <ListRow
-            icon="lock"
-            label="App Lock"
-            subtitle="Protect sensitive screens"
-            toggle={{
-              value: settings.appLockEnabled,
-              onValueChange: (value) =>
-                updateSettings({ appLockEnabled: value }),
-            }}
-          />
-          <ListRow
-            icon="users"
-            label="Community Contribution"
-            subtitle="Share anonymous food data"
-            toggle={{
-              value: settings.communityContributionEnabled,
-              onValueChange: (value) =>
-                updateSettings({ communityContributionEnabled: value }),
-            }}
-          />
-          <ListRow
             icon="image"
             label="Keep Label Photos"
             subtitle="Store reference photos locally"

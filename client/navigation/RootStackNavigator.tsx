@@ -55,8 +55,6 @@ export type RootStackParamList = {
   Main: { screen?: keyof MainTabParamList };
   FoodSearch: { mealType?: MealType; date?: string; returnTo?: string; prefillQuery?: string; draftItemId?: string; mealId?: string };
   LogFood: { food?: FoodParams; mealType?: MealType; date?: string; returnTo?: string; mealId?: string; editLogId?: string; editQuantity?: number; editUnit?: string };
-  LogMeal: undefined;
-  LogMealEntry: { meal: any };
   CreateMeal: undefined;
   AddWorkout: { copyFrom?: Workout } | undefined;
   ScanLabel: { mealType?: MealType; date?: string } | undefined;
@@ -164,22 +162,6 @@ export default function RootStackNavigator() {
             component={DraftParserScreen}
             options={{
               title: "Voice Draft",
-              presentation: "modal",
-            }}
-          />
-          <Stack.Screen
-            name="LogMeal"
-            component={PlaceholderScreen}
-            options={{
-              title: "Log Meal",
-              presentation: "modal",
-            }}
-          />
-          <Stack.Screen
-            name="LogMealEntry"
-            component={PlaceholderScreen}
-            options={{
-              title: "Log Meal",
               presentation: "modal",
             }}
           />
@@ -393,83 +375,8 @@ import { View, ScrollView } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHeaderHeight } from "@react-navigation/elements";
 import { AppText } from "@/components/AppText";
-import { AppCard } from "@/components/AppCard";
 import { useTheme } from "@/hooks/useTheme";
 import { Spacing } from "@/constants/theme";
-
-function PlaceholderScreen() {
-  const { theme } = useTheme();
-  const insets = useSafeAreaInsets();
-  const headerHeight = useHeaderHeight();
-
-  return (
-    <View
-      style={{
-        flex: 1,
-        backgroundColor: theme.background,
-        paddingTop: headerHeight + Spacing.lg,
-        paddingHorizontal: Spacing.screenPadding,
-      }}
-    >
-      <AppText type="body" color="secondary">
-        This feature is coming soon.
-      </AppText>
-    </View>
-  );
-}
-
-function VoiceDraftPlaceholder() {
-  const { theme } = useTheme();
-  const insets = useSafeAreaInsets();
-  const headerHeight = useHeaderHeight();
-
-  return (
-    <View
-      style={{
-        flex: 1,
-        backgroundColor: theme.background,
-        paddingTop: headerHeight + Spacing.lg,
-        paddingHorizontal: Spacing.screenPadding,
-        alignItems: "center",
-      }}
-    >
-      <AppCard style={{ width: "100%", alignItems: "center", paddingVertical: Spacing["4xl"] }}>
-        <View
-          style={{
-            width: 80,
-            height: 80,
-            borderRadius: 40,
-            backgroundColor: theme.primary + "15",
-            alignItems: "center",
-            justifyContent: "center",
-            marginBottom: Spacing.xl,
-          }}
-        >
-          <View
-            style={{
-              width: 60,
-              height: 60,
-              borderRadius: 30,
-              backgroundColor: theme.primary,
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <Feather name="mic" size={28} color={theme.buttonText} />
-          </View>
-        </View>
-        <AppText type="sectionTitle" style={{ marginBottom: Spacing.sm }}>
-          Voice Brain Dump
-        </AppText>
-        <AppText type="body" color="secondary" style={{ textAlign: "center" }}>
-          Speech-to-text requires native device capabilities. Try in Expo Go on your device.
-        </AppText>
-      </AppCard>
-    </View>
-  );
-}
-
-import { Feather } from "@expo/vector-icons";
 
 const TERMS_CONTENT = [
   {

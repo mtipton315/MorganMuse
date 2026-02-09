@@ -109,7 +109,7 @@ export default function FoodScreen() {
   };
 
   const handleMealPress = (meal: Meal) => {
-    navigation.navigate("LogMealEntry", { meal });
+    navigation.navigate("MealDetail", { mealId: meal.id });
   };
 
   const renderFoodItem = ({ item }: { item: FoodItem | CommonFood }) => {

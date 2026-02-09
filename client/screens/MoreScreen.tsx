@@ -192,33 +192,6 @@ export default function MoreScreen() {
         </AppCard>
       </View>
 
-      <View style={styles.section}>
-        <AppText type="sectionTitle" style={styles.sectionTitle}>
-          Privacy & Security
-        </AppText>
-        <AppCard noPadding>
-          <ListRow
-            icon="lock"
-            label="App Lock"
-            subtitle="Protect sensitive screens"
-            toggle={{
-              value: settings.appLockEnabled,
-              onValueChange: (value) =>
-                updateSettings({ appLockEnabled: value }),
-            }}
-          />
-          <ListRow
-            icon="users"
-            label="Community Contribution"
-            subtitle="Share anonymous food data"
-            toggle={{
-              value: settings.communityContributionEnabled,
-              onValueChange: (value) =>
-                updateSettings({ communityContributionEnabled: value }),
-            }}
-          />
-        </AppCard>
-      </View>
 
       <View style={styles.section}>
         <AppText type="sectionTitle" style={styles.sectionTitle}>

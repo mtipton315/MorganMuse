@@ -15,7 +15,6 @@
         "NSCameraUsageDescription": "MacroMuse needs camera access to scan nutrition labels and take progress photos.",
         "NSPhotoLibraryUsageDescription": "MacroMuse needs access to your photos to add progress photos.",
         "NSPhotoLibraryAddUsageDescription": "MacroMuse needs access to your photos to save progress photos.",
-        "NSMicrophoneUsageDescription": "MacroMuse needs microphone access to dictate notes."
       }
     },
     "android": {
@@ -44,8 +43,7 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "MacroMuse needs camera access to scan nutrition labels and take progress photos.",
-          "microphonePermission": "MacroMuse needs microphone access to dictate notes."
+          "cameraPermission": "MacroMuse needs camera access to scan nutrition labels and take progress photos."
         }
       ],
       [
