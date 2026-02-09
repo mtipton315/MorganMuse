@@ -85,7 +85,7 @@ export default function EditWaterGoalScreen() {
         </AppText>
 
         <View style={styles.quickButtons}>
-          {COMMON_GOALS.map((value) => (
+          {[64, 80, 96].map((value) => (
             <AppButton
               key={value}
               variant={goal === value.toString() ? "primary" : "secondary"}
@@ -95,6 +95,22 @@ export default function EditWaterGoalScreen() {
               {value} oz
             </AppButton>
           ))}
+        </View>
+        <View style={styles.quickButtons}>
+          <AppButton
+            variant={goal === "128" ? "primary" : "secondary"}
+            onPress={() => handleQuickSelect(128)}
+            style={styles.quickButton}
+          >
+            128 oz
+          </AppButton>
+          <AppButton
+            variant={!["64", "80", "96", "128", ""].includes(goal) ? "primary" : "secondary"}
+            onPress={() => setGoal("")}
+            style={styles.quickButton}
+          >
+            Custom
+          </AppButton>
         </View>
       </AppCard>
 
