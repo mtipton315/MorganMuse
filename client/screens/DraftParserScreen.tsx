@@ -18,6 +18,7 @@ import { useTheme } from "@/hooks/useTheme";
 import { Spacing, BorderRadius, Typography } from "@/constants/theme";
 import { FoodStorage, FoodItem, RecentsStorage } from "@/lib/storage";
 import { useDate, getDefaultMealType } from "@/contexts/DateContext";
+import { DatePicker } from "@/components/DatePicker";
 
 interface DraftItem {
   id: string;
@@ -71,6 +72,7 @@ export default function DraftParserScreen() {
     getDefaultMealType()
   );
   const [showInput, setShowInput] = useState(true);
+  const [logDate, setLogDate] = useState(new Date(selectedDateStr + "T12:00:00"));
 
   React.useEffect(() => {
     if (returnedFood && returnedItemId) {
@@ -117,7 +119,7 @@ export default function DraftParserScreen() {
 
     const now = new Date();
     const timeStr = now.toTimeString().slice(0, 5);
-    const dateStr = selectedDateStr;
+    const dateStr = logDate.toISOString().split("T")[0];
 
     await FoodStorage.addFoodLog({
       foodId: item.selectedFood.id,
@@ -154,7 +156,7 @@ export default function DraftParserScreen() {
 
     const now = new Date();
     const timeStr = now.toTimeString().slice(0, 5);
-    const dateStr = selectedDateStr;
+    const dateStr = logDate.toISOString().split("T")[0];
 
     for (const item of toLog) {
       if (!item.selectedFood) continue;
@@ -218,14 +220,13 @@ export default function DraftParserScreen() {
         ]}
       >
         <View style={[styles.contextBar, { backgroundColor: theme.card }]}>
-          <View style={styles.contextRow}>
-            <Text style={[styles.contextLabel, { color: theme.textSecondary }]}>
-              Date:
-            </Text>
-            <Text style={[styles.contextValue, { color: theme.textPrimary }]}>
-              {new Date(selectedDateStr + "T00:00:00").toLocaleDateString()}
-            </Text>
-          </View>
+          <DatePicker
+            label="Date"
+            value={logDate}
+            onChange={setLogDate}
+            maximumDate={new Date()}
+            containerStyle={styles.datePickerContainer}
+          />
           <View style={styles.contextRow}>
             <Text style={[styles.contextLabel, { color: theme.textSecondary }]}>
               Meal:
@@ -428,6 +429,9 @@ const styles = StyleSheet.create({
     padding: Spacing.md,
     borderRadius: BorderRadius.md,
     gap: Spacing.sm,
+  },
+  datePickerContainer: {
+    marginBottom: Spacing.xs,
   },
   contextRow: {
     flexDirection: "row",
