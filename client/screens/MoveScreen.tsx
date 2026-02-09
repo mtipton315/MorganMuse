@@ -9,7 +9,6 @@ import {
   Platform,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useHeaderHeight } from "@react-navigation/elements";
 import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
@@ -57,7 +56,6 @@ export default function MoveScreen() {
   const { theme } = useTheme();
   const { selectedDateStr, formatDateLabel } = useDate();
   const insets = useSafeAreaInsets();
-  const headerHeight = useHeaderHeight();
   const tabBarHeight = useBottomTabBarHeight();
   const navigation = useNavigation<NavigationProp>();
 
@@ -322,7 +320,7 @@ export default function MoveScreen() {
       <View
         style={[
           styles.header,
-          { paddingTop: headerHeight + Spacing.md },
+          { paddingTop: Spacing.md },
         ]}
       >
         <AppText type="titleLarge" style={styles.headerTitle}>Move</AppText>

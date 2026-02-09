@@ -7,8 +7,6 @@ import {
   Modal,
   Platform,
 } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useHeaderHeight } from "@react-navigation/elements";
 import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
@@ -43,8 +41,6 @@ export default function DiaryScreen() {
   const { theme } = useTheme();
   const { macroTargets } = useApp();
   const { selectedDate, selectedDateStr } = useDate();
-  const insets = useSafeAreaInsets();
-  const headerHeight = useHeaderHeight();
   const tabBarHeight = useBottomTabBarHeight();
   const navigation = useNavigation<NavigationProp>();
 
@@ -160,7 +156,7 @@ export default function DiaryScreen() {
       contentContainerStyle={[
         styles.content,
         {
-          paddingTop: headerHeight + Spacing.lg,
+          paddingTop: Spacing.lg,
           paddingBottom: tabBarHeight + 80,
         },
       ]}
