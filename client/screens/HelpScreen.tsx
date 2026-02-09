@@ -8,7 +8,55 @@ import { AppText } from "@/components/AppText";
 import { AppCard } from "@/components/AppCard";
 import { AppButton } from "@/components/AppButton";
 import { useTheme } from "@/hooks/useTheme";
-import { Spacing } from "@/constants/theme";
+import { Spacing, BorderRadius } from "@/constants/theme";
+
+function SectionHeader({
+  icon,
+  title,
+  theme,
+}: {
+  icon: string;
+  title: string;
+  theme: any;
+}) {
+  return (
+    <View style={sectionStyles.header}>
+      <View
+        style={[
+          sectionStyles.iconCircle,
+          { backgroundColor: theme.primary + "15" },
+        ]}
+      >
+        <Feather name={icon as any} size={16} color={theme.primary} />
+      </View>
+      <AppText type="sectionTitle">{title}</AppText>
+    </View>
+  );
+}
+
+function TopicHeader({
+  icon,
+  title,
+  theme,
+  style,
+}: {
+  icon: string;
+  title: string;
+  theme: any;
+  style?: any;
+}) {
+  return (
+    <View style={[topicStyles.row, style]}>
+      <Feather
+        name={icon as any}
+        size={15}
+        color={theme.textSecondary}
+        style={topicStyles.icon}
+      />
+      <AppText type="h4">{title}</AppText>
+    </View>
+  );
+}
 
 export default function HelpScreen() {
   const { theme } = useTheme();
@@ -42,13 +90,9 @@ export default function HelpScreen() {
       </View>
 
       <AppCard style={styles.card}>
-        <AppText type="sectionTitle" style={styles.cardTitle}>
-          Quick Start
-        </AppText>
+        <SectionHeader icon="zap" title="Quick Start" theme={theme} />
 
-        <AppText type="h4" style={styles.subTitle}>
-          Logging Food
-        </AppText>
+        <TopicHeader icon="search" title="Logging Food" theme={theme} />
         <AppText type="body" color="secondary" style={styles.paragraph}>
           You can log food in a few different ways. Use whichever is fastest for
           you.
@@ -73,9 +117,7 @@ export default function HelpScreen() {
       </AppCard>
 
       <AppCard style={styles.card}>
-        <AppText type="h4" style={styles.subTitle}>
-          Scanning a Nutrition Label
-        </AppText>
+        <TopicHeader icon="camera" title="Scanning a Nutrition Label" theme={theme} />
         <AppText type="body" color="secondary" style={styles.paragraph}>
           Use Scan Label to log packaged foods quickly.
         </AppText>
@@ -98,13 +140,11 @@ export default function HelpScreen() {
       </AppCard>
 
       <AppCard style={styles.card}>
-        <AppText type="h4" style={styles.subTitle}>
-          Voice Logging
-        </AppText>
+        <TopicHeader icon="mic" title="Voice Logging" theme={theme} />
         <AppText type="body" color="secondary" style={styles.paragraph}>
           Voice logging is meant for brain dump style logging.
         </AppText>
-        <AppText type="body" style={styles.example}>
+        <AppText type="body" color="secondary" style={styles.example}>
           Example: "One Greek yogurt, twelve ounces. One handful of granola."
         </AppText>
         <AppText type="body" color="secondary" style={styles.paragraph}>
@@ -115,9 +155,7 @@ export default function HelpScreen() {
       </AppCard>
 
       <AppCard style={styles.card}>
-        <AppText type="h4" style={styles.subTitle}>
-          Recipes and Meals
-        </AppText>
+        <TopicHeader icon="layers" title="Recipes and Meals" theme={theme} />
         <AppText type="body" color="secondary" style={styles.paragraph}>
           You can save meals and recipes you eat often.
         </AppText>
@@ -132,9 +170,7 @@ export default function HelpScreen() {
       </AppCard>
 
       <AppCard style={styles.card}>
-        <AppText type="h4" style={styles.subTitle}>
-          Fasting
-        </AppText>
+        <TopicHeader icon="clock" title="Fasting" theme={theme} />
         <AppText type="body" color="secondary" style={styles.paragraph}>
           If fasting is enabled, you can start and stop fasts manually, set a
           specific fasting duration, and track elapsed or remaining time.
@@ -145,9 +181,7 @@ export default function HelpScreen() {
       </AppCard>
 
       <AppCard style={styles.card}>
-        <AppText type="h4" style={styles.subTitle}>
-          Cycle Tracking
-        </AppText>
+        <TopicHeader icon="calendar" title="Cycle Tracking" theme={theme} />
         <AppText type="body" color="secondary" style={styles.paragraph}>
           Cycle tracking is optional and fully private.
         </AppText>
@@ -165,9 +199,7 @@ export default function HelpScreen() {
       </AppCard>
 
       <AppCard style={styles.card}>
-        <AppText type="h4" style={styles.subTitle}>
-          Goals and Progress
-        </AppText>
+        <TopicHeader icon="target" title="Goals and Progress" theme={theme} />
         <AppText type="body" color="secondary" style={styles.paragraph}>
           You can set goals for calories, protein, carbs, fat, and weight
           change.
@@ -179,12 +211,7 @@ export default function HelpScreen() {
       </AppCard>
 
       <AppCard style={styles.card}>
-        <AppText type="sectionTitle" style={styles.cardTitle}>
-          Privacy and Your Data
-        </AppText>
-        <AppText type="body" color="secondary" style={styles.paragraph}>
-          Your data belongs to you.
-        </AppText>
+        <SectionHeader icon="shield" title="Privacy and Your Data" theme={theme} />
         <View style={styles.bulletList}>
           <BulletPoint text="All data is stored locally on your device" theme={theme} />
           <BulletPoint text="Nothing is uploaded to the cloud without your action" theme={theme} />
@@ -198,13 +225,9 @@ export default function HelpScreen() {
       </AppCard>
 
       <AppCard style={styles.card}>
-        <AppText type="sectionTitle" style={styles.cardTitle}>
-          Troubleshooting
-        </AppText>
+        <SectionHeader icon="tool" title="Troubleshooting" theme={theme} />
 
-        <AppText type="h4" style={styles.subTitle}>
-          Food Search Is Empty
-        </AppText>
+        <TopicHeader icon="search" title="Food Search Is Empty" theme={theme} />
         <AppText type="body" color="secondary" style={styles.paragraph}>
           If a food doesn't appear in search, try a simpler name, check My Foods
           or Favorites, or add it manually or scan the label.
@@ -213,9 +236,12 @@ export default function HelpScreen() {
           Not every food exists in the database yet.
         </AppText>
 
-        <AppText type="h4" style={[styles.subTitle, { marginTop: Spacing.lg }]}>
-          Label Scan Isn't Working
-        </AppText>
+        <TopicHeader
+          icon="camera-off"
+          title="Label Scan Isn't Working"
+          theme={theme}
+          style={{ marginTop: Spacing.lg }}
+        />
         <AppText type="body" color="secondary" style={styles.paragraph}>
           If scanning fails, improve lighting, fill the frame with the label,
           try choosing a photo instead of the camera, or use manual entry if
@@ -225,9 +251,12 @@ export default function HelpScreen() {
           Label scan accuracy depends on image clarity.
         </AppText>
 
-        <AppText type="h4" style={[styles.subTitle, { marginTop: Spacing.lg }]}>
-          Data Isn't Saving
-        </AppText>
+        <TopicHeader
+          icon="save"
+          title="Data Isn't Saving"
+          theme={theme}
+          style={{ marginTop: Spacing.lg }}
+        />
         <AppText type="body" color="secondary" style={styles.paragraph}>
           If something doesn't appear after logging, confirm you tapped Log
           Food, check the correct date and meal, and restart the app if needed.
@@ -238,9 +267,7 @@ export default function HelpScreen() {
       </AppCard>
 
       <AppCard style={styles.card}>
-        <AppText type="sectionTitle" style={styles.cardTitle}>
-          Contact Support
-        </AppText>
+        <SectionHeader icon="mail" title="Contact Support" theme={theme} />
         <AppText type="body" color="secondary" style={styles.paragraph}>
           Need help or found a bug?
         </AppText>
@@ -269,6 +296,33 @@ function BulletPoint({ text, theme }: { text: string; theme: any }) {
     </View>
   );
 }
+
+const sectionStyles = StyleSheet.create({
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginBottom: Spacing.md,
+    gap: Spacing.sm,
+  },
+  iconCircle: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+});
+
+const topicStyles = StyleSheet.create({
+  row: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginBottom: Spacing.sm,
+  },
+  icon: {
+    marginRight: Spacing.sm,
+  },
+});
 
 const bulletStyles = StyleSheet.create({
   row: {
@@ -306,12 +360,6 @@ const styles = StyleSheet.create({
   },
   card: {
     marginBottom: Spacing.lg,
-  },
-  cardTitle: {
-    marginBottom: Spacing.md,
-  },
-  subTitle: {
-    marginBottom: Spacing.sm,
   },
   paragraph: {
     marginBottom: Spacing.sm,

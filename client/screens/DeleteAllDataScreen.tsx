@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHeaderHeight } from "@react-navigation/elements";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
@@ -22,6 +23,10 @@ import { Spacing, BorderRadius } from "@/constants/theme";
 import { RootStackParamList } from "@/navigation/RootStackNavigator";
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
+
+const DANGER_RED = "#E53E3E";
+const DANGER_BG = "#FFF5F5";
+const DANGER_BORDER = "#FED7D7";
 
 export default function DeleteAllDataScreen() {
   const { theme } = useTheme();
@@ -81,28 +86,99 @@ export default function DeleteAllDataScreen() {
           },
         ]}
       >
-        <AppText type="titleLarge" style={styles.title}>
-          Delete all data
-        </AppText>
-
         {deleted ? (
-          <AppCard style={styles.successCard}>
-            <AppText type="bodyMedium" style={styles.successText}>
+          <View style={styles.successSection}>
+            <View
+              style={[
+                styles.iconCircleLarge,
+                { backgroundColor: theme.primary + "15" },
+              ]}
+            >
+              <Feather name="check" size={32} color={theme.primary} />
+            </View>
+            <AppText type="titleLarge" style={styles.successTitle}>
               All data deleted
             </AppText>
-            <AppText type="caption" color="secondary">
+            <AppText type="body" color="secondary">
               Returning to home...
             </AppText>
-          </AppCard>
+          </View>
         ) : (
           <>
-            <AppCard style={styles.warningCard}>
-              <AppText type="body" style={styles.warningText}>
-                This permanently deletes all of your data on this device, including food logs, workouts, fasting history, and settings.
+            <View style={styles.warningHeader}>
+              <View
+                style={[
+                  styles.iconCircleLarge,
+                  { backgroundColor: DANGER_BG },
+                ]}
+              >
+                <Feather name="alert-triangle" size={32} color={DANGER_RED} />
+              </View>
+              <AppText type="titleLarge" style={styles.title}>
+                Delete all data
               </AppText>
-              <AppText type="bodyMedium" style={styles.warningEmphasis}>
-                This cannot be undone.
+            </View>
+
+            <View
+              style={[
+                styles.warningCard,
+                {
+                  backgroundColor: DANGER_BG,
+                  borderColor: DANGER_BORDER,
+                },
+              ]}
+            >
+              <AppText
+                type="body"
+                style={[styles.warningText, { color: "#742A2A" }]}
+              >
+                This permanently deletes all of your data on this device,
+                including food logs, workouts, fasting history, and settings.
               </AppText>
+              <View style={styles.warningDivider} />
+              <View style={styles.warningEmphasisRow}>
+                <Feather name="x-circle" size={16} color={DANGER_RED} />
+                <AppText
+                  type="bodyMedium"
+                  style={[styles.warningEmphasis, { color: DANGER_RED }]}
+                >
+                  This cannot be undone.
+                </AppText>
+              </View>
+            </View>
+
+            <AppCard style={styles.whatGoesCard}>
+              <AppText type="sectionTitle" style={styles.sectionTitle}>
+                What will be deleted
+              </AppText>
+              {[
+                { icon: "book-open", label: "Food logs and diary entries" },
+                { icon: "activity", label: "Workouts and exercise history" },
+                { icon: "clock", label: "Fasting sessions" },
+                { icon: "bar-chart-2", label: "Measurements and progress" },
+                { icon: "settings", label: "All settings and preferences" },
+              ].map((item) => (
+                <View
+                  key={item.label}
+                  style={[
+                    styles.deleteItem,
+                    { borderBottomColor: theme.divider },
+                  ]}
+                >
+                  <Feather
+                    name={item.icon as any}
+                    size={16}
+                    color={theme.textSecondary}
+                  />
+                  <AppText
+                    type="body"
+                    color="secondary"
+                    style={styles.deleteItemText}
+                  >
+                    {item.label}
+                  </AppText>
+                </View>
+              ))}
             </AppCard>
 
             <AppCard style={styles.confirmCard}>
@@ -136,7 +212,7 @@ export default function DeleteAllDataScreen() {
                 style={[
                   styles.deleteButton,
                   {
-                    backgroundColor: isConfirmed ? "#E53E3E" : theme.divider,
+                    backgroundColor: isConfirmed ? DANGER_RED : theme.divider,
                   },
                 ]}
               >
@@ -160,23 +236,61 @@ const styles = StyleSheet.create({
   content: {
     paddingHorizontal: Spacing.screenPadding,
   },
-  title: {
+  warningHeader: {
+    alignItems: "center",
+    marginBottom: Spacing.xl,
+  },
+  iconCircleLarge: {
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    alignItems: "center",
+    justifyContent: "center",
     marginBottom: Spacing.lg,
   },
+  title: {
+    textAlign: "center",
+  },
   warningCard: {
+    padding: Spacing.lg,
+    borderRadius: BorderRadius.md,
+    borderWidth: 1,
     marginBottom: Spacing.lg,
   },
   warningText: {
-    marginBottom: Spacing.sm,
+    lineHeight: 22,
+  },
+  warningDivider: {
+    height: 1,
+    backgroundColor: DANGER_BORDER,
+    marginVertical: Spacing.md,
+  },
+  warningEmphasisRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: Spacing.sm,
   },
   warningEmphasis: {
     fontWeight: "600",
   },
-  confirmCard: {
-    marginBottom: Spacing.xl,
+  whatGoesCard: {
+    marginBottom: Spacing.lg,
   },
   sectionTitle: {
-    marginBottom: Spacing.sm,
+    marginBottom: Spacing.md,
+  },
+  deleteItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingVertical: Spacing.sm + 2,
+    borderBottomWidth: 1,
+    gap: Spacing.sm,
+  },
+  deleteItemText: {
+    flex: 1,
+  },
+  confirmCard: {
+    marginBottom: Spacing.xl,
   },
   confirmLabel: {
     marginBottom: Spacing.md,
@@ -194,11 +308,11 @@ const styles = StyleSheet.create({
   deleteButton: {
     flex: 1,
   },
-  successCard: {
+  successSection: {
     alignItems: "center",
-    paddingVertical: Spacing.xl,
+    paddingTop: 60,
   },
-  successText: {
+  successTitle: {
     marginBottom: Spacing.xs,
   },
 });

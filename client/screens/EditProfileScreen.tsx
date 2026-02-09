@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHeaderHeight } from "@react-navigation/elements";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 
 import { AppText } from "@/components/AppText";
@@ -13,10 +14,17 @@ import { AppInput } from "@/components/AppInput";
 import { KeyboardAwareScrollViewCompat } from "@/components/KeyboardAwareScrollViewCompat";
 import { useTheme } from "@/hooks/useTheme";
 import { useApp } from "@/contexts/AppContext";
-import { Spacing } from "@/constants/theme";
+import { Spacing, BorderRadius } from "@/constants/theme";
 import { RootStackParamList } from "@/navigation/RootStackNavigator";
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
+
+function getInitials(name: string): string {
+  if (!name.trim()) return "?";
+  const parts = name.trim().split(/\s+/);
+  if (parts.length === 1) return parts[0][0].toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
 
 export default function EditProfileScreen() {
   const { theme } = useTheme();
@@ -29,6 +37,7 @@ export default function EditProfileScreen() {
   const [saving, setSaving] = useState(false);
 
   const isValid = displayName.trim().length > 0;
+  const initials = getInitials(displayName || profile?.displayName || "");
 
   const handleSave = async () => {
     if (saving || !isValid) return;
@@ -61,6 +70,30 @@ export default function EditProfileScreen() {
           { paddingTop: headerHeight + Spacing.lg },
         ]}
       >
+        <View style={styles.avatarSection}>
+          <View
+            style={[
+              styles.avatarCircle,
+              { backgroundColor: theme.primary + "15" },
+            ]}
+          >
+            <AppText
+              type="titleLarge"
+              style={[styles.avatarText, { color: theme.primary }]}
+            >
+              {initials}
+            </AppText>
+          </View>
+          <View
+            style={[
+              styles.avatarBadge,
+              { backgroundColor: theme.primary },
+            ]}
+          >
+            <Feather name="edit-2" size={12} color={theme.buttonText} />
+          </View>
+        </View>
+
         <AppText type="titleLarge" style={styles.title}>
           Edit Profile
         </AppText>
@@ -80,10 +113,13 @@ export default function EditProfileScreen() {
         </AppCard>
 
         <AppCard style={styles.infoCard}>
-          <AppText type="body" color="secondary">
-            Your display name is only stored locally on your device and is used
-            to personalize your experience.
-          </AppText>
+          <View style={styles.infoRow}>
+            <Feather name="shield" size={18} color={theme.primary} />
+            <AppText type="body" color="secondary" style={styles.infoText}>
+              Your display name is only stored locally on your device and is used
+              to personalize your experience.
+            </AppText>
+          </View>
         </AppCard>
       </KeyboardAwareScrollViewCompat>
 
@@ -120,11 +156,40 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.screenPadding,
     paddingBottom: 100,
   },
+  avatarSection: {
+    alignItems: "center",
+    marginBottom: Spacing.xl,
+    position: "relative",
+  },
+  avatarCircle: {
+    width: 96,
+    height: 96,
+    borderRadius: 48,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  avatarText: {
+    fontSize: 36,
+    fontWeight: "700",
+  },
+  avatarBadge: {
+    position: "absolute",
+    bottom: 0,
+    right: "50%",
+    marginRight: -48,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   title: {
     marginBottom: Spacing.xs,
+    textAlign: "center",
   },
   subtitle: {
     marginBottom: Spacing.xl,
+    textAlign: "center",
   },
   formCard: {
     marginBottom: Spacing.lg,
@@ -134,6 +199,15 @@ const styles = StyleSheet.create({
   },
   infoCard: {
     marginBottom: Spacing.lg,
+  },
+  infoRow: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+  },
+  infoText: {
+    flex: 1,
+    marginLeft: Spacing.sm,
+    lineHeight: 22,
   },
   footer: {
     position: "absolute",
