@@ -52,6 +52,8 @@ Modal screens for: Terms acceptance, Onboarding flow, Food Search, Log Food, Add
 - **Cycle Overview**: Percentage-based cycle tracking with 7 character-themed phases (Cozy Hermit, Curious Fawn, Capable Main Character, Social Sunbeam, Productive Goblin, Hungry Little Gremlin, Sleepy Little Potato). Shows phase insights and optional "What helps today" tips. Tap period history entries to delete them.
 - **Water Tracking**: Track daily water intake in ounces. Enabled by default. Dashboard shows Water card with daily total and optional progress bar when goal is set. Quick-add presets (8, 12, 16, 24 oz) plus custom amount input. Set optional daily goal (common goals: 64, 80, 96, 128 oz) in More > Features > Daily Water Goal.
 - **Edit Water Goal**: Modal screen to set or remove daily water goal. Quick select buttons for common goals plus custom input.
+- **Vitamin Tracker (VitaminTrackerScreen)**: Track daily vitamin/supplement intake with check-off functionality, color-coded cards, streak tracking, and daily completion stats. Supplements have customizable colors, dosage info, frequency settings, and optional scheduled reminders. Toggle-able via More > Features > Vitamin Tracking.
+- **Add Vitamin (AddVitaminScreen)**: Modal to add/edit supplements with name, color picker, dosage, frequency (daily/specific days), and multiple reminder times with labels. Uses expo-notifications for scheduled daily reminders (native only, no-op on web via platform-specific files).
 
 ### Nutrition Library Screens
 
@@ -108,6 +110,7 @@ All logged data can be edited or deleted by tapping on the item to open an actio
 - **expo-camera**: Photo capture for progress photos and label scanning
 - **expo-haptics**: Tactile feedback
 - **expo-local-authentication**: Biometric app lock
+- **expo-notifications**: Scheduled vitamin/supplement reminders (platform-specific: native only, web gets no-op stubs via notifications.web.ts)
 
 ### Backend Services
 
