@@ -55,6 +55,17 @@ Modal screens for: Terms acceptance, Onboarding flow, Food Search, Log Food, Add
 - **Vitamin Tracker (VitaminTrackerScreen)**: Track daily vitamin/supplement intake with check-off functionality, color-coded cards, streak tracking, and daily completion stats. Supplements have customizable colors, dosage info, frequency settings, and optional scheduled reminders. Toggle-able via More > Features > Vitamin Tracking.
 - **Add Vitamin (AddVitaminScreen)**: Modal to add/edit supplements with name, color picker, dosage, frequency (daily/specific days), and multiple reminder times with labels. Uses expo-notifications for scheduled daily reminders (native only, no-op on web via platform-specific files).
 
+### 75 Challenge Screens
+
+- **Challenge Onboarding (ChallengeOnboardingScreen)**: 3-step modal flow: welcome screen, mode selection (Hard/Soft), and start date picker with summary. Saves ChallengeConfig and enables Challenge tab.
+- **Challenge Screen (ChallengeScreen)**: Main challenge tab replacing Move tab when active. Shows day counter (Day X of 75), progress bar, daily task checklist with checkboxes, Save Day button, and stats (streak, completed days, grace/rest days for Soft mode). Modals for grace day prompts, reset confirmations, and completion celebration.
+- **Challenge Calendar (ChallengeCalendarScreen)**: Monthly calendar view with color-coded status dots (green=complete, yellow=partial, red=missed). Tap days to see task details. Month navigation with legend.
+- **Challenge Settings (ChallengeSettingsScreen)**: Challenge info display, daily task rules, switch mode (resets progress), reset challenge, and end challenge options.
+- **Challenge Data**: Stored in AsyncStorage keys @macromuse_challenge (config), @macromuse_challenge_days (day logs), @macromuse_challenge_photos (photos). ChallengeStorage in storage.ts provides all CRUD and helper methods.
+- **Hard Mode**: 6 daily tasks (2 workouts including 1 outdoor, strict diet, 1 gallon water, 10 pages reading, progress photo). No grace days. Incomplete day triggers immediate reset.
+- **Soft Mode**: 4 daily tasks (45 min movement, eat well + 64oz water, 10 min mindful activity, 7-8 hrs sleep). 3 total grace days, 1 rest day per week, weekly progress photos.
+- **Navigation**: When challengeEnabled setting is true, Challenge tab replaces Move tab in bottom navigation.
+
 ### Nutrition Library Screens
 
 - **My Foods (MyFoodsScreen)**: Browse and manage custom foods plus core foods database. Features search bar, source filter chips (All, Custom, Core, USDA, OFF), pull-to-refresh. Tap food to view details, create new custom foods.
