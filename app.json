@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "MacroMuse",
+    "name": "MorganMuse",
     "slug": "macromuse",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -12,9 +12,9 @@
       "supportsTablet": false,
       "bundleIdentifier": "app.macromuse",
       "infoPlist": {
-        "NSCameraUsageDescription": "MacroMuse needs camera access to scan nutrition labels and take progress photos.",
-        "NSPhotoLibraryUsageDescription": "MacroMuse needs access to your photos to add progress photos.",
-        "NSPhotoLibraryAddUsageDescription": "MacroMuse needs access to your photos to save progress photos.",
+        "NSCameraUsageDescription": "MorganMuse needs camera access to scan nutrition labels and take progress photos.",
+        "NSPhotoLibraryUsageDescription": "MorganMuse needs access to your photos to add progress photos.",
+        "NSPhotoLibraryAddUsageDescription": "MorganMuse needs access to your photos to save progress photos.",
       }
     },
     "android": {
@@ -43,14 +43,14 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "MacroMuse needs camera access to scan nutrition labels and take progress photos."
+          "cameraPermission": "MorganMuse needs camera access to scan nutrition labels and take progress photos."
         }
       ],
       [
         "expo-image-picker",
         {
-          "photosPermission": "MacroMuse needs access to your photos to add progress photos.",
-          "cameraPermission": "MacroMuse needs camera access to take progress photos."
+          "photosPermission": "MorganMuse needs access to your photos to add progress photos.",
+          "cameraPermission": "MorganMuse needs camera access to take progress photos."
         }
       ],
       [

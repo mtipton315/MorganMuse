@@ -412,7 +412,7 @@ const TERMS_CONTENT = [
   {
     title: "1. Privacy First",
     content:
-      "Your privacy is our top priority. MacroMuse is designed to keep your personal health data under your control at all times.",
+      "Your privacy is our top priority. MorganMuse is designed to keep your personal health data under your control at all times.",
   },
   {
     title: "2. Local Storage Default",
@@ -427,12 +427,12 @@ const TERMS_CONTENT = [
   {
     title: "4. Ad-Free Experience",
     content:
-      "MacroMuse is currently ad-free. We do not display any advertisements within the app and we do not use your health data for ad targeting. If this ever changes, we will update these terms in advance.",
+      "MorganMuse is currently ad-free. We do not display any advertisements within the app and we do not use your health data for ad targeting. If this ever changes, we will update these terms in advance.",
   },
   {
     title: "5. No Medical Advice Disclaimer",
     content:
-      "MacroMuse is a wellness tracking tool, not a medical device. Always consult with a healthcare provider.",
+      "MorganMuse is a wellness tracking tool, not a medical device. Always consult with a healthcare provider.",
   },
   {
     title: "6. Export and Delete",
@@ -442,7 +442,7 @@ const TERMS_CONTENT = [
   {
     title: "7. Age Requirement",
     content:
-      "You must be at least 13 years old to use MacroMuse.",
+      "You must be at least 13 years old to use MorganMuse.",
   },
   {
     title: "8. Contact",

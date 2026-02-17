@@ -1,7 +1,7 @@
-# MacroMuse Design Guidelines
+# MorganMuse Design Guidelines
 
 ## Brand Identity
-MacroMuse is a privacy-first macro and wellness tracker with a calm, trustworthy aesthetic. The app feels sophisticated yet approachable—designed for users who want powerful tracking without complexity or paywalls. Memorable element: Three distinct visual themes (Midnight, Rosé, Maison) that transform the entire app experience.
+MorganMuse is a privacy-first macro and wellness tracker with a calm, trustworthy aesthetic. The app feels sophisticated yet approachable—designed for users who want powerful tracking without complexity or paywalls. Memorable element: Three distinct visual themes (Midnight, Rosé, Maison) that transform the entire app experience.
 
 ## Navigation Architecture
 

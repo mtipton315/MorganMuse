@@ -161,7 +161,7 @@ export default function ExportDataScreen() {
 
       if (format === "json") {
         fileContent = JSON.stringify(exportData, null, 2);
-        fileName = `macromuse-export-${timestamp}.json`;
+        fileName = `morganmuse-export-${timestamp}.json`;
       } else {
         const csvSections: string[] = [];
         
@@ -220,7 +220,7 @@ export default function ExportDataScreen() {
         }
 
         fileContent = csvSections.join("\n");
-        fileName = `macromuse-export-${timestamp}.csv`;
+        fileName = `morganmuse-export-${timestamp}.csv`;
       }
 
       const exportFile = new File(Paths.cache, fileName);

@@ -23,7 +23,7 @@ const TERMS_CONTENT = [
   {
     title: "1. Privacy First",
     content:
-      "Your privacy is our top priority. MacroMuse is designed to keep your personal health data under your control at all times. We do not sell, share, or monetize your personal information.",
+      "Your privacy is our top priority. MorganMuse is designed to keep your personal health data under your control at all times. We do not sell, share, or monetize your personal information.",
   },
   {
     title: "2. Local Storage Default",
@@ -38,12 +38,12 @@ const TERMS_CONTENT = [
   {
     title: "4. Ad-Free Experience",
     content:
-      "MacroMuse is currently ad-free. We do not display any advertisements within the app and we do not use your health data for ad targeting. If this ever changes, we will update these terms in advance.",
+      "MorganMuse is currently ad-free. We do not display any advertisements within the app and we do not use your health data for ad targeting. If this ever changes, we will update these terms in advance.",
   },
   {
     title: "5. No Medical Advice Disclaimer",
     content:
-      "MacroMuse is designed as a wellness tracking tool, not a medical device. The information provided by this app is for general informational purposes only and should not be considered medical advice. Always consult with a qualified healthcare provider before making any changes to your diet, exercise, or health regimen.",
+      "MorganMuse is designed as a wellness tracking tool, not a medical device. The information provided by this app is for general informational purposes only and should not be considered medical advice. Always consult with a qualified healthcare provider before making any changes to your diet, exercise, or health regimen.",
   },
   {
     title: "6. Export and Delete",
@@ -53,7 +53,7 @@ const TERMS_CONTENT = [
   {
     title: "7. Age Requirement",
     content:
-      "You must be at least 13 years old to use MacroMuse. By using this app, you confirm that you meet this age requirement.",
+      "You must be at least 13 years old to use MorganMuse. By using this app, you confirm that you meet this age requirement.",
   },
   {
     title: "8. Contact",

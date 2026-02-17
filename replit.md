@@ -1,8 +1,8 @@
-# MacroMuse
+# MorganMuse
 
 ## Overview
 
-MacroMuse is a privacy-first iOS macro and wellness tracking app built with React Native and Expo. It enables users to track food, fasting, workouts, progress photos, measurements, and optional cycle tracking — all without paywalls for core macro tracking features.
+MorganMuse is a privacy-first iOS macro and wellness tracking app built with React Native and Expo. It enables users to track food, fasting, workouts, progress photos, measurements, and optional cycle tracking — all without paywalls for core macro tracking features.
 
 The app follows a local-first data model where personal health logs stay on the device using SQLite, while a lightweight Express backend handles food database API proxies and an optional community food library.
 

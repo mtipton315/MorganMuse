@@ -30,7 +30,7 @@ export default function WelcomeScreen() {
           />
         </View>
         <AppText type="titleLarge" style={styles.title}>
-          Welcome to MacroMuse
+          Welcome to MorganMuse
         </AppText>
         <AppText type="body" color="secondary" style={styles.subtitle}>
           Your all-in-one macro and wellness tracker. Track food, fasting, workouts, and more — all with privacy first.
