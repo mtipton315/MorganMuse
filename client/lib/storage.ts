@@ -18,6 +18,9 @@ const STORAGE_KEYS = {
   WATER_LOGS: "@macromuse_water_logs",
   VITAMINS: "@macromuse_vitamins",
   VITAMIN_LOGS: "@macromuse_vitamin_logs",
+  CHALLENGE: "@macromuse_challenge",
+  CHALLENGE_DAYS: "@macromuse_challenge_days",
+  CHALLENGE_PHOTOS: "@macromuse_challenge_photos",
 };
 
 export type FoodSource = "custom" | "core" | "usda" | "off" | "community" | "openfoodfacts" | "recent";
@@ -1095,6 +1098,169 @@ export const VitaminStorage = {
       }
     }
     return streak;
+  },
+};
+
+export type ChallengeMode = "hard" | "soft";
+
+export interface ChallengeConfig {
+  mode: ChallengeMode;
+  startDate: string;
+  userName?: string;
+  isActive: boolean;
+  completedAt?: string;
+  graceDaysUsed: number;
+  createdAt: string;
+}
+
+export interface ChallengeDayLog {
+  id: string;
+  date: string;
+  dayNumber: number;
+  tasks: ChallengeTask[];
+  isComplete: boolean;
+  isGraceDay: boolean;
+  isRestDay: boolean;
+  savedAt: string;
+}
+
+export interface ChallengeTask {
+  key: string;
+  label: string;
+  checked: boolean;
+}
+
+export interface ChallengePhoto {
+  id: string;
+  uri: string;
+  date: string;
+  dayNumber: number;
+  createdAt: string;
+}
+
+export const HARD_TASKS: Omit<ChallengeTask, "checked">[] = [
+  { key: "diet", label: "Follow diet (no alcohol/cheat meals)" },
+  { key: "workout1", label: "Workout #1 (45 min)" },
+  { key: "workout2", label: "Workout #2 (45 min, outdoors)" },
+  { key: "water", label: "Drink 1 gallon of water" },
+  { key: "read", label: "Read 10 pages (non-fiction)" },
+  { key: "photo", label: "Progress photo" },
+];
+
+export const SOFT_TASKS: Omit<ChallengeTask, "checked">[] = [
+  { key: "move", label: "Move for 45 minutes" },
+  { key: "eat_well", label: "Eat mostly well + drink water (64oz)" },
+  { key: "mindful", label: "Mindful activity (10 min)" },
+  { key: "sleep", label: "Get 7-8 hours sleep" },
+];
+
+export const ChallengeStorage = {
+  async getConfig(): Promise<ChallengeConfig | null> {
+    try {
+      const data = await AsyncStorage.getItem(STORAGE_KEYS.CHALLENGE);
+      return data ? JSON.parse(data) : null;
+    } catch {
+      return null;
+    }
+  },
+
+  async saveConfig(config: ChallengeConfig): Promise<void> {
+    await AsyncStorage.setItem(STORAGE_KEYS.CHALLENGE, JSON.stringify(config));
+  },
+
+  async clearConfig(): Promise<void> {
+    await AsyncStorage.removeItem(STORAGE_KEYS.CHALLENGE);
+    await AsyncStorage.removeItem(STORAGE_KEYS.CHALLENGE_DAYS);
+    await AsyncStorage.removeItem(STORAGE_KEYS.CHALLENGE_PHOTOS);
+  },
+
+  async getDayLogs(): Promise<ChallengeDayLog[]> {
+    return getArray<ChallengeDayLog>(STORAGE_KEYS.CHALLENGE_DAYS);
+  },
+
+  async getDayLog(date: string): Promise<ChallengeDayLog | null> {
+    const logs = await this.getDayLogs();
+    return logs.find((l) => l.date === date) || null;
+  },
+
+  async saveDayLog(log: ChallengeDayLog): Promise<void> {
+    const logs = await this.getDayLogs();
+    const idx = logs.findIndex((l) => l.date === log.date);
+    if (idx >= 0) {
+      logs[idx] = log;
+    } else {
+      logs.push(log);
+    }
+    await setArray(STORAGE_KEYS.CHALLENGE_DAYS, logs);
+  },
+
+  async getPhotos(): Promise<ChallengePhoto[]> {
+    return getArray<ChallengePhoto>(STORAGE_KEYS.CHALLENGE_PHOTOS);
+  },
+
+  async addPhoto(photo: Omit<ChallengePhoto, "id" | "createdAt">): Promise<ChallengePhoto> {
+    const photos = await this.getPhotos();
+    const newPhoto: ChallengePhoto = {
+      ...photo,
+      id: generateId(),
+      createdAt: new Date().toISOString(),
+    };
+    photos.push(newPhoto);
+    await setArray(STORAGE_KEYS.CHALLENGE_PHOTOS, photos);
+    return newPhoto;
+  },
+
+  async deletePhoto(id: string): Promise<void> {
+    const photos = await this.getPhotos();
+    await setArray(STORAGE_KEYS.CHALLENGE_PHOTOS, photos.filter((p) => p.id !== id));
+  },
+
+  getDayNumber(startDate: string, currentDate: string): number {
+    const start = new Date(startDate + "T00:00:00");
+    const current = new Date(currentDate + "T00:00:00");
+    const diff = Math.floor((current.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
+    return diff + 1;
+  },
+
+  getCompletedDays(logs: ChallengeDayLog[]): number {
+    return logs.filter((l) => l.isComplete).length;
+  },
+
+  getCurrentStreak(logs: ChallengeDayLog[]): number {
+    const sorted = [...logs].filter((l) => l.isComplete).sort((a, b) => b.date.localeCompare(a.date));
+    if (sorted.length === 0) return 0;
+    let streak = 0;
+    const today = new Date();
+    for (let i = 0; i < sorted.length; i++) {
+      const expected = new Date(today);
+      expected.setDate(expected.getDate() - i);
+      const expectedStr = expected.toISOString().split("T")[0];
+      if (sorted[i]?.date === expectedStr) {
+        streak++;
+      } else {
+        break;
+      }
+    }
+    return streak;
+  },
+
+  getRestDaysThisWeek(logs: ChallengeDayLog[], startDate: string, currentDate: string): number {
+    const current = new Date(currentDate + "T00:00:00");
+    const dayOfWeek = current.getDay();
+    const weekStart = new Date(current);
+    weekStart.setDate(weekStart.getDate() - dayOfWeek);
+    const weekStartStr = weekStart.toISOString().split("T")[0];
+    const weekEndDate = new Date(weekStart);
+    weekEndDate.setDate(weekEndDate.getDate() + 6);
+    const weekEndStr = weekEndDate.toISOString().split("T")[0];
+    return logs.filter((l) => l.isRestDay && l.date >= weekStartStr && l.date <= weekEndStr).length;
+  },
+
+  isWeeklyPhotoDue(startDate: string, currentDate: string): boolean {
+    const start = new Date(startDate + "T00:00:00");
+    const current = new Date(currentDate + "T00:00:00");
+    const diff = Math.floor((current.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
+    return diff % 7 === 0;
   },
 };
 

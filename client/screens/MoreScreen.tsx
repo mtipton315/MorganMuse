@@ -1,7 +1,7 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { StyleSheet, View, ScrollView } from "react-native";
 import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs";
-import { useNavigation } from "@react-navigation/native";
+import { useNavigation, useFocusEffect } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 
 import { AppText } from "@/components/AppText";
@@ -10,6 +10,7 @@ import { ListRow } from "@/components/ListRow";
 import { useTheme } from "@/hooks/useTheme";
 import { useApp } from "@/contexts/AppContext";
 import { Spacing } from "@/constants/theme";
+import { ChallengeStorage } from "@/lib/storage";
 import { RootStackParamList } from "@/navigation/RootStackNavigator";
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
@@ -19,6 +20,28 @@ export default function MoreScreen() {
   const { profile, settings, updateSettings } = useApp();
   const tabBarHeight = useBottomTabBarHeight();
   const navigation = useNavigation<NavigationProp>();
+  const [hasActiveChallenge, setHasActiveChallenge] = useState(false);
+
+  useFocusEffect(
+    React.useCallback(() => {
+      ChallengeStorage.getConfig().then((cfg) => {
+        setHasActiveChallenge(!!cfg?.isActive);
+      });
+    }, [])
+  );
+
+  const handleChallengeToggle = async (value: boolean) => {
+    if (value) {
+      const existingConfig = await ChallengeStorage.getConfig();
+      if (existingConfig?.isActive) {
+        await updateSettings({ challengeEnabled: true });
+      } else {
+        navigation.navigate("ChallengeOnboarding");
+      }
+    } else {
+      await updateSettings({ challengeEnabled: false });
+    }
+  };
 
   return (
     <ScrollView
@@ -166,6 +189,14 @@ export default function MoreScreen() {
               value: settings.fastingRemindersEnabled,
               onValueChange: (value) =>
                 updateSettings({ fastingRemindersEnabled: value }),
+            }}
+          />
+          <ListRow
+            icon="award"
+            label="75 Challenge"
+            toggle={{
+              value: settings.challengeEnabled,
+              onValueChange: handleChallengeToggle,
             }}
           />
           <ListRow

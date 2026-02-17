@@ -33,6 +33,7 @@ export interface AppSettings {
   waterGoalOz: number | null;
   vitaminTrackingEnabled: boolean;
   adsEnabled: boolean;
+  challengeEnabled: boolean;
 }
 
 interface AppContextType {
@@ -62,6 +63,7 @@ const defaultSettings: AppSettings = {
   waterGoalOz: null,
   vitaminTrackingEnabled: false,
   adsEnabled: false,
+  challengeEnabled: false,
 };
 
 const AppContext = createContext<AppContextType | undefined>(undefined);

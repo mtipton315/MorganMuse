@@ -29,6 +29,9 @@ import DraftParserScreen from "@/screens/DraftParserScreen";
 import EditWaterGoalScreen from "@/screens/EditWaterGoalScreen";
 import VitaminTrackerScreen from "@/screens/VitaminTrackerScreen";
 import AddVitaminScreen from "@/screens/AddVitaminScreen";
+import ChallengeOnboardingScreen from "@/screens/ChallengeOnboardingScreen";
+import ChallengeCalendarScreen from "@/screens/ChallengeCalendarScreen";
+import ChallengeSettingsScreen from "@/screens/ChallengeSettingsScreen";
 import HelpScreen from "@/screens/HelpScreen";
 import ExportDataScreen from "@/screens/ExportDataScreen";
 import DeleteAllDataScreen from "@/screens/DeleteAllDataScreen";
@@ -84,6 +87,9 @@ export type RootStackParamList = {
   EditWaterGoal: undefined;
   Vitamins: undefined;
   AddVitamin: { vitamin?: any } | undefined;
+  ChallengeOnboarding: undefined;
+  ChallengeCalendar: undefined;
+  ChallengeSettings: undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -331,6 +337,30 @@ export default function RootStackNavigator() {
             options={{
               title: "Review Items",
               presentation: "modal",
+            }}
+          />
+          <Stack.Screen
+            name="ChallengeOnboarding"
+            component={ChallengeOnboardingScreen}
+            options={{
+              title: "75 Challenge",
+              presentation: "modal",
+            }}
+          />
+          <Stack.Screen
+            name="ChallengeCalendar"
+            component={ChallengeCalendarScreen}
+            options={{
+              title: "Challenge Calendar",
+              presentation: "card",
+            }}
+          />
+          <Stack.Screen
+            name="ChallengeSettings"
+            component={ChallengeSettingsScreen}
+            options={{
+              title: "Challenge Settings",
+              presentation: "card",
             }}
           />
           <Stack.Screen

@@ -9,16 +9,19 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import HomeScreen from "@/screens/HomeScreen";
 import DiaryScreen from "@/screens/DiaryScreen";
 import MoveScreen from "@/screens/MoveScreen";
+import ChallengeScreen from "@/screens/ChallengeScreen";
 import MoreScreen from "@/screens/MoreScreen";
 import { FloatingActionButton } from "@/components/FloatingActionButton";
 import { PlusMenuSheet } from "@/components/PlusMenuSheet";
 import { useTheme } from "@/hooks/useTheme";
+import { useApp } from "@/contexts/AppContext";
 import { Spacing } from "@/constants/theme";
 
 export type MainTabParamList = {
   DashboardTab: undefined;
   DiaryTab: undefined;
   MoveTab: undefined;
+  ChallengeTab: undefined;
   MoreTab: undefined;
 };
 
@@ -26,6 +29,7 @@ const Tab = createBottomTabNavigator<MainTabParamList>();
 
 export default function MainTabNavigator() {
   const { theme, isDark } = useTheme();
+  const { settings } = useApp();
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<BottomTabNavigationProp<MainTabParamList>>();
   const [showPlusMenu, setShowPlusMenu] = useState(false);
@@ -95,16 +99,29 @@ export default function MainTabNavigator() {
             ),
           }}
         />
-        <Tab.Screen
-          name="MoveTab"
-          component={MoveScreen}
-          options={{
-            title: "Move",
-            tabBarIcon: ({ color }) => (
-              <Feather name="activity" size={24} color={color} />
-            ),
-          }}
-        />
+        {settings.challengeEnabled ? (
+          <Tab.Screen
+            name="ChallengeTab"
+            component={ChallengeScreen}
+            options={{
+              title: "Challenge",
+              tabBarIcon: ({ color }) => (
+                <Feather name="award" size={24} color={color} />
+              ),
+            }}
+          />
+        ) : (
+          <Tab.Screen
+            name="MoveTab"
+            component={MoveScreen}
+            options={{
+              title: "Move",
+              tabBarIcon: ({ color }) => (
+                <Feather name="activity" size={24} color={color} />
+              ),
+            }}
+          />
+        )}
         <Tab.Screen
           name="MoreTab"
           component={MoreScreen}

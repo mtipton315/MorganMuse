@@ -1,0 +1,106 @@
+I need to add a "75 Hard/Soft Challenge" feature to my MACROMUSE app. Here's how it should work:
+
+SETUP & TOGGLE:
+1. In the More tab > Features section, add a new toggle called "75 Challenge" (with a trophy icon)
+2. When toggled ON for the first time, show onboarding flow:
+   - Welcome screen explaining the challenge
+   - Ask user to choose: "75 Hard" or "75 Soft"
+   - Ask for start date (defaults to today)
+   - Ask for user's name if not already set
+3. Once activated, a new "Challenge" tab appears in the bottom navigation, replacing the "Move" tab
+4. When challenge is toggled OFF or completed, the "Challenge" tab disappears and "Move" tab returns
+
+CHALLENGE TAB LAYOUT:
+Top Section:
+- Program name display (shows "75 Hard" or "75 Soft")
+- Large day counter: "Day X of 75"
+- Progress bar showing completion percentage
+- Calendar icon (top right) - taps to show calendar view of logged days
+
+Daily Checklist Section:
+- Today's date prominently displayed
+- Checkboxes for daily tasks:
+  
+  FOR 75 HARD:
+  ☐ Follow diet (no alcohol/cheat meals)
+  ☐ Workout #1 (45 min)
+  ☐ Workout #2 (45 min, outdoors)
+  ☐ Drink 1 gallon of water
+  ☐ Read 10 pages (non-fiction)
+  ☐ Progress photo
+  
+  FOR 75 SOFT:
+  ☐ Move for 45 minutes
+  ☐ Eat mostly well + drink water (64oz)
+  ☐ Mindful activity (10 min)
+  ☐ Get 7-8 hours sleep
+  ☐ [Show "Weekly photo due!" only on the designated photo day]
+  Note: Shows "Rest day available" indicator (1 per week for 75 Soft)
+  Grace days remaining: X/3
+
+- Big "Save Day" button at bottom
+- When Save is pressed, log is stored with timestamp
+
+STATS/PROGRESS SECTION (below checklist):
+- Current streak counter
+- For 75 Soft: "Grace days remaining: X/3" and "Rest days this week: X/1"
+- Motivational message: "You're 60% done!" or "Only 15 days left!"
+
+CALENDAR VIEW (when calendar icon clicked):
+- Monthly calendar showing:
+  - ✓ Green checkmark for completed days
+  - ⚠️ Yellow warning for partially completed days
+  - ❌ Red X for missed days (75 Hard = auto reset)
+  - Gray for future days
+- Tap any past day to see what was checked off
+
+PROGRESS PHOTOS TAB (sub-tab within Challenge):
+- Grid view of all progress photos
+- For 75 Soft: Weekly reminder notification (same day/time each week based on start date)
+- Camera button to add new photo
+- Each photo shows date taken and day number
+
+SETTINGS (gear icon or sub-tab):
+- View/edit start date
+- Switch between 75 Hard/Soft (shows confirmation: "This will reset your progress")
+- Reset challenge button (with scary confirmation dialog)
+- Challenge rules reference guide
+
+INTEGRATION WITH EXISTING FEATURES:
+- Water tracking: For 75 Soft, reference the existing water tracker on Dashboard (show if they've hit 64oz goal)
+- For 75 Hard, either reference the same OR add separate gallon tracker
+- "Log Workout" from quick actions menu should have option to count toward Challenge
+- When logging workout, ask "Count toward 75 Challenge?" if challenge is active
+
+NOTIFICATIONS:
+- Daily reminder: "Don't forget to log your 75 Challenge today!" (user can set time in settings)
+- For 75 Soft: Weekly photo reminder (same day/time based on start date)
+- Streak warning: If approaching midnight and day not logged: "Log today before midnight or lose your streak!"
+
+FAILURE HANDLING:
+- 75 Hard: Missing ANY checkbox = automatic reset dialog: "You missed a task. Your challenge has been reset to Day 1. Keep going!"
+- 75 Soft: Missing a task shows: "Use a grace day? (X remaining)" If no grace days left, reset to Day 1
+
+DATA PERSISTENCE:
+- Store all logged days with full checkbox state
+- Store program type (Hard/Soft)
+- Store start date
+- Store grace days used (for Soft)
+- Store rest days used per week (for Soft)
+- Store progress photos with timestamps
+
+COMPLETION:
+- When Day 75 is logged successfully, show celebration screen:
+  - "You completed 75 [Hard/Soft]! 🎉"
+  - Summary stats (longest streak, total workouts, photos taken, etc.)
+  - "Start New Challenge" button
+  - Toggle automatically turns off, Challenge tab disappears
+
+DESIGN NOTES:
+- Match existing MACROMUSE beige/neutral aesthetic
+- Use same icon style as other features
+- Keep it clean and minimal like the rest of the app
+- Checkboxes should be large and easy to tap
+- Use encouraging, not punishing language
+
+Please implement this feature and let me know when it's ready to test.
