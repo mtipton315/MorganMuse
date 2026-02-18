@@ -272,7 +272,7 @@ export default function ChallengeScreen() {
                 },
               ]}
             >
-              {task.checked ? <Feather name="check" size={16} color="#FFFFFF" /> : null}
+              {task.checked ? <Feather name="check" size={16} color={theme.buttonText} /> : null}
             </View>
             <AppText
               type="body"

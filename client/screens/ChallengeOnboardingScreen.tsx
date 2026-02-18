@@ -80,7 +80,7 @@ export default function ChallengeOnboardingScreen() {
             </View>
             {mode === "hard" ? <Feather name="check-circle" size={24} color={theme.primary} /> : <Feather name="circle" size={24} color={theme.divider} />}
           </View>
-          <View style={styles.taskPreview}>
+          <View style={[styles.taskPreview, { borderTopColor: theme.divider }]}>
             <AppText type="caption" color="secondary">Daily: 2 workouts (1 outdoor) + strict diet + gallon of water + 10 pages reading + progress photo</AppText>
           </View>
         </AppCard>
@@ -98,7 +98,7 @@ export default function ChallengeOnboardingScreen() {
             </View>
             {mode === "soft" ? <Feather name="check-circle" size={24} color={theme.primary} /> : <Feather name="circle" size={24} color={theme.divider} />}
           </View>
-          <View style={styles.taskPreview}>
+          <View style={[styles.taskPreview, { borderTopColor: theme.divider }]}>
             <AppText type="caption" color="secondary">Daily: 45 min movement + eat well + mindful activity + 7-8 hrs sleep. 3 grace days + 1 rest day/week</AppText>
           </View>
         </AppCard>
@@ -196,7 +196,7 @@ const styles = StyleSheet.create({
   modeHeader: { flexDirection: "row", alignItems: "center" },
   modeIcon: { width: 48, height: 48, borderRadius: 24, alignItems: "center", justifyContent: "center" },
   modeInfo: { flex: 1, marginLeft: Spacing.md },
-  taskPreview: { marginTop: Spacing.sm, paddingTop: Spacing.sm, borderTopWidth: 1, borderTopColor: "#E8E8E8" },
+  taskPreview: { marginTop: Spacing.sm, paddingTop: Spacing.sm, borderTopWidth: 1 },
   dateButton: { flexDirection: "row", alignItems: "center", padding: Spacing.lg, borderRadius: BorderRadius.md, borderWidth: 1, width: "100%", marginBottom: Spacing.xl },
   summaryCard: { width: "100%", marginTop: Spacing.md },
   summaryRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },

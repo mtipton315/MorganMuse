@@ -152,12 +152,14 @@ export default function ChallengeSettingsScreen() {
             label={`Switch to 75 ${config.mode === "hard" ? "Soft" : "Hard"}`}
             subtitle="This will reset your progress"
             onPress={() => setShowSwitchConfirm(true)}
+            testID="button-switch-mode"
           />
           <ListRow
             icon="rotate-ccw"
             label="Reset Challenge"
             subtitle="Start over from Day 1"
             onPress={() => setShowResetConfirm(true)}
+            testID="button-reset-challenge"
           />
         </AppCard>
       </View>
