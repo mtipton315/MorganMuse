@@ -329,12 +329,14 @@ export default function ScanLabelScreen() {
       return (
         <View style={[styles.container, { backgroundColor: theme.background }]}>
           <View style={[styles.centerContent, { paddingTop: headerHeight }]}>
-            <Feather name="camera-off" size={48} color={theme.textSecondary} />
+            <View style={[styles.permissionIconCircle, { backgroundColor: theme.primary + "15" }]}>
+              <Feather name="camera" size={32} color={theme.primary} />
+            </View>
             <AppText type="sectionTitle" style={styles.permissionTitle}>
-              Camera Access Required
+              Allow Camera Access
             </AppText>
             <AppText type="body" color="secondary" style={styles.permissionText}>
-              To scan nutrition labels, we need access to your camera.
+              Point your camera at a nutrition label and we'll read it for you.
             </AppText>
             {permission.status === "denied" && !permission.canAskAgain ? (
               Platform.OS !== "web" ? (
@@ -346,23 +348,25 @@ export default function ScanLabelScreen() {
                     } catch (e) {}
                   }}
                   style={styles.permissionButton}
+                  testID="button-open-settings"
                 >
                   Open Settings
                 </AppButton>
               ) : (
-                <AppText type="body" color="secondary">
-                  Please enable camera in your browser settings.
+                <AppText type="body" color="secondary" style={{ textAlign: "center" }}>
+                  Camera access was denied. Please enable it in your browser settings to scan labels.
                 </AppText>
               )
             ) : (
-              <AppButton onPress={requestPermission} style={styles.permissionButton}>
-                Enable Camera
+              <AppButton onPress={requestPermission} style={styles.permissionButton} testID="button-enable-camera">
+                Allow Camera
               </AppButton>
             )}
             <AppButton
               variant="secondary"
               onPress={() => setMode("review")}
               style={styles.manualButton}
+              testID="button-enter-manually"
             >
               Enter Manually Instead
             </AppButton>
@@ -637,6 +641,14 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: Spacing.xl,
+  },
+  permissionIconCircle: {
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: Spacing.sm,
   },
   permissionTitle: {
     marginTop: Spacing.lg,
