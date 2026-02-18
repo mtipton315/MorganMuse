@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import { StyleSheet, View, ScrollView, Pressable, Platform } from "react-native";
 import { useNavigation } from "@react-navigation/native";
+import { useHeaderHeight } from "@react-navigation/elements";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
@@ -21,6 +23,8 @@ export default function ChallengeOnboardingScreen() {
   const { theme } = useTheme();
   const { profile, updateSettings } = useApp();
   const navigation = useNavigation<NavigationProp>();
+  const headerHeight = useHeaderHeight();
+  const insets = useSafeAreaInsets();
   const [step, setStep] = useState(0);
   const [mode, setMode] = useState<ChallengeMode>("hard");
   const [startDate, setStartDate] = useState(new Date());
@@ -164,7 +168,7 @@ export default function ChallengeOnboardingScreen() {
   return (
     <ScrollView
       style={[styles.container, { backgroundColor: theme.background }]}
-      contentContainerStyle={styles.content}
+      contentContainerStyle={[styles.content, { paddingTop: headerHeight + Spacing.md, paddingBottom: insets.bottom + Spacing["3xl"] }]}
     >
       {step === 0 ? renderWelcome() : null}
       {step === 1 ? renderModeSelect() : null}
@@ -182,8 +186,8 @@ export default function ChallengeOnboardingScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  content: { padding: Spacing.screenPadding, paddingBottom: 100 },
-  stepContainer: { alignItems: "center", paddingTop: Spacing["3xl"] },
+  content: { paddingHorizontal: Spacing.screenPadding },
+  stepContainer: { alignItems: "center", paddingTop: Spacing.xl },
   iconCircle: { width: 96, height: 96, borderRadius: 48, alignItems: "center", justifyContent: "center", marginBottom: Spacing.xl },
   stepTitle: { textAlign: "center", marginBottom: Spacing.md },
   stepDescription: { textAlign: "center", marginBottom: Spacing["2xl"], paddingHorizontal: Spacing.lg },
