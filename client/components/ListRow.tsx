@@ -19,6 +19,7 @@ interface ListRowProps {
     value: boolean;
     onValueChange: (value: boolean) => void;
   };
+  testID?: string;
 }
 
 export function ListRow({
@@ -29,6 +30,7 @@ export function ListRow({
   rightElement,
   showChevron = false,
   toggle,
+  testID,
 }: ListRowProps) {
   const { theme } = useTheme();
 
@@ -86,6 +88,7 @@ export function ListRow({
         style={({ pressed }) => [
           { backgroundColor: pressed ? theme.divider + "50" : "transparent" },
         ]}
+        testID={testID}
       >
         {content}
       </Pressable>
